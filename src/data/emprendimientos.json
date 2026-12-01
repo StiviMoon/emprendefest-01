@@ -1,0 +1,958 @@
+[
+  {
+    "id": "humodelbarrio",
+    "name": "Humo del Barrio",
+    "cat": "comida",
+    "tagline": "Cocina oculta, especialistas en asados al barril e innovar",
+    "desc": "Humo del Barrio es una cocina oculta especializada en asados al barril y comida rápida innovadora, que combina sabores tradicionales con propuestas gastronómicas diferentes. Ofrecemos hamburguesas artesanales, picadas, nuestro exclusivo chori-envuelto y, por supuesto, nuestro imperdible chori-perro. Nos caracterizamos por la calidad de nuestros ingredientes, el auténtico sabor ahumado y la creatividad en cada preparación. Buscamos sorprender a nuestros clientes con productos únicos, llenos de sabor y personalidad, brindándoles una experiencia gastronómica diferente en cada bocado.",
+    "price": "$20.000 – $75.000",
+    "phone": "573103679878",
+    "phoneShow": "+57 310 367 9878",
+    "social": {
+      "instagram": "Humodelbarrio.co"
+    },
+    "socialNote": "",
+    "color": "#c2410c",
+    "logo": "img/emprendimientos/humodelbarrio-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "productomitierra",
+    "name": "Producto mi tierra",
+    "cat": "comida",
+    "tagline": "Elaboración de mayonesas orgánicas",
+    "desc": "Mayonesa de ajo artesanal \nConservas \nVaríedad de sabores de mayonesa",
+    "price": "",
+    "phone": "573183131701",
+    "phoneShow": "+57 318 313 1701",
+    "social": {
+      "instagram": "productomitierra",
+      "facebook": "PRODUCTO MI TIERRA"
+    },
+    "socialNote": "",
+    "color": "#b45309",
+    "logo": "",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "evorafit",
+    "name": "EVORA FIT",
+    "cat": "moda",
+    "tagline": "Ropa deportiva para dama y bodys",
+    "desc": "En EVORA vendemos ropa deportiva para dama como leggins,tops conjuntos deportivos entre otros… Además vendemos bodys hermosos para cada gusto que hace ressaltar tu figura, cada una de nuestras prendas son te excelente calidad.",
+    "price": "Desde $40.000",
+    "phone": "573159809025",
+    "phoneShow": "+57 315 980 9025",
+    "social": {
+      "instagram": "_evora.fit"
+    },
+    "socialNote": "",
+    "color": "#0f766e",
+    "logo": "img/emprendimientos/evorafit-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "lauuaccesorioss",
+    "name": "Lauu accesorioss",
+    "cat": "moda",
+    "tagline": "Los detalles te hacen única y eso se refleja en los accesorios que eliges",
+    "desc": "En lauu accesorioss encontrarás una hermosa variedad de accesorios en acero inoxidable y rodio, con diseños modernos, elegantes y versátiles, ideales para complementar cualquier outfit y resaltar tu estilo. Ofrecemos aretes, cadenas, pulseras, anillos y mucho más.",
+    "price": "Desde $5.000",
+    "phone": "573215692302",
+    "phoneShow": "+57 321 569 2302",
+    "social": {
+      "instagram": "lauu_accesorioss"
+    },
+    "socialNote": "",
+    "color": "#155e75",
+    "logo": "img/emprendimientos/lauuaccesorioss-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "gomitasenchiladaslasmona",
+    "name": "Gomitas enchiladas las monas",
+    "cat": "comida",
+    "tagline": "Chamoy artesanal imitación de salsa mexicana",
+    "desc": "Tenemos bandejas de fruta y gomitas enchiladas con nuestro chamoy artesanal",
+    "price": "Desde los 6mil en adelanten",
+    "phone": "573116190635",
+    "phoneShow": "+57 311 619 0635",
+    "social": {},
+    "socialNote": "Gomitas enchiladas las monas tiktok y Instagram",
+    "color": "#9a3412",
+    "logo": "img/emprendimientos/gomitasenchiladaslasmona-logo.jpg",
+    "fotos": [],
+    "catForm": "Mecato"
+  },
+  {
+    "id": "prietodorecasadelujo",
+    "name": "Prieto Doré casa de lujo",
+    "cat": "moda",
+    "tagline": "Pulseras personalizada tejida en oro laminado y oro 18k, hermoso body premium",
+    "desc": "Pulseras personalizada tejida en oro laminado y oro 18k, hermoso body premium y Beauty para ese toque especial de tu outfit. (Brillos de Bloomshell)",
+    "price": "Body Desde $75.000 y pulseras desde $80.000",
+    "phone": "573041036327",
+    "phoneShow": "+57 304 103 6327",
+    "social": {
+      "instagram": "prieto_dore_casalujo",
+      "tiktok": "prieto_dore"
+    },
+    "socialNote": "",
+    "color": "#1e3a8a",
+    "logo": "img/emprendimientos/prietodorecasadelujo-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "cafevalu",
+    "name": "Café Valú",
+    "cat": "comida",
+    "tagline": "Vendemos Café, miel y panela natural",
+    "desc": "Somos café Valú te traemos café 100% natural acompañado de miel y panela",
+    "price": "Desde $30.000",
+    "phone": "573024322376",
+    "phoneShow": "+57 302 432 2376",
+    "social": {
+      "facebook": "Valú Alvarado",
+      "instagram": "cafe_valu"
+    },
+    "socialNote": "",
+    "color": "#a16207",
+    "logo": "img/emprendimientos/cafevalu-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "sandyvariedades",
+    "name": "Sandy Variedades",
+    "cat": "moda",
+    "tagline": "Manejamos Variedad de Ropa Para Dama, Caballero Y Niñ@s",
+    "desc": "Camisetas Para Hombre Y Dama \nCamisetas Temporada de Navidad \nPantalonetas \nJean Para Hombres Todas Las Tallas \nLeggins, Pantalón Palazzo Para Dama \nCamisetas Del Deportivo Cali Y América \nHamacas \nGorras",
+    "price": "$25.000",
+    "phone": "573108311055",
+    "phoneShow": "+57 310 831 1055",
+    "social": {},
+    "socialNote": "@Camilo Ceron",
+    "color": "#0e7490",
+    "logo": "img/emprendimientos/sandyvariedades-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "boutiquekatherinefajardo",
+    "name": "Boutique Katherine Fajardo",
+    "cat": "moda",
+    "tagline": "Ropa para mujer, accesorios y perfumería original",
+    "desc": "En Boutique Katherine Fajardo ofrecemos ropa para dama; vestidos, blusas, jeans y bolsos que enamoran, accesorios que roban miradas y perfumería 100% original con aromas que dejan huella.",
+    "price": "Blusas desde $50.000, accesorios desde $5.000 y lociones desde $100.000",
+    "phone": "573234621717",
+    "phoneShow": "+57 323 462 1717",
+    "social": {
+      "instagram": "kathe_fb"
+    },
+    "socialNote": "",
+    "color": "#334155",
+    "logo": "img/emprendimientos/boutiquekatherinefajardo-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "dulcevaquita",
+    "name": "Dulce Vaquita",
+    "cat": "comida",
+    "tagline": "Un dulce momento para ti, Dulce Vaquita... un arroz con leche cremoso y sabor familiar",
+    "desc": "Arroz con Leche",
+    "price": "Desde $6.000",
+    "phone": "573162218140",
+    "phoneShow": "+57 316 221 8140",
+    "social": {},
+    "socialNote": "",
+    "color": "#be123c",
+    "logo": "img/emprendimientos/dulcevaquita-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "frozenblue",
+    "name": "Frozen Blue",
+    "cat": "comida",
+    "tagline": "Creamos experiencias únicas con cócteles granizados, sodas y barras móviles para todo tipo de eventos",
+    "desc": "ofrecemos cócteles, granizados, sodas, minipancakes y snacks para todo tipo de eventos. Contamos con barra móvil, decoración y personal de servicio. Nos encanta crear experiencias diferentes y refrescantes para cumpleaños, bodas, quinceañeros, ferias y eventos empresariales.",
+    "price": "Desde $10.000",
+    "phone": "573154483992",
+    "phoneShow": "+57 315 448 3992",
+    "social": {
+      "instagram": "frozenblue__"
+    },
+    "socialNote": "",
+    "color": "#7c2d12",
+    "logo": "img/emprendimientos/frozenblue-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "artbijoujoyeriaartesanal",
+    "name": "ART-BIJOU, joyeria artesanal.",
+    "cat": "moda",
+    "tagline": "Accesorios hechos a mano",
+    "desc": "Diseñamos accesorios femeninos hechos de manera artesanal en diferentes tecnicas de tejido, utilizando cristales japoneses, piedras naturales y una amplia gama de dijes en rodio y cover gold",
+    "price": "Desde $15.000",
+    "phone": "573147362587",
+    "phoneShow": "+57 314 736 2587",
+    "social": {
+      "instagram": "artbijou5"
+    },
+    "socialNote": "",
+    "color": "#115e59",
+    "logo": "img/emprendimientos/artbijoujoyeriaartesanal-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "juguteriasagalu",
+    "name": "JUGUTERIA SAGALU",
+    "cat": "servicios",
+    "tagline": "Vendo Juguetes en su mayoria didacticos",
+    "desc": "Vendo Juguetes en su mayoria didácticos pero con bastante variedad",
+    "price": "Desde $10.000",
+    "phone": "573207465048",
+    "phoneShow": "+57 320 746 5048",
+    "social": {
+      "instagram": "jugueteriasagalu"
+    },
+    "socialNote": "",
+    "color": "#047857",
+    "logo": "img/emprendimientos/juguteriasagalu-logo.jpg",
+    "fotos": [],
+    "catForm": "Juguetes"
+  },
+  {
+    "id": "chorizasoparrillero",
+    "name": "Chorizaso Parrillero",
+    "cat": "comida",
+    "tagline": "Choripanes y choritacos y chorizos artesanales preparados al carbón, llenos de sabor y calidad",
+    "desc": "En Chorizaso Parrillero somos distribuidores de chorizos y contamos con cocina oculta, donde elaboramos deliciosas preparaciones como choripanes, choritacos y chorizos asados al carbón. Nos caracterizamos por ofrecer productos de calidad, excelente sabor y una experiencia diferente para nuestros clientes.",
+    "price": "Desde $14.000 hasta $22.000",
+    "phone": "573239398631",
+    "phoneShow": "+57 323 939 8631",
+    "social": {
+      "instagram": "chorizasoparrillero.co",
+      "facebook": "https://www.facebook.com/profile.php?id=61587670134693"
+    },
+    "socialNote": "",
+    "color": "#ca8a04",
+    "logo": "img/emprendimientos/chorizasoparrillero-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "cracksstore",
+    "name": "Cracks Store",
+    "cat": "moda",
+    "tagline": "Accesorios, moda y tecnología",
+    "desc": "Ofrecemos accesorios en oro 18K, oro laminado, plata ley 925 y rodio, además de perfumería, relojería, productos capilares y de belleza, tecnología y mucho más.",
+    "price": "$10.000",
+    "phone": "573147865289",
+    "phoneShow": "+57 314 786 5289",
+    "social": {
+      "instagram": "cracksstore_",
+      "tiktok": "cracks.store"
+    },
+    "socialNote": "",
+    "color": "#1d4ed8",
+    "logo": "img/emprendimientos/cracksstore-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "creacionesnana",
+    "name": "Creaciones Nana",
+    "cat": "tienda",
+    "tagline": "Creaciones artesanales, detalles personalizados y productos de bienestar hechos con amor",
+    "desc": "Somos un emprendimiento dedicado a crear detalles únicos que conectan emociones y momentos especiales. Ofrecemos productos artesanales, tejidos, bordados y creaciones personalizadas, elaborados con dedicación y amor. También diseñamos velas aromáticas, wax melts y experiencias de bienestar que invitan a regalar, disfrutar y reconectar. Cada creación está pensada para transmitir calidez, creatividad y significado, convirtiendo lo cotidiano en algo verdaderamente especial.",
+    "price": "$15.000",
+    "phone": "573008129121",
+    "phoneShow": "+57 300 812 9121",
+    "social": {
+      "instagram": "creaciones.nana.co"
+    },
+    "socialNote": "",
+    "color": "#6d28d9",
+    "logo": "img/emprendimientos/creacionesnana-logo.jpg",
+    "fotos": [],
+    "catForm": "Artesanías - velas - cuero - chrochet"
+  },
+  {
+    "id": "velasvibras",
+    "name": "VELAS VIBRAS",
+    "cat": "tienda",
+    "tagline": "Elaboración de velas artesanales",
+    "desc": "Se realizan velas personalizadas con intensión, decorativas para el hogar , tipo waxmelts para el bienestar y souvenirs para fiestas temáticas y velas para temporada ✨🌷",
+    "price": "$4.000",
+    "phone": "573005275598",
+    "phoneShow": "+57 300 527 5598",
+    "social": {
+      "instagram": "velasvibras.co"
+    },
+    "socialNote": "",
+    "color": "#7c3aed",
+    "logo": "img/emprendimientos/velasvibras-logo.jpg",
+    "fotos": [],
+    "catForm": "Velas"
+  },
+  {
+    "id": "agata",
+    "name": "Ágata",
+    "cat": "moda",
+    "tagline": "Ropa Deportiva y casual para damas",
+    "desc": "Vendo ropa deportiva y ropa casual",
+    "price": "$20.000",
+    "phone": "573113394525",
+    "phoneShow": "+57 311 339 4525",
+    "social": {
+      "instagram": "agata_boutique3"
+    },
+    "socialNote": "",
+    "color": "#3f3f46",
+    "logo": "img/emprendimientos/agata-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "aranasaswimsuits",
+    "name": "Aranasa Swimsuits",
+    "cat": "moda",
+    "tagline": "Trajes de baño y pijamas",
+    "desc": "Aranasa Swimsuits: Descubre trajes de baño colombianos que resaltan tu figura con diseños exclusivos a tu medida.",
+    "price": "Pijamas desde 15 mil",
+    "phone": "573057675268",
+    "phoneShow": "+57 305 767 5268",
+    "social": {
+      "instagram": "aranasa_confecciones1"
+    },
+    "socialNote": "",
+    "color": "#0f766e",
+    "logo": "",
+    "fotos": [],
+    "catForm": ""
+  },
+  {
+    "id": "auradrink",
+    "name": "Aura Drink",
+    "cat": "comida",
+    "tagline": "Sodas con fruta en latas pet",
+    "desc": "Sodas tipo italianas, con trozos de fruta embotellados en latas de plástico pet transparente",
+    "price": "Desde $15.000",
+    "phone": "573502042730",
+    "phoneShow": "+57 350 204 2730",
+    "social": {
+      "instagram": "aura.drink_"
+    },
+    "socialNote": "",
+    "color": "#b91c1c",
+    "logo": "",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "sagacaccesorios",
+    "name": "Sagac Accesorios",
+    "cat": "moda",
+    "tagline": "Venta de accesorios para mujer elegantes y bonitos. A",
+    "desc": "Aretes, collares, pulseras, anillos, tobilleras y demas",
+    "price": "Desde $8.000",
+    "phone": "573206050120",
+    "phoneShow": "+57 320 605 0120",
+    "social": {
+      "instagram": "sagac_accesorios",
+      "tiktok": "sagac.accesorios"
+    },
+    "socialNote": "",
+    "color": "#155e75",
+    "logo": "img/emprendimientos/sagacaccesorios-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "infinitybikeyumbo",
+    "name": "Infinity Bike Yumbo",
+    "cat": "belleza",
+    "tagline": "Tienda deportiva",
+    "desc": "Somos especialistas en indumentaria, accesorios y repuestos para ciclismo, patinaje, Running, gym",
+    "price": "Desde $10.000",
+    "phone": "573167559817",
+    "phoneShow": "+57 316 755 9817",
+    "social": {
+      "instagram": "infinitybikeyumbo"
+    },
+    "socialNote": "",
+    "color": "#be185d",
+    "logo": "img/emprendimientos/infinitybikeyumbo-logo.jpg",
+    "fotos": [],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "encantoboutique",
+    "name": "Encanto boutique",
+    "cat": "moda",
+    "tagline": "Variedad",
+    "desc": "Body, enterizos, splash accesorios para el cabello camiseta personalidad pijamas",
+    "price": "Desde $35.000",
+    "phone": "573204936062",
+    "phoneShow": "+57 320 493 6062",
+    "social": {},
+    "socialNote": "",
+    "color": "#1e3a8a",
+    "logo": "img/emprendimientos/encantoboutique-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "colchonesplumoon",
+    "name": "Colchones Plumoon",
+    "cat": "servicios",
+    "tagline": "somos fabricantes de colchones y base camas",
+    "desc": "somos fabricantes de colchones en casata y resorte, trabajamos base camas de diferentes estilos y medidas",
+    "price": "$900.000",
+    "phone": "573117262181",
+    "phoneShow": "+57 311 726 2181",
+    "social": {
+      "instagram": "plumooncali"
+    },
+    "socialNote": "",
+    "color": "#065f46",
+    "logo": "img/emprendimientos/colchonesplumoon-logo.jpg",
+    "fotos": [],
+    "catForm": "Colchones"
+  },
+  {
+    "id": "laartistabakery",
+    "name": "La artista bakery",
+    "cat": "comida",
+    "tagline": "Repostería creativa",
+    "desc": "Galletas Newyork , Cheescake de sabores diferentes y tortas de sabores creativos",
+    "price": "Desde los $8.000",
+    "phone": "573147224128",
+    "phoneShow": "+57 314 722 4128",
+    "social": {
+      "instagram": "laartista.bakery"
+    },
+    "socialNote": "",
+    "color": "#c2410c",
+    "logo": "img/emprendimientos/laartistabakery-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "pijamamarinaclothing",
+    "name": "PIJAMA MARINA CLOTHING",
+    "cat": "moda",
+    "tagline": "Prendas y pijamas, con ese toque único para cada persona 🩷",
+    "desc": "Manejamos pijamas y prendas de calidad, brindamos a nuestros clientes elegancia y sutileza en cada una de ellas ya que en todo momento podemos sentirnos cómodas y vernos lindas.",
+    "price": "Desde $40.000",
+    "phone": "573106877415",
+    "phoneShow": "+57 310 687 7415",
+    "social": {
+      "instagram": "marina.col1"
+    },
+    "socialNote": "",
+    "color": "#0e7490",
+    "logo": "img/emprendimientos/pijamamarinaclothing-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "dtitaalnatural",
+    "name": "D'TITA AL NATURAL",
+    "cat": "comida",
+    "tagline": "D'D’TITA es un emprendimiento dedicado a la elaboración y comercialización de alimentos artesanales, como mermeladas, conservas, salsas, mayonesas y preparaciones gastronómicas. Elaboramos productos a partir de ingredientes cuidadosamente seleccionados, priorizando materias primas frescas y productos del campo, mediante procesos artesanales que conservan el sabor y la esencia de lo hecho en casa. Nuestra propuesta combina sabor, calidad, practicidad y una forma más consciente de disfrutar los alimentos, ofreciendo alternativas para acompañar las comidas, complementar diferentes preparaciones y facilitar la alimenD'tita al natural, Conservas dulce y sal (frutas, vegetales, especias) 100% Naturales, sin conservantes, colorantes, ni espesantes artificiales",
+    "desc": "D’TITA al natural, es un emprendimiento dedicado a la elaboración y comercialización de alimentos artesanales, como mermeladas, conservas, salsas, mayonesas y preparaciones gastronómicas. Elaboramos productos a partir de ingredientes cuidadosamente seleccionados, priorizando materias primas frescas y productos del campo, mediante procesos artesanales que conservan el sabor y la esencia de lo hecho en casa.\n\nNuestra propuesta combina sabor, calidad, practicidad y una forma más consciente de disfrutar los alimentos, ofreciendo alternativas para acompañar las comidas, complementar diferentes preparaciones y facilitar la alimentación cotidiana, sin renunciar al gusto por lo natural y lo casero.",
+    "price": "$25.000 – $28.000",
+    "phone": "573172385795",
+    "phoneShow": "+57 317 238 5795",
+    "social": {
+      "web": "https://dtitaalnatural.lovable.app/"
+    },
+    "socialNote": "",
+    "color": "#b45309",
+    "logo": "img/emprendimientos/dtitaalnatural-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "castanacosecha",
+    "name": "Castaña & Cosecha",
+    "cat": "comida",
+    "tagline": "Sangria granizada y torta envinada",
+    "desc": "Elaboramos tortas envinadas artesanales con frutas maceradas en vino y brandy.\nPreparamos sangrías granizadas con frutas y sabores irresistibles.",
+    "price": "$12.000",
+    "phone": "573137725970",
+    "phoneShow": "+57 313 772 5970",
+    "social": {
+      "instagram": "casta_cosecha"
+    },
+    "socialNote": "",
+    "color": "#9a3412",
+    "logo": "img/emprendimientos/castanacosecha-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "koapo",
+    "name": "Koapo",
+    "cat": "moda",
+    "tagline": "Accesorios artesanales tejidos a mano",
+    "desc": "Productos que ofrecemos arete, collares , pulseras",
+    "price": "$250.000",
+    "phone": "573218564098",
+    "phoneShow": "+57 321 856 4098",
+    "social": {
+      "instagram": "koapo.acceosrios"
+    },
+    "socialNote": "",
+    "color": "#334155",
+    "logo": "img/emprendimientos/koapo-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/koapo-1.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "445tienda",
+    "name": "445 TIENDA",
+    "cat": "belleza",
+    "tagline": "En 445 Tienda encuentras productos de belleza y cuidado personal para consentirte y resaltar tu belleza",
+    "desc": "En 445 Tienda encontrarás una gran variedad de productos para todos los gustos y ocasiones. Ofrecemos productos de belleza y cuidado personal, maquillaje, skincare, lociones, relojes, accesorios, productos para el cabello de marcas como Milagros, Ritual botánico, Click Hair, etc. Además de muchos artículos más. Nos encanta brindarte variedad, calidad y novedades para que siempre encuentres algo especial. ¡En 445 Tienda tenemos un poquito de todo para ti!",
+    "price": "$5.000 a $100.000",
+    "phone": "573206417087",
+    "phoneShow": "+57 320 641 7087",
+    "social": {
+      "instagram": "445ltienda"
+    },
+    "socialNote": "",
+    "color": "#9d174d",
+    "logo": "img/emprendimientos/445tienda-logo.jpg",
+    "fotos": [],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "vgaccesorios",
+    "name": "VG accesorios",
+    "cat": "moda",
+    "tagline": "Accesorios hermosos, elegantes y duraderos para todas las mujeres 🤩",
+    "desc": "En VG accesorios puedes encontrar hermosos anillos, pulseras, collares, cadenas y muchísimas cosas más para toda ocasión, además de ser de excelente calidad y precio. Te invito a darnos la oportunidad y nunca te vas a arrepentir ❤️✨",
+    "price": "Desde $10.000 hasta $40.000",
+    "phone": "573104170607",
+    "phoneShow": "+57 310 417 0607",
+    "social": {
+      "instagram": "_vgaccesorios",
+      "tiktok": "vgaccesorios37"
+    },
+    "socialNote": "",
+    "color": "#115e59",
+    "logo": "img/emprendimientos/vgaccesorios-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "anliss",
+    "name": "Anliss",
+    "cat": "tienda",
+    "tagline": "Detalles en tela que te acompañan en tu día a día",
+    "desc": "Anliss es un emprendimiento familiar dedicado a la creación de neceseres, cosmetiqueras, bolsos y accesorios en tela. Elaboramos cada pieza con dedicación, creatividad y amor por los detalles. Nuestros productos están pensados para acompañarte en tu día a día, ayudarte a organizar tus esenciales y darle un toque especial a cada momento. Creemos que los pequeños detalles hacen la diferencia.",
+    "price": "Desde $8.000",
+    "phone": "573236554034",
+    "phoneShow": "+57 323 655 4034",
+    "social": {
+      "instagram": "anliss.co"
+    },
+    "socialNote": "",
+    "color": "#5b21b6",
+    "logo": "",
+    "fotos": [],
+    "catForm": "REGALOS Y DETALLES"
+  },
+  {
+    "id": "detallesamoresyalgomas",
+    "name": "Detalles, Amores Y Algo Más",
+    "cat": "tienda",
+    "tagline": "Detalles y Ramos en rosas eternas",
+    "desc": "Somos un emprendimiento creado con mucho amor, dedicación y creatividad, donde transformamos tus sentimientos en detalles únicos y especiales. 🎀\n\n🌹 ¿QUÉ ENCONTRARÁS CON NOSOTROS?\n\n🌷 Ramos de rosas eternas, para regalar recuerdos que perduren.\n\n💐 Ramos personalizados, diseñados especialmente para cada ocasión.\n\n🎁 Detalles para dama y caballero, perfectos para sorprender a esa persona especial.\n\n🦋 Gran variedad de accesorios y decoraciones para personalizar tus regalos a tu gusto.",
+    "price": "Desde $10.000 pesos",
+    "phone": "573215508183",
+    "phoneShow": "+57 321 550 8183",
+    "social": {
+      "instagram": "detallesamoresyalgo",
+      "tiktok": "detalles.amoresalgomas"
+    },
+    "socialNote": "",
+    "color": "#9333ea",
+    "logo": "img/emprendimientos/detallesamoresyalgomas-logo.jpg",
+    "fotos": [],
+    "catForm": "REGALOS Y DETALLES"
+  },
+  {
+    "id": "vineriasegundadejuan",
+    "name": "Vinería Segunda de Juan",
+    "cat": "comida",
+    "tagline": "Vinos artesanales, vinos Nacionales, charcuteria y Accesorios para enologia",
+    "desc": "Vinos y Accesorios para Vinos",
+    "price": "$25.000 vinos artesanales 1Lt",
+    "phone": "573002813853",
+    "phoneShow": "+57 300 281 3853",
+    "social": {
+      "instagram": "vineriasegundadejuan"
+    },
+    "socialNote": "",
+    "color": "#a16207",
+    "logo": "img/emprendimientos/vineriasegundadejuan-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "vinosluluymas",
+    "name": "Vinos lulú y más",
+    "cat": "comida",
+    "tagline": "Vinos,cremas de whisky y cocteles",
+    "desc": "Vinos Lulú y Más es un emprendimiento dedicado a la venta de vinos, cremas y bebidas preparadas para disfrutar en diferentes ocasiones. Ofrecemos vinos de sabores variados, vinos en botella y litro, crema de whisky y bebidas refrescantes como tintiadas, vicheladas, sangrías y calimochos. Nuestros productos se caracterizan por su variedad, sabor y presentación, buscando brindar una experiencia agradable a nuestros clientes. Atendemos principalmente a grupos de amigos y personas que desean compartir momentos especiales. También ofrecemos servicio de domicilios para mayor comodidad. Nuestro propósito es crecer, brindar una buena atención y ofrecer productos de calidad a precios accesibles.",
+    "price": "$12.0000",
+    "phone": "573053531132",
+    "phoneShow": "+57 305 353 1132",
+    "social": {
+      "instagram": "Vinos_luluymas84_tintiadas"
+    },
+    "socialNote": "",
+    "color": "#be123c",
+    "logo": "img/emprendimientos/vinosluluymas-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "vivantacoleccion",
+    "name": "Vivanta Colección",
+    "cat": "belleza",
+    "tagline": "Venta de maquillaje, perfumería, cuidado personal, productos capilares y accesorios",
+    "desc": "En Vivanta encontrarás una variedad de productos de belleza y cuidado personal para complementar tu día a día. Ofrecemos maquillaje, perfumería, cremas, productos para el cuidado del cabello, higiene personal y accesorios. Trabajamos con marcas reconocidas como Yanbal, Natura, Ésika y Avon. Contamos con opciones para diferentes gustos y necesidades, ideales para consentirte o sorprender a alguien especial.",
+    "price": "Desde $10.000",
+    "phone": "573136486460",
+    "phoneShow": "+57 313 648 6460",
+    "social": {
+      "instagram": "vivanta.coleccion",
+      "tiktok": "vivanta.coleccion"
+    },
+    "socialNote": "",
+    "color": "#a21caf",
+    "logo": "",
+    "fotos": [],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "volverati",
+    "name": "Volver a Ti",
+    "cat": "tienda",
+    "tagline": "Creamos velas aromáticas, jabones artesanales y regalos especiales hechos a mano, pensados para regalar emociones y momentos especiales",
+    "desc": "En Volver a Ti elaboramos velas aromáticas y jabones artesanales con dedicación, creatividad y amor por los detalles. Contamos con diseños únicos, aromas especiales y productos elaborados a mano que hacen de cada regalo una experiencia diferente. Creamos anchetas personalizadas, detalles para fechas especiales, celebraciones y regalos corporativos. Cada producto está pensado para sorprender, conectar y transmitir cariño. Más que productos, queremos ofrecer detalles que tengan significado y que inviten a regalar momentos especiales.",
+    "price": "$20.000",
+    "phone": "573222126670",
+    "phoneShow": "+57 322 212 6670",
+    "social": {
+      "instagram": "volverati.co"
+    },
+    "socialNote": "",
+    "color": "#4c1d95",
+    "logo": "img/emprendimientos/volverati-logo.jpg",
+    "fotos": [],
+    "catForm": "REGALOS Y DETALLES"
+  },
+  {
+    "id": "florecetiendacristiana",
+    "name": "FLORECE TIENDA CRISTIANA",
+    "cat": "tienda",
+    "tagline": "Florece Tienda Cristiana: detalles que nutren tu fe, inspiran tu propósito y te ayudan a florecer en cada etapa de tu caminar con Dios",
+    "desc": "Somos Florece Tienda Cristiana, un emprendimiento creado para compartir la fe a través de detalles con propósito. Encontrarás Biblias, devocionales, libros, Agendas devocionales, papelería creativa y regalos que inspiran a conocer más a Dios. Queremos que cada producto sea una oportunidad para crecer, crear, regalar y llevar un mensaje de esperanza. Porque creemos que la fe también puede florecer en los pequeños detalles.",
+    "price": "Desde $10.000",
+    "phone": "573018127913",
+    "phoneShow": "+57 301 812 7913",
+    "social": {
+      "instagram": "florece_tiendacristiana"
+    },
+    "socialNote": "",
+    "color": "#6b21a8",
+    "logo": "img/emprendimientos/florecetiendacristiana-logo.jpg",
+    "fotos": [],
+    "catForm": "REGALOS Y DETALLES"
+  },
+  {
+    "id": "xiomaracrbeautystudio",
+    "name": "Xiomara CR Beauty Studio",
+    "cat": "belleza",
+    "tagline": "Maquillaje social, peinados, Botox capilar, depilación de cejas con hilo",
+    "desc": "En Xiomara CR Beauty Studio nos dedicamos a resaltar tu belleza y realzar tu esencia. Ofrecemos maquillaje social, peinados, depilación de cejas con hilo y Botox capilar. Trabajamos con técnicas profesionales y productos de calidad, brindando una atención personalizada. Queremos que cada cliente viva una experiencia especial y se sienta hermosa, segura y confiada. Contamos con servicio a domicilio en Ciudad Guabinas, Yumbo y Cali.",
+    "price": "Depilacion de cejas con hilo $15.000 Maquillaje social desde $80.000",
+    "phone": "573205814463",
+    "phoneShow": "+57 320 581 4463",
+    "social": {
+      "instagram": "xiomaracr_beautystudio"
+    },
+    "socialNote": "",
+    "color": "#db2777",
+    "logo": "",
+    "fotos": [],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "artesanitasyumbo",
+    "name": "ARTESANITAS YUMBO",
+    "cat": "moda",
+    "tagline": "Un espacio donde la tradición, la creatividad y la cultura se encuentran",
+    "desc": "En este espacio donde se conserva el valor de lo hecho a mano y la riqueza de nuestra cultura, podrás encontrar: Souvenirs, mochilas wayúu, imanes, llaveros, batolas, sombreros, decoraciones, cotizas, alpargatas y todo tipo de recuerdos para llevar contigo un rinconcito de Colombia.",
+    "price": "Desde $10.000 productos tienda",
+    "phone": "573137985633",
+    "phoneShow": "+57 313 798 5633",
+    "social": {
+      "instagram": "artesanitasyumbo",
+      "tiktok": "artesanitas.yumbo"
+    },
+    "socialNote": "",
+    "color": "#1d4ed8",
+    "logo": "img/emprendimientos/artesanitasyumbo-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "quoerochicharrons",
+    "name": "Quoero chicharrons",
+    "cat": "comida",
+    "tagline": "Chicharron crocante",
+    "desc": "Chicarron crocante\nSalsa artesanales",
+    "price": "$20.000 la libra",
+    "phone": "573007214354",
+    "phoneShow": "+57 300 721 4354",
+    "social": {
+      "tiktok": "quierochic"
+    },
+    "socialNote": "",
+    "color": "#7c2d12",
+    "logo": "",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "almiajaboneriaartesanal",
+    "name": "ALMÍA Jaboneria Artesanal",
+    "cat": "tienda",
+    "tagline": "Pequeños momentos de felicidad hechos jabón",
+    "desc": "Jabon de tocador en forma de Ramillete de Uva. decora tus espacios con su hermosa apariencia, limpia y perfuma tus manos en un ritual diseñado para ti.",
+    "price": "Desde $22.500",
+    "phone": "573028664997",
+    "phoneShow": "+57 302 866 4997",
+    "social": {
+      "instagram": "almia_artesanal"
+    },
+    "socialNote": "",
+    "color": "#6d28d9",
+    "logo": "img/emprendimientos/almiajaboneriaartesanal-logo.jpg",
+    "fotos": [],
+    "catForm": "REGALOS Y DETALLES"
+  },
+  {
+    "id": "caliedicionlujos",
+    "name": "Caliedicionlujos",
+    "cat": "servicios",
+    "tagline": "Accesorios de lujos para motocicletas y lubricantes para moto y carro lineas premium",
+    "desc": "Accesorios lujos para motos \nLubricantes\nCascos\nImpermeables \nChaquetas \nLinea embellecimiento carro y moto",
+    "price": "$10.000",
+    "phone": "573175912591",
+    "phoneShow": "+57 317 591 2591",
+    "social": {
+      "instagram": "Caliedicionlujos"
+    },
+    "socialNote": "",
+    "color": "#0369a1",
+    "logo": "",
+    "fotos": [],
+    "catForm": "Accesorios y lubricantes para moto y carro"
+  },
+  {
+    "id": "obleaslusam",
+    "name": "Obleas Lu&Sam",
+    "cat": "comida",
+    "tagline": "Obleas deliciosas con el mejor sabor",
+    "desc": "En Obleas Lu & Sam preparamos obleas deliciosas, fresquitas.\nTenemos 5 opciones para todos los antojos: Tradicional $3.000 con arequipe, lechera y chispitas, La Nube $4.000, Sueños $5.000, Suspiro $6.000 y Antojito $8.000, todas con queso rallado, crema de leche, salsas y toppings a tu gusto.\nPuedes elegir entre salsas como arequipe, mora, fresa, frutos rojos, chocolate, lechera y piña, y toppings como Oreo, maní, coco, quipitos y chocodisk, con adición de $1.000.",
+    "price": "Desde $3.000 a $8.000",
+    "phone": "573232873647",
+    "phoneShow": "+57 323 287 3647",
+    "social": {
+      "tiktok": "obleasluysam"
+    },
+    "socialNote": "",
+    "color": "#ca8a04",
+    "logo": "",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "granizados3amigos",
+    "name": "GRANIZADOS 3 AMIGOS",
+    "cat": "comida",
+    "tagline": "GRANIZADOS CON LICOR O SIN LICOR",
+    "desc": "Tenemos variedad de productos con licor o sin licor con frutas, dulces o explosivos. Sabores tradicionales como maracumango con Tajín y Chamoy; four loco entre otros.",
+    "price": "$15.000",
+    "phone": "573213333253",
+    "phoneShow": "+57 321 333 3253",
+    "social": {
+      "instagram": "granizados3amigos"
+    },
+    "socialNote": "",
+    "color": "#b91c1c",
+    "logo": "img/emprendimientos/granizados3amigos-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "meencantaaqui",
+    "name": "Me encanta aquí",
+    "cat": "belleza",
+    "tagline": "Maquillaje, SkinCare, cuidado corporal",
+    "desc": "Maquillaje SkinCare y  cuidado corporal",
+    "price": "$4.000",
+    "phone": "573184415341",
+    "phoneShow": "+57 318 441 5341",
+    "social": {
+      "instagram": "me_encanta_aqui"
+    },
+    "socialNote": "",
+    "color": "#86198f",
+    "logo": "img/emprendimientos/meencantaaqui-logo.jpg",
+    "fotos": [],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "dvisionary",
+    "name": "DVISIONARY",
+    "cat": "servicios",
+    "tagline": "Somos una academia de formación y acompañamiento que impulsa el crecimiento personal y financiero a través del trading y la educación financiera",
+    "desc": "DVISIONARY ofrece un ecosistema de formación en trading y educación financiera, diseñado para desarrollar habilidades en los mercados financieros. Integramos plataformas tecnológicas, clases especializadas, tutoriales, señales de trading y asesorías con traders. Además, brindamos acompañamiento durante el proceso de aprendizaje y una comunidad que fomenta el crecimiento personal y profesional. Nuestro propósito es proporcionar los conocimientos, las herramientas y el soporte necesarios para que cada persona pueda evolucionar y avanzar con mayor preparación en el mundo digital.",
+    "price": "",
+    "phone": "573150714612",
+    "phoneShow": "+57 315 071 4612",
+    "social": {
+      "instagram": "soykathevera"
+    },
+    "socialNote": "",
+    "color": "#166534",
+    "logo": "",
+    "fotos": [],
+    "catForm": "TECNOLOGIA Y SERVICIOS"
+  },
+  {
+    "id": "vckvinosartesanales",
+    "name": "VCK VINOS ARTESANALES",
+    "cat": "comida",
+    "tagline": "VENTA DE VINOS Y CREMAS ARTESANALES, ANCHETAS Y VINERAS",
+    "desc": "En VCK nos dedicamos a la comercialización de vinos artesanales de La Unión, Valle del Cauca, en diferentes sabores como uva, café, maracuyá, sandía, cereza, arándanos, lulo y vino blanco. También ofrecemos cremas artesanales de whisky, coco, maracuyá y café. Contamos con diferentes presentaciones, ideales para compartir momentos especiales, regalar y disfrutar en familia. Nuestros productos se destacan por su variedad, sabor y presentación. Queremos llevar experiencias especiales a nuestros clientes y dar a conocer la riqueza de los productos artesanales de nuestra región",
+    "price": "DESDE $25.000 A $59.000",
+    "phone": "573164980659",
+    "phoneShow": "+57 316 498 0659",
+    "social": {
+      "instagram": "VCK_VINOARTESANAL80"
+    },
+    "socialNote": "",
+    "color": "#c2410c",
+    "logo": "",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "anisycanelareposteriatra",
+    "name": "Anís y canela repostería tradicional y funcional",
+    "cat": "comida",
+    "tagline": "Repostería tradicional y funcional",
+    "desc": "Línea ideal: panes, tortas y postres sin gluten, con sustituto del azúcar y sin margarinas.\nLínea funcional: panes integrales con masa madre, tortas y postres con azúcar morena o panela  y mantequilla campesina \nLínea tradicional: panes, postres, tortas con azúcar, harinas refinadas y margarina.",
+    "price": "Desde: $10.000",
+    "phone": "573154761670",
+    "phoneShow": "+57 315 476 1670",
+    "social": {
+      "instagram": "anisycanelareposteria"
+    },
+    "socialNote": "",
+    "color": "#b45309",
+    "logo": "",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "kekacordoba",
+    "name": "Keka cordoba",
+    "cat": "moda",
+    "tagline": "Marca Calzado, ropa y accesorios femenina",
+    "desc": "Keka Córdoba es una marca de moda femenina que combina diseño, autenticidad y estilo urbano. Creamos piezas con personalidad para mujeres que buscan salir de lo convencional, expresar su esencia y marcar la diferencia.",
+    "price": "$60.000",
+    "phone": "573217657084",
+    "phoneShow": "+57 321 765 7084",
+    "social": {
+      "instagram": "bykekacordoba"
+    },
+    "socialNote": "",
+    "color": "#3f3f46",
+    "logo": "",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "isabellasdetallesparanin",
+    "name": "Isabella's detalles para niñas",
+    "cat": "moda",
+    "tagline": "Accesorios, diademas, tocados, moños, pinzas",
+    "desc": "En Isabella’s encontrarás un hermoso mundo de accesorios para niñas, llenos de magia, creatividad y delicadeza.\nOfrecemos diademas, moños, peinetas y accesorios florales, diseñados para resaltar la belleza y ternura de cada pequeña.\nCada diseño está inspirado en las últimas tendencias y en detalles especiales para cada ocasión.\nContamos con colecciones temáticas para Navidad, Halloween, cumpleaños y momentos inolvidables.\nNuestro propósito es brindar accesorios únicos que hagan sentir a cada niña especial y hermosa.\nIsabella’s: pequeños detalles que crean grandes momentos. 💗",
+    "price": "Pares de pinzas desde $18.000",
+    "phone": "573167700191",
+    "phoneShow": "+57 316 770 0191",
+    "social": {},
+    "socialNote": "",
+    "color": "#0f766e",
+    "logo": "img/emprendimientos/isabellasdetallesparanin-logo.jpg",
+    "fotos": [],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "valledelantojo",
+    "name": "Valle del Antojo",
+    "cat": "comida",
+    "tagline": "Venta de arroz con leche",
+    "desc": "Arroz con leche con diferentes toppings, café frío, fresa latte y sodas italianas",
+    "price": "$7.000 a $17.500",
+    "phone": "573135703027",
+    "phoneShow": "+57 313 570 3027",
+    "social": {
+      "instagram": "valledelantojo"
+    },
+    "socialNote": "",
+    "color": "#9a3412",
+    "logo": "img/emprendimientos/valledelantojo-logo.jpg",
+    "fotos": [],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "variedadesydetallesbuyuk",
+    "name": "Variedades y detalles Büyük",
+    "cat": "tienda",
+    "tagline": "Detalles para sorprender en cualquier ocasión y artículos como perfumería moda, relojería entre otros",
+    "desc": "Desayunos sorpresa, Anchetas, cajas sorpresas, regalos y más",
+    "price": "$18.000 en adelante",
+    "phone": "573103590519",
+    "phoneShow": "+57 310 359 0519",
+    "social": {
+      "instagram": "detallesbuyuk"
+    },
+    "socialNote": "",
+    "color": "#7c3aed",
+    "logo": "img/emprendimientos/variedadesydetallesbuyuk-logo.jpg",
+    "fotos": [],
+    "catForm": "REGALOS Y DETALLES"
+  }
+]

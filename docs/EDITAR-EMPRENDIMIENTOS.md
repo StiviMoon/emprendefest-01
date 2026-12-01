@@ -1,0 +1,119 @@
+# Editar los emprendimientos
+
+Toda la información de los negocios está en **`src/data/emprendimientos.json`**. Es una lista: cada bloque entre `{ }` es un emprendimiento.
+
+Después de cualquier cambio:
+1. Revisa con `npm run dev`.
+2. Compila con `npm run build`.
+3. Sube `VERSION` en `public/sw.js`.
+4. Publica (ver [DESPLIEGUE.md](DESPLIEGUE.md)) o haz `git push`: Vercel publica solo.
+
+> Consejo: usa un editor que avise errores de JSON, como VS Code. Si falta una coma o sobra una, `npm run dev` muestra el error y la línea.
+
+---
+
+## 1. Campos de cada emprendimiento
+
+```json
+{
+  "id": "humodelbarrio",
+  "name": "Humo del Barrio",
+  "cat": "comida",
+  "tagline": "Cocina oculta, especialistas en asados al barril e innovar",
+  "desc": "Párrafo con más detalle.\nPuede tener saltos de línea.",
+  "price": "$20.000 – $75.000",
+  "phone": "573103679878",
+  "phoneShow": "+57 310 367 9878",
+  "social": { "instagram": "humodelbarrio.co", "tiktok": "humodelbarrio", "facebook": "Humo del Barrio" },
+  "socialNote": "",
+  "color": "#c2410c",
+  "logo": "img/emprendimientos/humodelbarrio-logo.jpg",
+  "fotos": ["img/emprendimientos/humodelbarrio-1.jpg", "img/emprendimientos/humodelbarrio-2.jpg"],
+  "catForm": "ALIMENTOS Y BEBIDAS"
+}
+```
+
+| Campo | Obligatorio | Qué es |
+|---|---|---|
+| `id` | sí | Identificador único, en minúsculas, sin espacios ni tildes. Se usa en el enlace directo `…/#e-humodelbarrio` y en el nombre de las imágenes. **No lo cambies** después de compartir enlaces o QR. |
+| `name` | sí | Nombre del negocio tal como se ve. |
+| `cat` | sí | Categoría: `comida`, `moda`, `belleza`, `tienda` o `servicios`. Ver la sección 7 para agregar más. |
+| `tagline` | no | Frase corta que aparece bajo el nombre. |
+| `desc` | no | Descripción. `\n` es un salto de línea. |
+| `price` | no | Precio de referencia, en texto libre ("Desde $10.000"). |
+| `phone` | sí | WhatsApp solo con números y el 57 delante. Se usa para el botón de WhatsApp. |
+| `phoneShow` | sí | El mismo número con formato bonito, para mostrarlo. |
+| `social` | no | Redes. Claves posibles: `instagram` (usuario sin @), `tiktok` (usuario sin @), `facebook` (nombre de la página o enlace completo), `web` (enlace completo). Pon solo las que existan. La primera que exista, en ese orden, aparece como botón principal. |
+| `socialNote` | no | Texto si la red no es un usuario válido (se muestra sin enlace). |
+| `color` | sí | Color de marca en formato `#rrggbb`. Pinta su franja en la carpa, el logo de iniciales y la portada generada. |
+| `logo` | no | Ruta del logo real. Vacío (`""`) = se dibuja un logo con sus iniciales. |
+| `fotos` | no | Lista de fotos reales. La primera es la portada; si hay más de una, aparece una galería. Vacío (`[]`) = portada ilustrada. |
+| `catForm` | no | Categoría que eligieron en el formulario. El buscador la usa. |
+
+## 2. Agregar un emprendimiento
+
+1. Copia un bloque completo `{ … }` y pégalo donde quieras que vaya. Separa los bloques con coma `,`.
+2. Cambia todos los campos, en especial el `id`, que no puede repetirse.
+3. Guarda y revisa con `npm run dev`.
+
+## 3. El orden define la carpa y el puesto
+
+- Los emprendimientos **1 y 2** comparten la **carpa 1**, el 3 y el 4 la carpa 2, y así sucesivamente.
+- Las carpas impares van a un lado del sendero y las pares al otro, después de la tarima.
+- Si agregas o quitas emprendimientos, el camino se alarga o se acorta solo.
+- Para mover a alguien de carpa, mueve su bloque dentro de la lista. Todos los de después cambian de número de puesto.
+
+> Si imprimes letreros con el número de carpa, hazlo después de cerrar la lista definitiva.
+
+## 4. Quitar un emprendimiento
+
+Borra su bloque completo y revisa que no quede una coma sobrante antes del `]` final.
+
+## 5. Logos y fotos reales
+
+1. Crea la carpeta `imagenes-originales/` en la raíz del proyecto. No hace falta subirla a Git: puedes agregarla a `.gitignore`.
+2. Guarda las imágenes con el `id` del emprendimiento:
+   - `humodelbarrio-logo.png` → logo. Se recorta cuadrado a 400 × 400, así que mejor si es cuadrado y con el logo centrado.
+   - `humodelbarrio-1.jpg` → foto principal (portada).
+   - `humodelbarrio-2.jpg`, `humodelbarrio-3.jpg`… → galería (máximo 5).
+   - Formatos: `.jpg`, `.png` o `.webp`. Las fotos de iPhone en `.heic` hay que pasarlas antes a `.jpg`.
+3. Ejecuta (una sola vez: `pip install pillow`):
+
+   ```bash
+   npm run imagenes
+   ```
+
+   El script reduce las imágenes, las guarda en `public/img/emprendimientos/` y llena solo los campos `logo` y `fotos` del JSON. Si un archivo no coincide con ningún `id`, te avisa.
+
+**Las imágenes del formulario de Google:** están en tu Google Drive, en la carpeta que creó el formulario (termina en "(File responses)"). Descárgala como `.zip` y renombra cada archivo con el `id`. Para saber de quién es cada archivo, `referencias-drive.json` (local, Git no lo sube) guarda el ID de Drive en `driveLogo` y `driveFotos`: el archivo con ese ID se abre en `https://drive.google.com/open?id=<ID>`.
+
+## 6. Importar el formulario de inscripción
+
+1. En Google Sheets, abre las respuestas del formulario: **Archivo → Descargar → Página web (.html)**.
+2. Si el archivo viene en `.zip`, descomprímelo y usa el `.html`.
+3. Ejecuta:
+
+   ```bash
+   npm run importar -- "Respuestas de formulario.html"
+   ```
+
+El importador:
+- quita los duplicados (mismo negocio o mismo WhatsApp) y se queda con la respuesta más completa;
+- normaliza WhatsApp, redes y precios;
+- asigna la categoría según lo que eligieron en el formulario (el mapeo está en `CAT = {…}` dentro de `scripts/importar-formulario.py`);
+- **conserva lo que ya editaste a mano** en los negocios existentes (`logo`, `fotos`, `color` y `cat`, por `id`);
+- deja al final los emprendimientos que agregaste a mano y que no vienen en el formulario. Usa `--solo-formulario` para quitarlos.
+
+Al terminar muestra un informe con las filas leídas, las importadas y las duplicadas. Revisa los casos raros, como redes mal escritas o precios con errores, y corrígelos a mano en el JSON.
+
+## 7. Textos de la feria y categorías
+
+En `src/config.js`:
+- `FERIA.nombre`, `FERIA.lugar` y el mensaje con el que se abre WhatsApp (`mensajeWhatsApp`).
+- `CATS`: las categorías y sus nombres. Para agregar una, por ejemplo `mascotas`:
+  1. agrégala en `CATS`: `mascotas: { label:'Mascotas' },`;
+  2. dale un color en `src/styles.css`: busca `--cat-servicios` y agrega `--cat-mascotas:#…;` en los tres bloques (claro, oscuro automático y oscuro forzado);
+  3. usa `"cat": "mascotas"` en el JSON.
+- `CARPA`, `TARIMA` y `SENDERO_ANCHO`: tamaños en metros.
+
+El título de la tarjeta inferior ("Feria Emprendedora Guabinas") y el nombre de la pestaña están en `index.html`.

@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+*.log
+# Vercel compila en cada push; dist/ no se versiona
+dist/
+.vercel/
+.env*
+
+# Imágenes originales sin optimizar (pesadas): no se suben
+imagenes-originales/
+
+# Respuestas y archivos originales del formulario: tienen datos personales
+*.xlsx
+COMPARTIR LOGO*/
+referencias-drive.json
+Formulario*
+Respuestas*
