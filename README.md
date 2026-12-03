@@ -48,6 +48,7 @@ Abre en el navegador la dirección que aparece (por ejemplo `http://localhost:51
 | Cargar los inscritos del formulario de Google | `npm run importar -- "archivo.xlsx"` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#6-importar-el-formulario-de-inscripción) |
 | Cambiar el nombre de la feria, el mensaje de WhatsApp o las categorías | `src/config.js` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#7-textos-de-la-feria-y-categorías) |
 | Cambiar colores, tipografía o tamaños | `src/styles.css` (variables al inicio) | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) |
+| Cambiar colores del mapa 3D (cielo, asfalto, fachadas, cerros…) o la altura de las torres | `src/styles.css` (`--m3-*`), `FLOORS` en `src/escena3d.js` | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#mapa-3d-realista) |
 | Cambiar el nombre o el ícono de la app instalada | `public/manifest.webmanifest`, `public/icon-*.png` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
 | Publicar en mi servidor | carpeta `dist/` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
 | Activar calificaciones compartidas y estadísticas | Vercel: Upstash Redis + `FERIA_ESTADISTICAS_CLAVE` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md#calificaciones-compartidas-y-estadísticas) |
@@ -129,6 +130,8 @@ feria-guabinas/
 │  ├─ imagenes.js             logos y portadas (reales o generados)
 │  ├─ map2d.js                plano 2D (SVG)
 │  ├─ map3d.js                mapa 3D (three.js, se carga aparte)
+│  ├─ escena3d.js             torres, vías, rejas, árboles, carpas del 3D
+│  ├─ texturas3d.js           texturas del 3D dibujadas con canvas
 │  ├─ tema.js                 modo claro y oscuro
 │  ├─ servidor.js             votos compartidos y contadores (habla con api/)
 │  └─ estadisticas.js/.css    página de estadísticas

@@ -7,6 +7,10 @@
   --map-ground:#eceeea; --map-park:#cfe3c1; --map-park-2:#c2ddb1; --map-road:#d3d8d9; --map-curb:#f7f7f4; --map-paseo:#f6f1e6;
   --map-block:#f9f9f7; --map-block-top:#ffffff; --map-tree:#8fbf78; --map-tent:#ffffff; --map-stage:#2b2f33;
   --map-sky:#f1f3f1; --map-lit:0;
+  /* Mapa 3D realista (texturas y luz): cielo, cerros, vías, fachadas. --m3-shade aclara u oscurece lo que tiene color propio (árboles, carros, postes). */
+  --m3-sky-top:#7eaedb; --m3-sky:#dde8ee; --m3-mountain:#78a06a; --m3-ground:#c3c6ae; --m3-grass:#86ad5e; --m3-grass-2:#8fb766;
+  --m3-asphalt:#62676b; --m3-marks:#ffffff; --m3-sidewalk:#d9d7d0; --m3-curb:#efeee9; --m3-paseo:#cdb89c;
+  --m3-facade:#ffffff; --m3-roof:#a7a9a4; --m3-hedge:#4d7a39; --m3-shade:#ffffff;
   --shadow:0 6px 24px rgba(21,28,25,.12), 0 1px 3px rgba(21,28,25,.08);
   --font-display:"Manrope","Avenir Next","Segoe UI",system-ui,sans-serif;
   --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -19,6 +23,9 @@
   --map-ground:#182025; --map-park:#1d3326; --map-park-2:#1a2e22; --map-road:#2c373d; --map-curb:#222c31; --map-paseo:#3a3a33;
   --map-block:#263036; --map-block-top:#2d383e; --map-tree:#2e5a37; --map-tent:#e8ecef; --map-stage:#0c0f11;
   --map-sky:#10161a; --map-lit:1;
+  --m3-sky-top:#03070f; --m3-sky:#172431; --m3-mountain:#1b2b26; --m3-ground:#3d403d; --m3-grass:#2a4430; --m3-grass-2:#2d4833;
+  --m3-asphalt:#2a2f33; --m3-marks:#9aa0a4; --m3-sidewalk:#4f5456; --m3-curb:#5f6466; --m3-paseo:#57504a;
+  --m3-facade:#6a7279; --m3-roof:#3b3f42; --m3-hedge:#1f3524; --m3-shade:#7d8890;
   --shadow:0 6px 24px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4);
   color-scheme:dark; } }
 :root[data-theme="dark"]{
@@ -28,6 +35,9 @@
   --map-ground:#182025; --map-park:#1d3326; --map-park-2:#1a2e22; --map-road:#2c373d; --map-curb:#222c31; --map-paseo:#3a3a33;
   --map-block:#263036; --map-block-top:#2d383e; --map-tree:#2e5a37; --map-tent:#e8ecef; --map-stage:#0c0f11;
   --map-sky:#10161a; --map-lit:1;
+  --m3-sky-top:#03070f; --m3-sky:#172431; --m3-mountain:#1b2b26; --m3-ground:#3d403d; --m3-grass:#2a4430; --m3-grass-2:#2d4833;
+  --m3-asphalt:#2a2f33; --m3-marks:#9aa0a4; --m3-sidewalk:#4f5456; --m3-curb:#5f6466; --m3-paseo:#57504a;
+  --m3-facade:#6a7279; --m3-roof:#3b3f42; --m3-hedge:#1f3524; --m3-shade:#7d8890;
   --shadow:0 6px 24px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4);
   color-scheme:dark;
 }

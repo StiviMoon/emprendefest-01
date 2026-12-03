@@ -1,0 +1,504 @@
+// Escena realista de Ciudad Guabinas para el mapa 3D: torres de ~12 pisos con fachada, rejas y setos
+// de los conjuntos, vías con pintura, andenes, separador con palmas, postes de luz, carros, cerros
+// al occidente y las carpas de la feria.
+//
+// Rendimiento: todo lo que no se mueve se une en pocas mallas (cada malla = 1 "draw call"), lo que
+// se repite usa InstancedMesh y las texturas se dibujan con canvas (0 KB de descarga).
+// Antes eran ~650 draw calls por cuadro; ahora son ~45.
+import { S } from './data/zona.js';
+import { FERIA_END, FERIA_MID, FERIA_START, PATH_W, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W,
+  feriaPts, inPoly, inTower, lineDist, medianM, paseoPts, parkM, roadM, towerRects } from './geo.js';
+import { makeTextures, seeded } from './texturas3d.js';
+
+const SIDEWALK = 2.6;                       // ancho del andén (m)
+const FLOOR_H = 2.6;                        // altura de un piso (m)
+const FLOORS = [12, 12, 11, 13, 12, 10, 12, 11, 13, 12, 6, 12, 11, 12, 5, 12];   // pisos aproximados (ver docs/ARQUITECTURA.md)
+
+export function buildCity(THREE, scene, { hi }) {
+  const rnd = seeded(20251203);
+  const T = makeTextures(THREE, { hi });
+  const colorCache = {}, col = (h) => colorCache[h] || (colorCache[h] = new THREE.Color(h));
+  const WHITE = col('#ffffff');
+
+  /* ---------- Constructor de mallas unidas ---------- */
+  function builder() {
+    const P = [], N = [], U = [], C = [], A = [], I = [];
+    const vert = (x, y, z, nx, ny, nz, u, v, c, a = 0) => { P.push(x, y, z); N.push(nx, ny, nz); U.push(u, v); C.push(c.r, c.g, c.b); A.push(a); return P.length / 3 - 1; };
+    const v3 = new THREE.Vector3(), n3 = new THREE.Vector3(), nm = new THREE.Matrix3();
+    return {
+      vert,
+      tri(a, b, c) { I.push(a, b, c); },
+      // Copia una geometría de three.js transformada por la matriz m
+      geo(g, m, c, a = 0) {
+        const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv, base = P.length / 3;
+        nm.getNormalMatrix(m);
+        for (let i = 0; i < pos.count; i++) {
+          v3.fromBufferAttribute(pos, i).applyMatrix4(m); n3.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize();
+          vert(v3.x, v3.y, v3.z, n3.x, n3.y, n3.z, uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0, c, a);
+        }
+        if (g.index) for (let i = 0; i < g.index.count; i++) I.push(base + g.index.getX(i));
+        else for (let i = 0; i < pos.count; i++) I.push(base + i);
+      },
+      // Cuadrilátero con normal y UV propios (puntos en sentido antihorario vistos desde afuera)
+      quad(p, uv, c, a = 0) {
+        const e1 = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], e2 = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
+        n3.set(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]).normalize();
+        const i = P.length / 3;
+        p.forEach((q, k) => vert(q[0], q[1], q[2], n3.x, n3.y, n3.z, uv[k][0], uv[k][1], c, a));
+        I.push(i, i + 1, i + 2, i, i + 2, i + 3);
+      },
+      get empty() { return !I.length; },
+      build(withA = false) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+        if (withA) g.setAttribute('aTower', new THREE.Float32BufferAttribute(A, 1));
+        g.setIndex(I); g.computeBoundingSphere(); return g;
+      },
+    };
+  }
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  const _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  const mat4 = (x, y, z, sx = 1, sy = 1, sz = 1, ry = 0, parent = null) => {
+    const m = new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, ry), _s.set(sx, sy, sz));
+    return parent ? m.premultiply(parent) : m;
+  };
+  const box = (B, x, y, z, sx, sy, sz, c, ry = 0, parent = null, a = 0) => B.geo(unitBox, mat4(x, y, z, sx, sy, sz, ry, parent), c, a);
+
+  /* ---------- Materiales (el color sale de las variables CSS --m3-*) ---------- */
+  const M = (o = {}) => new THREE.MeshStandardMaterial({ roughness:1, ...o });
+  const rep = (t, m) => { t.repeat.set(1 / m, 1 / m); return t; };
+  const mats = {
+    ground:M({ map:rep(T.ground, 60), vertexColors:true }),
+    park:M({ map:rep(T.grass, 8) }), median:M({ map:T.grass }),
+    sidewalk:M({ map:rep(T.sidewalk, 4) }), curb:M(),
+    road:M({ map:rep(T.asphalt, 6), roughness:.95 }),
+    markMain:M({ map:T.markMain, alphaTest:.5, alphaToCoverage:true, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }),
+    markSec:M({ map:T.markSec, alphaTest:.5, alphaToCoverage:true, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }),
+    paseo:M({ map:rep(T.pavers, 2) }),
+    facade:M({ map:T.facade.map, emissiveMap:T.facade.night, emissive:0xffffff, emissiveIntensity:0, roughness:.8, vertexColors:true }),
+    roof:M({ map:rep(T.roof, 6), vertexColors:true }),
+    detail:M({ vertexColors:true, roughness:.85 }),
+    fence:M({ map:T.fence, alphaTest:.5, alphaToCoverage:true, side:THREE.DoubleSide, color:0x1b1f22, roughness:.5, metalness:.4 }),
+    hedge:M({ flatShading:true }),
+    lamp:M({ vertexColors:true, roughness:.6, metalness:.3 }),
+    lampHead:M({ color:0xf3f3f0, emissive:0xffe2b0, emissiveIntensity:0 }),
+    glow:new THREE.MeshBasicMaterial({ map:T.glow, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.75 }),
+    tree:M({ vertexColors:true, flatShading:true }),
+    car:M({ vertexColors:true, roughness:.45, metalness:.35 }),
+    tent:M({ vertexColors:true, roughness:.85, side:THREE.DoubleSide }),
+    stage:M({ vertexColors:true, roughness:.6 }),
+    mountain:M({ vertexColors:true }),
+    sky:new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.BackSide, depthWrite:false, fog:false }),
+  };
+  mats.median.map = T.grass;                 // misma textura (y repetición) que los parques
+  const add = (geo, mat, { cast = false, receive = true, order = 0 } = {}) => {
+    const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = receive; m.renderOrder = order;
+    m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); return m;
+  };
+
+  /* ---------- Ayudas de ubicación ---------- */
+  const bbox = (pts, pad) => pts.reduce((b, [x, z]) => [Math.min(b[0], x - pad), Math.min(b[1], z - pad), Math.max(b[2], x + pad), Math.max(b[3], z + pad)], [1e9, 1e9, -1e9, -1e9]);
+  const roads = roadM.map(r => ({ r, hw:r.w * S / 2, main:!!r.main, bb:bbox(r.m, r.w * S / 2 + 12) }));
+  const onRoad = (p, pad, skip = null) => roads.some(o => o !== skip && p[0] > o.bb[0] && p[0] < o.bb[2] && p[1] > o.bb[1] && p[1] < o.bb[3] && lineDist(p, o.r.m) < o.hw + pad);
+  const nearTower = (p, pad) => towerRects.some(t => { const dx = p[0] - t.x, dz = p[1] - t.z, c = Math.cos(t.rot), s = Math.sin(t.rot); return Math.abs(dx * c - dz * s) < t.len / 2 + pad && Math.abs(dx * s + dz * c) < t.wid / 2 + pad; });
+  const inPark = (p) => parkM.some(pl => inPoly(p, pl));
+  const nearFair = (p, d) => lineDist(p, feriaPts) < d;
+  const nearTent = (p, d) => TENTS.some(t => Math.hypot(p[0] - t.c.x, p[1] - t.c.z) < d) || Math.hypot(p[0] - STAGE.pos.x, p[1] - STAGE.pos.z) < d + 3;
+  // Recorre una línea cada `step` metros: f(punto, tangente, normal, distancia)
+  function walk(pts, step, f, start = step / 2) {
+    let acc = 0, next = start;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
+      if (!l) continue;
+      const t = [dx / l, dz / l], n = [-t[1], t[0]];
+      while (next <= acc + l) { const k = (next - acc) / l; f([a[0] + dx * k, a[1] + dz * k], t, n, next); next += step; }
+      acc += l;
+    }
+    return acc;
+  }
+
+  /* ---------- Cinta a lo largo de una línea (vías, andenes, pintura, paseo) ---------- */
+  function ribbon(B, pts, w, y, { unitU = false, c = WHITE, from = 0, to = pts.length - 1 } = {}) {
+    let len = 0, prev = null;
+    for (let i = from; i <= to; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+      if (i > from) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const L = B.vert(pts[i][0] - tz * w / 2, y, pts[i][1] + tx * w / 2, 0, 1, 0, unitU ? 0 : -w / 2, len, c);
+      B.vert(pts[i][0] + tz * w / 2, y, pts[i][1] - tx * w / 2, 0, 1, 0, unitU ? 1 : w / 2, len, c);
+      if (prev !== null) { B.tri(prev, prev + 2, prev + 1); B.tri(prev + 1, prev + 2, prev + 3); }
+      prev = L;
+    }
+  }
+  function flatPoly(pts, y) {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))));
+    g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g;
+  }
+
+  /* ---------- Cielo y cerros (al occidente, la cordillera Occidental) ---------- */
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 16), mats.sky);
+  sky.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(sky.geometry.attributes.position.count * 3), 3));
+  sky.renderOrder = -10; scene.add(sky);
+  function paintSky(top, horizon) {
+    const pos = sky.geometry.attributes.position, c = sky.geometry.attributes.color, a = new THREE.Color(top), b = new THREE.Color(horizon), t = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) { const k = Math.max(0, pos.getY(i) / 2800); t.copy(b).lerp(a, Math.pow(k, .55)); c.setXYZ(i, t.r, t.g, t.b); }
+    c.needsUpdate = true;
+  }
+  {
+    const B = builder(), n = 180, R = [1250, 1500, 1800, 2150, 2500], F = [0, .5, 1, .8, .45];
+    const noise = (a, k) => Math.sin(a * 7 + k) * .18 + Math.sin(a * 17 + k * 2) * .1 + Math.sin(a * 41 + k * 3) * .05;
+    const Hh = (a) => {                                    // altura según la dirección (a = 0 este, π oeste)
+      const west = Math.max(0, -Math.cos(a)), north = Math.max(0, -Math.sin(a));
+      return 70 + 330 * Math.pow(west, 1.4) + 90 * Math.pow(north, 2);
+    };
+    const low = col('#9fbf8a'), high = col('#4f7a52'), t = new THREE.Color();
+    for (let j = 0; j < R.length; j++) for (let i = 0; i <= n; i++) {
+      const a = i / n * Math.PI * 2, h = j ? Hh(a) * F[j] * (1 + noise(a, j)) : -2;
+      t.copy(low).lerp(high, Math.min(1, Math.max(0, h / 300)));
+      B.vert(Math.cos(a) * R[j], h, Math.sin(a) * R[j], 0, 1, 0, 0, 0, t);
+    }
+    for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; B.tri(a, a + 1, b); B.tri(a + 1, b + 1, b); }
+    const g = B.build(); g.computeVertexNormals();
+    const m = add(g, mats.mountain, { receive:false }); m.renderOrder = -5;
+  }
+
+  /* ---------- Suelo, parques, separador ---------- */
+  {
+    const B = builder(), L = 2600, n = 26, near = col('#ffffff'), far = col('#c9d9b4'), t = new THREE.Color();
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+      const x = -L + 2 * L * i / n, z = -L + 2 * L * j / n, d = Math.hypot(x, z);
+      t.copy(near).lerp(far, Math.min(1, Math.max(0, (d - 320) / 500)));
+      B.vert(x, 0, z, 0, 1, 0, x, -z, t);
+    }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; B.tri(a, b, a + 1); B.tri(a + 1, b, b + 1); }
+    add(B.build(), mats.ground);
+  }
+  for (const p of parkM) add(flatPoly(p, .01), mats.park);
+  add(flatPoly(medianM, .012), mats.median);
+
+  /* ---------- Vías: andén, sardinel, asfalto y pintura ---------- */
+  {
+    const side = builder(), curb = builder(), asph = builder(), mMain = builder(), mSec = builder();
+    roads.forEach((o, i) => {
+      ribbon(side, o.r.m, o.hw * 2 + SIDEWALK * 2, .02 + i * .003);
+      ribbon(curb, o.r.m, o.hw * 2 + .5, .07);
+      ribbon(asph, o.r.m, o.hw * 2, .08 + i * .004);
+      // La pintura se corta donde esta vía cruza otra (si no, las líneas atravesarían el cruce)
+      const ok = o.r.m.map(p => !onRoad(p, 1.5, o));
+      let s = -1;
+      for (let k = 0; k <= ok.length; k++) {
+        if (k < ok.length && ok[k]) { if (s < 0) s = k; continue; }
+        if (s >= 0 && k - 1 - s >= 2) ribbon(o.main ? mMain : mSec, o.r.m, o.hw * 2 - .3, .16, { unitU:true, from:s, to:k - 1 });
+        s = -1;
+      }
+    });
+    add(side.build(), mats.sidewalk); add(curb.build(), mats.curb); add(asph.build(), mats.road);
+    // La pintura usa UV v en metros; la textura cubre 12 m
+    mats.markMain.map.repeat.set(1, 1 / 12); mats.markSec.map.repeat.set(1, 1 / 12);
+    if (!mMain.empty) add(mMain.build(), mats.markMain, { order:1 });
+    if (!mSec.empty) add(mSec.build(), mats.markSec, { order:1 });
+  }
+  { const B = builder(); ribbon(B, paseoPts, PATH_W, .03); add(B.build(), mats.paseo); }
+
+  /* ---------- Torres de apartamentos ---------- */
+  // Cada bloque calcado del satélite se vuelve una torre de ~12 pisos; los bloques muy largos se
+  // parten en dos torres pegadas con un piso de diferencia (así se ven en Ciudad Guabinas).
+  const ACCENTS = ['#c3c7c9', '#b9bdc0', '#9aa4ab', '#d2a948', '#c9ccce', '#8d99a3', '#c58a5a', '#b4bbbf'];
+  const towerVols = [];
+  towerRects.forEach((t, i) => {
+    const floors = FLOORS[(i * 7 + 3) % FLOORS.length], ax = Math.cos(t.rot), az = -Math.sin(t.rot);
+    const parts = t.len > 38 ? [[-1, floors], [1, Math.max(5, floors + (i % 2 ? 1 : -1))]] : [[0, floors]];
+    const len = parts.length > 1 ? (t.len - 1.4) / 2 : t.len;
+    for (const [k, f] of parts) {
+      const off = k * (len / 2 + .7);
+      towerVols.push({ i, x:t.x + ax * off, z:t.z + az * off, rot:t.rot, len, wid:t.wid, h:f * FLOOR_H, accent:col(ACCENTS[(i * 5 + 1) % ACCENTS.length]), tone:.96 + ((i * 37) % 5) * .01 });
+    }
+  });
+  const fadeU = { value:new Float32Array(64) }, fade = new Float32Array(64), fadeTo = new Float32Array(64);
+  {
+    const fac = builder(), roofB = builder(), det = builder(), F = T.FACADE_M;
+    const plinth = col('#8b9094'), parapet = col('#ecebe6'), machine = col('#d9d8d2'), tank = col('#3d464d');
+    for (const v of towerVols) {
+      const parent = new THREE.Matrix4().makeRotationY(v.rot).setPosition(v.x, 0, v.z), hl = v.len / 2, hw = v.wid / 2, H = v.h;
+      const P = (x, y, z) => { _p.set(x, y, z).applyMatrix4(parent); return [_p.x, _p.y, _p.z]; };
+      const tone = new THREE.Color(v.tone, v.tone, v.tone * .985), u0 = (v.i * 3.7) % F.w;
+      // 4 fachadas: UV en metros (8 módulos × 8 pisos por baldosa de textura)
+      const walls = [[[-hl, hw], [hl, hw]], [[hl, hw], [hl, -hw]], [[hl, -hw], [-hl, -hw]], [[-hl, -hw], [-hl, hw]]];
+      for (const [a, b] of walls) {
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]), U0 = u0 / F.w, U1 = (u0 + L) / F.w, V1 = H / F.h;
+        fac.quad([P(a[0], 0, a[1]), P(b[0], 0, b[1]), P(b[0], H, b[1]), P(a[0], H, a[1])], [[U0, 0], [U1, 0], [U1, V1], [U0, V1]], tone, v.i);
+      }
+      roofB.quad([P(-hl, H + .05, hw), P(hl, H + .05, hw), P(hl, H + .05, -hw), P(-hl, H + .05, -hw)], [[-hl, hw], [hl, hw], [hl, -hw], [-hl, -hw]], WHITE, v.i);
+      // Antepecho de la cubierta, zócalo, franjas verticales de color y cuarto de máquinas con tanques
+      box(det, 0, H + .45, hw - .1, v.len, .9, .2, parapet, 0, parent, v.i); box(det, 0, H + .45, -hw + .1, v.len, .9, .2, parapet, 0, parent, v.i);
+      box(det, hl - .1, H + .45, 0, .2, .9, v.wid, parapet, 0, parent, v.i); box(det, -hl + .1, H + .45, 0, .2, .9, v.wid, parapet, 0, parent, v.i);
+      box(det, 0, .6, 0, v.len + .4, 1.2, v.wid + .4, plinth, 0, parent, v.i);
+      const bands = [-hl + .7, hl - .7]; if (v.len > 24) bands.push((v.i % 3 - 1) * 3.2);
+      for (const x of bands) for (const s of [1, -1]) box(det, x, (H + .9) / 2, s * (hw + .12), 1.2, H + .9, .3, v.accent, 0, parent, v.i);
+      for (const s of [1, -1]) box(det, s * (hl + .12), (H + .9) / 2, 0, .3, H + .9, 2.4, v.accent, 0, parent, v.i);
+      box(det, -hl / 3, H + 1.5, 0, 4.2, 3, Math.min(5, v.wid - 2), machine, 0, parent, v.i);
+      box(det, hl / 3, H + 1.1, -hw / 3, 2.2, 1.6, 2.2, tank, 0, parent, v.i);
+    }
+    const fg = fac.build(true), rg = roofB.build(true), dg = det.build(true);
+    for (const [g, m] of [[fg, mats.facade], [rg, mats.roof], [dg, mats.detail]]) { fadeable(m); add(g, m, { cast:true }); }
+  }
+  // Una torre que tapa la feria se "disuelve" con un tramado (no necesita transparencia ni ordenar mallas)
+  function fadeable(mat) {
+    mat.onBeforeCompile = (sh) => {
+      sh.uniforms.uFade = fadeU;
+      sh.vertexShader = 'attribute float aTower;\nuniform float uFade[64];\nvarying float vFade;\n' +
+        sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFade = uFade[int(aTower + .5)];');
+      sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('void main() {',
+        'void main() {\n  if (vFade > .01 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) < vFade) discard;');
+    };
+    mat.customProgramCacheKey = () => 'torre-desvanece';
+  }
+  // ¿El segmento a→b atraviesa la torre? (prueba de cajas en coordenadas de la torre)
+  function hits(v, a, b) {
+    const c = Math.cos(v.rot), s = Math.sin(v.rot);
+    const lx = (x, z) => (x - v.x) * c - (z - v.z) * s, lz = (x, z) => (x - v.x) * s + (z - v.z) * c;
+    const o = [lx(a.x, a.z), a.y, lz(a.x, a.z)], e = [lx(b.x, b.z), b.y, lz(b.x, b.z)];
+    const lo = [-v.len / 2 - 1, 0, -v.wid / 2 - 1], hi2 = [v.len / 2 + 1, v.h + 3, v.wid / 2 + 1];
+    let t0 = 0, t1 = 1;
+    for (let k = 0; k < 3; k++) {
+      const d = e[k] - o[k];
+      if (Math.abs(d) < 1e-9) { if (o[k] < lo[k] || o[k] > hi2[k]) return false; continue; }
+      let ta = (lo[k] - o[k]) / d, tb = (hi2[k] - o[k]) / d; if (ta > tb) [ta, tb] = [tb, ta];
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb); if (t0 > t1) return false;
+    }
+    return true;
+  }
+
+  /* ---------- Rejas y setos de los conjuntos (a lo largo de las calles, detrás del andén) ---------- */
+  {
+    const spots = [], PANEL = 2.5;
+    for (const o of roads) for (const sd of [1, -1]) {
+      const off = o.hw + SIDEWALK + .25; let k = 0;
+      walk(o.r.m, PANEL, (c, t, n) => {
+        k++;
+        if (k % 26 > 23) return;                               // portón cada ~60 m
+        const p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
+        if (inPoly(p, medianM) || inPark(p) || inTower(p) || !nearTower(p, 26) || lineDist(p, paseoPts) < 8) return;
+        if (onRoad(p, SIDEWALK + .6, o) || lineDist(p, o.r.m) < off - .4) return;
+        spots.push({ p, yaw:Math.atan2(-t[1], t[0]), n:[n[0] * sd, n[1] * sd] });
+      });
+    }
+    const fenceG = new THREE.PlaneGeometry(PANEL, 1.9); fenceG.translate(0, .95, 0);
+    const hedgeG = new THREE.BoxGeometry(PANEL, .9, .7); hedgeG.translate(0, .45, 0);
+    const fence = new THREE.InstancedMesh(fenceG, mats.fence, spots.length);
+    const hedges = spots.filter((_, i) => (i * 7) % 10 < 7);
+    const hedge = new THREE.InstancedMesh(hedgeG, mats.hedge, hedges.length);
+    const m = new THREE.Matrix4();
+    spots.forEach((s, i) => fence.setMatrixAt(i, mat4(s.p[0], 0, s.p[1], 1, 1, 1, s.yaw)));
+    hedges.forEach((s, i) => hedge.setMatrixAt(i, m.copy(mat4(s.p[0] + s.n[0] * .6, 0, s.p[1] + s.n[1] * .6, 1, .8 + (i % 4) * .1, 1, s.yaw))));
+    fence.receiveShadow = true; hedge.castShadow = hedge.receiveShadow = true;
+    scene.add(fence, hedge);
+  }
+
+  /* ---------- Postes de luz ---------- */
+  const lampSpots = [];
+  for (const o of roads) {
+    const sides = o.main ? [1, -1].filter(sd => { const c = o.r.m[Math.floor(o.r.m.length / 2)], a = o.r.m[Math.floor(o.r.m.length / 2) + 1]; const l = Math.hypot(a[0] - c[0], a[1] - c[1]); return inPoly([c[0] - (a[1] - c[1]) / l * sd * (o.hw + 6), c[1] + (a[0] - c[0]) / l * sd * (o.hw + 6)], medianM); }) : [1];
+    for (const sd of sides) walk(o.r.m, o.main ? 26 : 32, (c, t, n) => {
+      const off = o.hw + .7, p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
+      if (onRoad(p, .4, o) || nearTent(p, 5) || inTower(p)) return;
+      lampSpots.push({ p, yaw:Math.atan2(n[1] * sd, -n[0] * sd) });      // el brazo mira hacia la vía
+    });
+  }
+  const glowMesh = (() => {
+    const B = builder(), metal = col('#5d666c');
+    B.geo(new THREE.CylinderGeometry(.08, .12, 8, 6), mat4(0, 4, 0), metal);
+    box(B, .85, 7.9, 0, 1.8, .08, .08, metal); box(B, 0, .25, 0, .3, .5, .3, col('#7c8387'));
+    const lamps = new THREE.InstancedMesh(B.build(), mats.lamp, lampSpots.length);
+    const headG = new THREE.BoxGeometry(.75, .14, .32); headG.translate(1.75, 7.84, 0);
+    const heads = new THREE.InstancedMesh(headG, mats.lampHead, lampSpots.length);
+    const gG = new THREE.PlaneGeometry(14, 14); gG.rotateX(-Math.PI / 2); gG.translate(1.75, .2, 0);
+    const glows = new THREE.InstancedMesh(gG, mats.glow, lampSpots.length);
+    lampSpots.forEach((s, i) => { const m = mat4(s.p[0], 0, s.p[1], 1, 1, 1, s.yaw); lamps.setMatrixAt(i, m); heads.setMatrixAt(i, m); glows.setMatrixAt(i, m); });
+    lamps.castShadow = true; glows.renderOrder = 2; glows.visible = false;
+    scene.add(lamps, heads, glows); return glows;
+  })();
+
+  /* ---------- Árboles: palmas y árboles de copa en el separador, parques, andenes y conjuntos ---------- */
+  {
+    const broad = [], palm = [], free = (p, d = 3) => !onRoad(p, d) && !inTower(p) && !nearTent(p, 6) && !nearFair(p, 9) && lineDist(p, paseoPts) > 3.5;
+    // Hileras en los bordes del separador, alternando palma y árbol
+    for (const o of roads.filter(o => o.main)) for (const sd of [1, -1]) {
+      let k = 0;
+      walk(o.r.m, 11, (c, t, n) => {
+        const off = o.hw + SIDEWALK + 1.2, p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
+        if (!inPoly(p, medianM) || !free(p, SIDEWALK)) return;
+        (k++ % 2 ? broad : palm).push(p);
+      });
+    }
+    // Arborización de los andenes en las calles secundarias
+    for (const o of roads.filter(o => !o.main)) for (const sd of [1, -1]) walk(o.r.m, 13, (c, t, n) => {
+      const p = [c[0] + n[0] * sd * (o.hw + 1.4), c[1] + n[1] * sd * (o.hw + 1.4)];
+      if (rnd() < .55 && !onRoad(p, .9, o) && !inTower(p) && lineDist(p, o.r.m) > o.hw + 1) broad.push(p);
+    });
+    // Parques, separador y zonas verdes de los conjuntos
+    const minX = Math.min(...roads.map(o => o.bb[0])), maxX = Math.max(...roads.map(o => o.bb[2]));
+    const minZ = Math.min(...roads.map(o => o.bb[1])), maxZ = Math.max(...roads.map(o => o.bb[3]));
+    const cap = hi ? 620 : 380;
+    for (let tries = 0; tries < 9000 && broad.length + palm.length < cap; tries++) {
+      const p = [minX + rnd() * (maxX - minX), minZ + rnd() * (maxZ - minZ)];
+      const prob = inPark(p) ? .45 : inPoly(p, medianM) ? .22 : nearTower(p, 20) ? .14 : 0;
+      if (rnd() < prob && free(p)) (rnd() < .2 ? palm : broad).push(p);
+    }
+    // Geometrías (una malla instanciada por especie, con colores por vértice)
+    const BB = builder();
+    BB.geo(new THREE.CylinderGeometry(.13, .2, 2.6, 5), mat4(0, 1.3, 0), col('#6b4f35'));
+    BB.geo(new THREE.IcosahedronGeometry(1.7, 1), mat4(0, 3.5, 0, 1, .85, 1), col('#5c8c43'));
+    BB.geo(new THREE.IcosahedronGeometry(1.15, 0), mat4(.9, 3.1, .35), col('#6d9c4b'));
+    BB.geo(new THREE.IcosahedronGeometry(1.05, 0), mat4(-.8, 3.2, -.45), col('#527f3b'));
+    const PB = builder(), frond = col('#4f8a3c');
+    PB.geo(new THREE.CylinderGeometry(.15, .22, 7.2, 6), mat4(0, 3.6, 0), col('#8a7a62'));
+    PB.geo(new THREE.IcosahedronGeometry(.35, 0), mat4(0, 7.1, 0), col('#5b4a33'));
+    for (let k = 0; k < 9; k++) {
+      const m = new THREE.Matrix4().makeTranslation(0, 7.2, 0)
+        .multiply(new THREE.Matrix4().makeRotationY(k / 9 * Math.PI * 2 + (k % 2) * .2))
+        .multiply(new THREE.Matrix4().makeRotationZ(-.35 - (k % 3) * .12))
+        .multiply(new THREE.Matrix4().makeTranslation(1.45, 0, 0))
+        .multiply(new THREE.Matrix4().makeScale(2.9, .05, .55));
+      PB.geo(unitBox, m, frond);
+    }
+    const tint = new THREE.Color();
+    for (const [B, list] of [[BB, broad], [PB, palm]]) {
+      if (!list.length) continue;
+      const im = new THREE.InstancedMesh(B.build(), mats.tree, list.length);
+      list.forEach((p, i) => {
+        const s = .75 + rnd() * .55;
+        im.setMatrixAt(i, mat4(p[0], 0, p[1], s, s * (.9 + rnd() * .25), s, rnd() * Math.PI * 2));
+        im.setColorAt(i, tint.setHSL(.27 + rnd() * .06, .25 + rnd() * .2, .45 + rnd() * .15).multiplyScalar(2.1));
+      });
+      im.castShadow = true; im.receiveShadow = true; scene.add(im);
+    }
+  }
+
+  /* ---------- Carros parqueados en las calles de los conjuntos ---------- */
+  {
+    const spots = [];
+    for (const o of roads.filter(o => !o.main)) for (const sd of [1, -1]) {
+      const L = walk(o.r.m, 1e9, () => {});
+      walk(o.r.m, 5.8, (c, t, n, d) => {
+        if (d < 10 || d > L - 10 || rnd() > .42) return;
+        const p = [c[0] + n[0] * sd * (o.hw - 1.15), c[1] + n[1] * sd * (o.hw - 1.15)];
+        if (onRoad(p, 2.5, o) || !nearTower(p, 34)) return;
+        spots.push({ p, yaw:Math.atan2(-t[1], t[0]) + (rnd() < .5 ? 0 : Math.PI) });
+      });
+    }
+    const B = builder(), glass = col('#26313a'), tyre = col('#151719');
+    box(B, 0, .58, 0, 4.2, .72, 1.76, WHITE); box(B, -.25, 1.22, 0, 2.3, .6, 1.6, glass); box(B, -.25, 1.54, 0, 2.1, .06, 1.5, WHITE);
+    for (const x of [-1.35, 1.35]) for (const z of [-.8, .8]) box(B, x, .32, z, .64, .64, .24, tyre);
+    const PAINT = ['#f1f1ef', '#f1f1ef', '#c7cacc', '#9ea3a7', '#2b2f33', '#9b1c1c', '#1f4f8f', '#e6e1d6', '#5b6066'];
+    const cars = new THREE.InstancedMesh(B.build(), mats.car, spots.length);
+    spots.forEach((s, i) => { cars.setMatrixAt(i, mat4(s.p[0], 0, s.p[1], 1, 1, 1, s.yaw)); cars.setColorAt(i, col(PAINT[Math.floor(rnd() * PAINT.length)])); });
+    cars.castShadow = true; cars.receiveShadow = true; scene.add(cars);
+  }
+
+  /* ---------- Tarima ---------- */
+  const screen = (() => {
+    const B = builder(), parent = new THREE.Matrix4().makeRotationY(Math.atan2(STAGE.t.x, STAGE.t.z)).setPosition(STAGE.pos.x, 0, STAGE.pos.z);
+    const deck = col('#2b2f33'), skirt = col('#1b1e21'), metal = col('#9aa3a8'), canvas = col('#f4f4f2'), black = col('#111315');
+    box(B, 0, .55, 0, STAGE_W, 1.1, STAGE_D, skirt, 0, parent); box(B, 0, 1.13, 0, STAGE_W + .1, .06, STAGE_D + .1, deck, 0, parent);
+    box(B, 0, 3.3, -STAGE_D / 2 + .3, STAGE_W - 1, 4.2, .25, deck, 0, parent);
+    for (const x of [-STAGE_W / 2 + .3, STAGE_W / 2 - .3]) for (const z of [-STAGE_D / 2 + .3, STAGE_D / 2 - .3]) box(B, x, 3.3, z, .3, 6.6, .3, metal, 0, parent);
+    box(B, 0, 6.5, STAGE_D / 2 - .3, STAGE_W, .45, .35, metal, 0, parent); box(B, 0, 6.5, -STAGE_D / 2 + .3, STAGE_W, .45, .35, metal, 0, parent);
+    for (const x of [-STAGE_W / 2 + .3, STAGE_W / 2 - .3]) box(B, x, 6.5, 0, .35, .45, STAGE_D, metal, 0, parent);
+    box(B, 0, 6.85, 0, STAGE_W + .3, .08, STAGE_D + .3, canvas, 0, parent);
+    for (const x of [-STAGE_W / 2 - 1.1, STAGE_W / 2 + 1.1]) { box(B, x, .9, STAGE_D / 2 - 1, 1.1, 1.8, 1.1, black, 0, parent); box(B, x, 2.4, STAGE_D / 2 - 1, .9, 1.2, .9, black, 0, parent); }
+    for (const x of [-2.5, 2.5]) box(B, x, 1.2, STAGE_D / 2 + .7, 1.4, .25, 1.4, deck, 0, parent);  // escalones
+    add(B.build(), mats.stage, { cast:true });
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(STAGE_W - 3, 2.2), new THREE.MeshBasicMaterial({ color:0x0f9d6a }));
+    s.applyMatrix4(mat4(0, 3.6, -STAGE_D / 2 + .44, 1, 1, 1, 0, parent)); scene.add(s); return s;
+  })();
+
+  /* ---------- Carpas de la feria (todas en una malla) ---------- */
+  {
+    const B = builder(), fabric = col('#fbfbf9'), wall = col('#f0f0ec'), metal = col('#9aa3a8'), wood = col('#d8c6a4');
+    const goods = ['#e8d5b5', '#c94f3d', '#3d7cc9', '#f0c04a', '#6aa84f', '#ffffff', '#8e5a3c', '#f29ac0', '#333a40'].map(col);
+    const v = new THREE.Vector3();
+    const tri = (parent, a, b, c, color) => {
+      const p = [a, b, c].map(q => { v.set(...q).applyMatrix4(parent); return [v.x, v.y, v.z]; });
+      const e1 = p[1].map((x, k) => x - p[0][k]), e2 = p[2].map((x, k) => x - p[0][k]);
+      const n = new THREE.Vector3(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]).normalize();
+      const i = p.map(q => B.vert(q[0], q[1], q[2], n.x, n.y, n.z, 0, 0, color)); B.tri(...i);
+    };
+    const hw = TENT_W / 2 + .1, hd = TENT_D / 2 + .1, eave = 2.35, apex = 3.55;
+    for (const tent of TENTS) {
+      const ry = Math.atan2(tent.front.x, tent.front.z), parent = new THREE.Matrix4().makeRotationY(ry).setPosition(tent.c.x, 0, tent.c.z);
+      const A = [0, apex, 0], c4 = [[-hw, eave, hd], [hw, eave, hd], [hw, eave, -hd], [-hw, eave, -hd]];
+      for (let k = 0; k < 4; k++) tri(parent, c4[k], c4[(k + 1) % 4], A, fabric);            // techo (doble cara por el material)
+      // Faldón alrededor del techo; el del frente lleva el color de cada negocio
+      box(B, 0, eave - .16, -hd, TENT_W + .2, .32, .03, fabric, 0, parent);
+      for (const s of [-1, 1]) box(B, s * hw, eave - .16, 0, .03, .32, TENT_D + .2, fabric, 0, parent);
+      for (const x of [-TENT_W / 2, TENT_W / 2, 0]) for (const z of [-TENT_D / 2, TENT_D / 2]) box(B, x, eave / 2, z, .06, eave, .06, metal, 0, parent);
+      box(B, 0, 1.05, -TENT_D / 2, TENT_W, 2.1, .03, wall, 0, parent);                       // lona de atrás
+      for (const s of [-1, 1]) box(B, s * TENT_W / 2, 1.05, -.5, .03, 2.1, TENT_D - 1, wall, 0, parent);   // costados
+      box(B, 0, .9, -.6, .03, 1.8, TENT_D - 1.4, wall, 0, parent);                            // división entre los dos puestos
+      const xa = { x:Math.cos(ry), z:-Math.sin(ry) };
+      tent.shops.forEach(s => {
+        const x = (((s.pos.x - tent.c.x) * xa.x + (s.pos.z - tent.c.z) * xa.z) < 0 ? -1 : 1) * TENT_W / 4, brand = col(s.color);
+        box(B, x, eave - .16, hd, TENT_W / 2 + .1, .32, .03, brand, 0, parent);                 // faldón con su color
+        box(B, x, .43, TENT_D / 2 - .55, 2.5, .76, .74, brand, 0, parent);                    // mantel
+        box(B, x, .8, TENT_D / 2 - .55, 2.55, .04, .8, wall, 0, parent);                       // tabla
+        box(B, x, .62, -TENT_D / 2 + .3, 2.3, 1.24, .4, wood, 0, parent);                      // estante de atrás
+        box(B, x, 1.7, -TENT_D / 2 + .05, 1.6, .5, .02, brand, 0, parent);                     // aviso
+        for (let k = 0; k < 4; k++) {                                                           // productos en la mesa y el estante
+          const g = goods[(k * 3 + s.num) % goods.length], w = .18 + rnd() * .22, h = .1 + rnd() * .25;
+          box(B, x - .9 + k * .6, .82 + h / 2, TENT_D / 2 - .55 + (rnd() - .5) * .3, w, h, w, g, 0, parent);
+          box(B, x - .8 + k * .55, 1.24 + h / 2, -TENT_D / 2 + .3, w, h, w * .8, goods[(k + s.num) % goods.length], 0, parent);
+        }
+      });
+    }
+    add(B.build(), mats.tent, { cast:true });
+  }
+
+  /* ---------- Tema, animación de torres y postes ---------- */
+  const hemi = new THREE.HemisphereLight(0xdbe8f5, 0x8d8f78, 1.35);
+  scene.add(hemi);
+  let night = false;
+  function theme(css, sun) {
+    const set = (m, n) => m.color.set(css(n));
+    set(mats.ground, '--m3-ground'); set(mats.park, '--m3-grass'); set(mats.median, '--m3-grass-2');
+    set(mats.sidewalk, '--m3-sidewalk'); set(mats.curb, '--m3-curb'); set(mats.road, '--m3-asphalt'); set(mats.paseo, '--m3-paseo');
+    set(mats.facade, '--m3-facade'); set(mats.roof, '--m3-roof'); set(mats.hedge, '--m3-hedge'); set(mats.mountain, '--m3-mountain');
+    for (const k of ['detail', 'tree', 'car', 'lamp', 'stage']) set(mats[k], '--m3-shade');
+    set(mats.tent, '--map-tent');
+    const mk = css('--m3-marks'); mats.markMain.color.set(mk); mats.markSec.color.set(mk);
+    night = (parseFloat(css('--map-lit')) || 0) > 0;
+    paintSky(css('--m3-sky-top'), css('--m3-sky'));
+    scene.background = new THREE.Color(css('--m3-sky'));
+    scene.fog = new THREE.Fog(css('--m3-sky'), 380, 3000);
+    mats.facade.emissiveIntensity = night ? 1.1 : 0;
+    mats.lampHead.emissiveIntensity = night ? 2.2 : 0;
+    glowMesh.visible = night;
+    mats.tent.emissive.set(night ? 0x5a4a38 : 0x000000);          // de noche la feria tiene luz propia
+    hemi.color.set(night ? 0x7d8fb0 : 0xe4eef8); hemi.groundColor.set(night ? 0x2a2c26 : 0xc9c4ae);
+    hemi.intensity = night ? 1.1 : 1.85;
+    sun.color.set(night ? 0xaabbe0 : 0xfff3df); sun.intensity = night ? .55 : 1.9;
+    screen.material.color.set(css('--accent'));
+  }
+  // Calcula qué torres tapan la feria vista desde la cámara. Devuelve true mientras alguna se anima.
+  function update(cam, targets, dt) {
+    fadeTo.fill(0);
+    for (const v of towerVols) {
+      if (fadeTo[v.i]) continue;
+      const inside = hits(v, cam, cam);
+      if (inside || targets.some(t => hits(v, cam, t))) fadeTo[v.i] = .82;
+    }
+    let moving = false;
+    const k = Math.min(1, dt * 7);
+    for (let i = 0; i < towerRects.length; i++) {
+      const d = fadeTo[i] - fade[i];
+      if (Math.abs(d) > .005) { fade[i] += d * k; moving = true; } else fade[i] = fadeTo[i];
+      fadeU.value[i] = fade[i];
+    }
+    return moving;
+  }
+  const fairPoints = [FERIA_START.p, FERIA_MID.p, FERIA_END.p, STAGE.pos].map(p => new THREE.Vector3(p.x, 2, p.z));
+  return { theme, update, fairPoints, mats };
+}

@@ -566,4 +566,4 @@ routeFromHash();
 requestAnimationFrame(() => applySheet(false));
 start3D();
 contar('abrir');
-window.__feria = { select, SHOPS, TENTS, mode:() => MAP && MAP.kind, setView:(v) => MAP?.setView(v) };
+window.__feria = { select, SHOPS, TENTS, mode:() => MAP && MAP.kind, setView:(v) => MAP?.setView(v), info:() => M3?.info?.() };

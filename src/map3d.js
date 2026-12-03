@@ -1,8 +1,11 @@
 // Mapa 3D con three.js. interfaz.js lo carga aparte (import dinámico) para que la página abra rápido.
+// La escena (torres, vías, rejas, árboles, carpas…) se arma en escena3d.js; aquí van la cámara,
+// la luz del sol, los nombres de calles y el bucle de dibujo.
 import { S, CX, CY } from './data/zona.js';
 import { SHOPS } from './datos.js';
 import { css, onTheme } from './tema.js';
-import { E3, FERIA_END, FERIA_MID, FERIA_START, H, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
+import { FERIA_MID, FERIA_START, clamp, ease, firstRowAt, frame, lineLen, reduceMotion, roadM, uAt } from './geo.js';
+import { buildCity } from './escena3d.js';
 
 /* =====================================================================
    12. MAPA 3D (three.js se descarga aparte; si falla, queda el plano 2D)
@@ -14,132 +17,48 @@ export function create3D(THREE, MapControls, ctx) {
   syncSize();
   const V = (o, y) => new THREE.Vector3(o.x, y ?? o.y ?? 0, o.z);
   const touch = matchMedia('(pointer:coarse)').matches;
+  const hi = !touch && (navigator.hardwareConcurrency || 4) >= 4;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' }); }
   catch { renderer = new THREE.WebGLRenderer({ antialias:false, powerPreference:'low-power' }); }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, touch ? 1.75 : 2));
+  let maxDpr = Math.min(window.devicePixelRatio || 1, touch ? 1.75 : 2);
+  renderer.setPixelRatio(maxDpr);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const canvas = renderer.domElement; canvas.style.display = 'none';
   host.appendChild(canvas);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, .5, 3000);
+  const camera = new THREE.PerspectiveCamera(42, 1, 1, 3400);
   const controls = new MapControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = false;
   controls.zoomSpeed = 1.1; controls.rotateSpeed = .6; controls.panSpeed = 1;
   controls.minDistance = 14; controls.maxDistance = 420; controls.maxPolarAngle = 1.3;
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xa8b2ad, 1.6); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff6e8, 1.9);
+  // Sol de la tarde (Yumbo está casi en el ecuador: alto y un poco hacia el occidente)
+  const sun = new THREE.DirectionalLight(0xfff3df, 2.1);
   sun.castShadow = true; sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
-  sun.shadow.bias = -0.0005; sun.shadow.normalBias = .4; scene.add(sun); scene.add(sun.target);
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = .5; scene.add(sun); scene.add(sun.target);
+  const SUN_DIR = new THREE.Vector3(-110, 210, 70).normalize();
 
-  const DS = THREE.DoubleSide;
-  const M = (o = {}) => new THREE.MeshStandardMaterial({ roughness:1, ...o });
-  const mats = { ground:M(), park:M(), median:M(), road:M({ side:DS }), curb:M({ side:DS }), paseo:M({ side:DS }),
-    block:M(), blockTop:M(), tree:M({ flatShading:true }), tent:M({ roughness:.85 }), stage:M({ roughness:.6 }),
-    pole:M({ color:0x9aa3a8, roughness:.6, metalness:.3 }), screen:new THREE.MeshBasicMaterial({ color:0x0f9d6a }) };
+  const t0 = performance.now();
+  const city = buildCity(THREE, scene, { hi });
+  if (import.meta.env?.DEV) console.debug(`Escena 3D armada en ${Math.round(performance.now() - t0)} ms`);
 
-  function ribbon(pts, w, y) {
-    const pos = [], idx = [];
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-      let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
-      pos.push(pts[i][0] - tz * w / 2, y, pts[i][1] + tx * w / 2, pts[i][0] + tz * w / 2, y, pts[i][1] - tx * w / 2);
-      if (i) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
-    g.setIndex(idx); return g;
-  }
-  function flatPoly(pts, y) {
-    const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))));
-    g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g;
-  }
-
-  // Suelo, parques, vías y bloques
-  { const g = new THREE.Mesh(new THREE.PlaneGeometry(W + 600, H + 600), mats.ground); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; scene.add(g); }
-  for (const p of parkM) scene.add(new THREE.Mesh(flatPoly(p, .02), mats.park));
-  { const m = new THREE.Mesh(flatPoly(medianM, .03), mats.median); m.receiveShadow = true; scene.add(m); }
-  roadM.forEach((r, i) => scene.add(new THREE.Mesh(ribbon(r.m, r.w * S + 4, .04 + i * .0004), mats.curb)));
-  roadM.forEach((r, i) => { const m = new THREE.Mesh(ribbon(r.m, r.w * S, .08 + i * .0006), mats.road); m.receiveShadow = true; scene.add(m); });
-  for (const t of towerRects) {
-    const h = 7, m = new THREE.Mesh(new THREE.BoxGeometry(t.len, h, t.wid), [mats.block, mats.block, mats.blockTop, mats.block, mats.block, mats.block]);
-    m.position.set(t.x, h / 2, t.z); m.rotation.y = t.rot; m.receiveShadow = true; scene.add(m);
-  }
-  { const m = new THREE.Mesh(ribbon(paseoPts, PATH_W, .06), mats.paseo); m.receiveShadow = true; scene.add(m); }
-
-  // Tarima central
-  {
-    const g = new THREE.Group(); g.position.copy(V(STAGE.pos));
-    g.rotation.y = Math.atan2(STAGE.t.x, STAGE.t.z);
-    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
-    add(new THREE.BoxGeometry(STAGE_W, 1.1, STAGE_D), mats.stage, 0, .55, 0);
-    add(new THREE.BoxGeometry(STAGE_W, .12, STAGE_D), mats.tent, 0, 1.16, 0).castShadow = false;
-    add(new THREE.BoxGeometry(STAGE_W - 1, 4.2, .25), mats.stage, 0, 3.3, -STAGE_D / 2 + .3);
-    add(new THREE.BoxGeometry(STAGE_W - 3, 2.2, .05), mats.screen, 0, 3.6, -STAGE_D / 2 + .46);
-    for (const x of [-STAGE_W / 2 + .3, STAGE_W / 2 - .3]) for (const z of [-STAGE_D / 2 + .3, STAGE_D / 2 - .3]) add(new THREE.BoxGeometry(.3, 6, .3), mats.pole, x, 3, z);
-    add(new THREE.BoxGeometry(STAGE_W + .4, .5, STAGE_D + .4), mats.pole, 0, 6.2, 0);
-    add(new THREE.BoxGeometry(STAGE_W + .2, .08, STAGE_D + .2), mats.tent, 0, 6.5, 0);
-    for (const x of [-STAGE_W / 2 - 1.2, STAGE_W / 2 + 1.2]) add(new THREE.BoxGeometry(1.2, 2.6, 1.2), mats.stage, x, 1.3, STAGE_D / 2 - 1);
-    scene.add(g);
-  }
-  // Carpas (geometrías compartidas para que sigan siendo livianas en el celular)
-  const brandMats = {}, brandMat = (c) => brandMats[c] || (brandMats[c] = new THREE.MeshStandardMaterial({ color:c, roughness:.75 }));
-  {
-    const roofG = new THREE.ConeGeometry(1, 1.3, 4, 1); roofG.rotateY(Math.PI / 4); roofG.scale(TENT_W / Math.SQRT2 * 1.04, 1, TENT_D / Math.SQRT2 * 1.04);
-    const poleG = new THREE.CylinderGeometry(.05, .05, 2.3, 6), backG = new THREE.BoxGeometry(TENT_W, 2.1, .04);
-    const counterG = new THREE.BoxGeometry(TENT_W / 2 - .3, .95, .7), flapG = new THREE.BoxGeometry(TENT_W / 2 - .15, .38, .05), showG = new THREE.BoxGeometry(1.6, .5, .3);
-    for (const tent of TENTS) {
-      const g = new THREE.Group(); g.position.copy(V(tent.c)); g.rotation.y = Math.atan2(tent.front.x, tent.front.z);
-      const add = (geo, mat, x, y, z, shadow = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; g.add(m); return m; };
-      add(roofG, mats.tent, 0, 2.95, 0);
-      for (const [x, z] of [[-3, -2], [3, -2], [-3, 2], [3, 2], [0, 2], [0, -2]]) add(poleG, mats.pole, x, 1.15, z, false);
-      add(backG, mats.tent, 0, 1.25, -TENT_D / 2, false);
-      const xa = { x:Math.cos(g.rotation.y), z:-Math.sin(g.rotation.y) };
-      tent.shops.forEach(s => {
-        const x = (((s.pos.x - tent.c.x) * xa.x + (s.pos.z - tent.c.z) * xa.z) < 0 ? -1 : 1) * TENT_W / 4;
-        add(counterG, brandMat(s.color), x, .48, TENT_D / 2 - .55, false);
-        add(flapG, brandMat(s.color), x, 2.15, TENT_D / 2 + .02, false);
-        add(showG, mats.tent, x + .1, 1.2, -TENT_D / 2 + .3, false);
-      });
-      scene.add(g);
-    }
-  }
   const selRing = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.75, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false }));
-  selRing.position.y = .12; selRing.renderOrder = 4; scene.add(selRing);
-  {
-    const c = FERIA_MID.p;
-    sun.position.set(c.x - 110, 200, c.z + 80); sun.target.position.copy(V(c));
-    const r = lineLen / 2 + 30; Object.assign(sun.shadow.camera, { left:-r, right:r, top:r, bottom:-r, near:10, far:600 }); sun.shadow.camera.updateProjectionMatrix();
-  }
-  // Árboles (pocos, lejos de la feria)
-  {
-    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const spots = [];
-    const ok = (p) => !inTower(p) && roadM.every(r => lineDist(p, r.m) > r.w * S / 2 + 3) && lineDist(p, paseoPts) > 5 && lineDist(p, feriaPts) > 14;
-    const minX = -CX * S, minZ = -CY * S; let tries = 0;
-    while (spots.length < 200 && tries++ < 8000) {
-      const p = [minX + rnd() * W, minZ + rnd() * H];
-      const inPark = parkM.some(pl => inPoly(p, pl)), inMed = inPoly(p, medianM);
-      if ((inPark ? rnd() < .35 : inMed ? rnd() < .5 : 0) && ok(p)) spots.push(p);
-    }
-    const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mats.tree, spots.length), o = new THREE.Object3D();
-    spots.forEach((p, i) => { const r = 1.8 + rnd() * 1.6; o.position.set(p[0], r * 1.1, p[1]); o.scale.setScalar(r); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-    im.castShadow = true; scene.add(im);
-  }
-  // Nombres de calles
+  selRing.position.y = .3; selRing.renderOrder = 4; scene.add(selRing);
+
+  // Nombres de calles pintados sobre el asfalto
   function streetLabel(text, a, b) {
     const c = document.createElement('canvas'); c.width = 512; c.height = 64;
     const g = c.getContext('2d'); g.font = '700 34px Manrope, Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#8a9498'; g.fillText(text, 256, 34);
+    g.lineWidth = 6; g.strokeStyle = 'rgba(20,24,27,.55)'; g.strokeText(text, 256, 34);
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.fillText(text, 256, 34);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.25), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.25), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false, fog:false }));
     m.rotation.x = -Math.PI / 2;
     let ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
-    m.rotation.z = ang; m.position.set((a[0] + b[0]) / 2, .16, (a[1] + b[1]) / 2); scene.add(m);
+    m.rotation.z = ang; m.position.set((a[0] + b[0]) / 2, .22, (a[1] + b[1]) / 2); m.renderOrder = 3; scene.add(m);
   }
   for (const r of roadM) {
     if (!r.name) continue;
@@ -148,15 +67,12 @@ export function create3D(THREE, MapControls, ctx) {
   }
 
   // Tema
+  let dirty = 2;                                   // cuadros que faltan por dibujar
+  const redraw = () => { dirty = Math.max(dirty, 2); };
   function applyTheme() {
-    const set = (m, n) => m.color.set(css(n));
-    set(mats.ground, '--map-ground'); set(mats.park, '--map-park'); set(mats.median, '--map-park-2');
-    set(mats.road, '--map-road'); set(mats.curb, '--map-curb'); set(mats.paseo, '--map-paseo');
-    set(mats.block, '--map-block'); set(mats.blockTop, '--map-block-top'); set(mats.tree, '--map-tree'); set(mats.tent, '--map-tent'); set(mats.stage, '--map-stage');
-    const lit = parseFloat(css('--map-lit')) || 0;
-    scene.background = new THREE.Color(css('--map-sky')); scene.fog = new THREE.Fog(css('--map-sky'), 320, 850);
-    hemi.intensity = lit ? .9 : 1.6; sun.intensity = lit ? .7 : 1.9;
-    selRing.material.color.set(css('--accent')); mats.screen.color.set(css('--accent'));
+    city.theme(css, sun);
+    selRing.material.color.set(css('--accent'));
+    redraw();
   }
   applyTheme(); onTheme(applyTheme);
 
@@ -174,6 +90,7 @@ export function create3D(THREE, MapControls, ctx) {
     const from = camState();
     const st = { target:to.target ?? from.target, dist:to.dist ?? from.dist, polar:to.polar ?? from.polar, az:to.az ?? from.az };
     let dAz = st.az - from.az; dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz)); st.az = from.az + dAz;
+    redraw();
     if (reduceMotion || ms === 0) { applyCam(st); controls.update(); tween = null; return; }
     tween = { from, to:st, start:performance.now(), ms };
   }
@@ -195,6 +112,7 @@ export function create3D(THREE, MapControls, ctx) {
   }
   const BOUND = { minX:-CX * S, maxX:(1236 - CX) * S, minZ:-CY * S, maxZ:(912 - CY) * S };
   controls.addEventListener('change', () => {
+    redraw();
     const t = controls.target, cx = clamp(t.x, BOUND.minX, BOUND.maxX), cz = clamp(t.z, BOUND.minZ, BOUND.maxZ);
     if (cx !== t.x || cz !== t.z) { const dx = cx - t.x, dz = cz - t.z; t.x += dx; t.z += dz; camera.position.x += dx; camera.position.z += dz; }
   });
@@ -218,29 +136,70 @@ export function create3D(THREE, MapControls, ctx) {
     return { x:(tmp.x + 1) / 2 * vw, y:(1 - tmp.y) / 2 * vh, ok:!(tmp.z > 1 || Math.abs(tmp.x) > 1.2 || Math.abs(tmp.y) > 1.2), depth:tmp.z };
   };
 
-  // Bucle
-  let running = false, lost = false;
+  // La sombra sigue a la cámara: cubre lo que se ve con el mismo mapa de sombras (más nítida de cerca).
+  let shadowR = 0;
+  function fitShadow(st) {
+    const r = clamp(st.dist * .8, 55, 190), step = r * 2 / sun.shadow.mapSize.x;
+    const tx = Math.round(st.target.x / step) * step, tz = Math.round(st.target.z / step) * step;   // en la rejilla de texeles: no titila
+    sun.target.position.set(tx, 0, tz); sun.position.set(tx, 0, tz).addScaledVector(SUN_DIR, 400);
+    if (Math.abs(r - shadowR) > r * .08) {
+      shadowR = r; Object.assign(sun.shadow.camera, { left:-r, right:r, top:r, bottom:-r, near:50, far:900 }); sun.shadow.camera.updateProjectionMatrix();
+    }
+  }
+
+  // Calidad adaptativa: si el celular no da ~35 cuadros por segundo moviendo el mapa, baja resolución y sombras.
+  let quality = 0, slow = 0, frames = 0, lastDraw = 0, lastDegrade = 0, slowWindows = 0, markAt = -1e9;
+  function degrade(now) {
+    quality++; lastDegrade = now; slow = frames = 0;
+    if (quality === 1) { maxDpr = Math.min(maxDpr, 1.25); renderer.setPixelRatio(maxDpr); }
+    else if (quality === 2) { maxDpr = 1; renderer.setPixelRatio(1); renderer.shadowMap.type = THREE.PCFShadowMap; sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.mapSize.set(1024, 1024); }
+    else if (quality === 3) { renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); }
+    resize();
+  }
+
+  // Bucle: solo dibuja cuando algo cambió (cámara, tema, selección…); quieto, no gasta batería.
+  let running = false, lost = false, lastNow = 0;
   function resize() {
     syncSize();
     renderer.setSize(vw, vh, false); camera.aspect = vw / vh;
     camera.fov = vw < 600 ? 50 : 42; camera.updateProjectionMatrix();
+    redraw();
   }
   function loop(now) {
     if (!running) return;
     requestAnimationFrame(loop);
-    syncSize();
+    const { vw:w, vh:h } = ctx.size(); if (w !== vw || h !== vh) resize();
     if (lost) return;
+    const dt = Math.min(.1, (now - (lastNow || now)) / 1000); lastNow = now;
     const on = ctx.selected();
-    selRing.material.opacity = on ? .9 : 0;
-    if (on && !reduceMotion) selRing.scale.setScalar(1 + .12 * Math.sin(now / 260));
+    if (selRing.material.opacity !== (on ? .9 : 0)) { selRing.material.opacity = on ? .9 : 0; redraw(); }
+    // El anillo late 2,5 s al elegir un puesto y luego queda quieto (así el mapa deja de redibujarse)
+    if (on && !reduceMotion && now - markAt < 2500) { selRing.scale.setScalar(1 + .12 * Math.sin((now - markAt) / 260)); redraw(); }
+    else if (selRing.scale.x !== 1) { selRing.scale.setScalar(1); redraw(); }
     if (tween) {
       const k = Math.min(1, (now - tween.start) / tween.ms), e = ease(k), a = tween.from, b = tween.to;
       applyCam({ target:a.target.clone().lerp(b.target, e), dist:a.dist + (b.dist - a.dist) * e, polar:a.polar + (b.polar - a.polar) * e, az:a.az + (b.az - a.az) * e });
+      redraw();
       if (k >= 1) { const done = tween.done; tween = null; done?.(); }
     }
-    controls.update();
-    renderer.render(scene, camera);
+    if (controls.update()) redraw();
     const st = camState();
+    if (dirty > 0) {
+      const targets = st.dist > 60 ? [controls.target, ...city.fairPoints] : [controls.target];
+      if (city.update(camera.position, targets, dt)) redraw();
+      fitShadow(st);
+      renderer.render(scene, camera);
+      dirty--;
+      // Medición de velocidad solo con cuadros seguidos (moviendo el mapa)
+      if (now - lastDraw < 100) { frames++; if (now - lastDraw > 29) slow++; }
+      lastDraw = now;
+      // Baja la calidad solo tras dos tandas lentas seguidas con la página a la vista (una pestaña oculta también va lenta)
+      if (frames >= 45) {
+        slowWindows = slow / frames > .5 && document.visibilityState === 'visible' ? slowWindows + 1 : 0;
+        if (slowWindows >= 2 && quality < 3 && now - lastDegrade > 2500) { degrade(now); slowWindows = 0; }
+        slow = frames = 0;
+      }
+    }
     ctx.layoutPins(project, { near:st.dist < 70 || view === 'pasillo', compact:st.dist > 150, az:st.az });
   }
   {
@@ -252,18 +211,18 @@ export function create3D(THREE, MapControls, ctx) {
     });
   }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; ctx.onLost(); });
-  canvas.addEventListener('webglcontextrestored', () => { lost = false; ctx.onRestored(); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; redraw(); ctx.onRestored(); });
 
-  resize(); applyCam(VIEWS.general()); controls.update();
+  resize(); applyCam(VIEWS.general()); controls.update(); fitShadow(camState());
   renderer.render(scene, camera);                   // primer cuadro: si WebGL falla, falla aquí y no a medias
   return {
     kind:'3d',
-    show() { canvas.style.display = 'block'; if (!running) { running = true; requestAnimationFrame(loop); } },
+    show() { canvas.style.display = 'block'; redraw(); if (!running) { running = true; lastNow = 0; requestAnimationFrame(loop); } },
     hide() { canvas.style.display = 'none'; running = false; },
     resize,
     home(instant) { setView('general', instant ? 0 : 1000); },
     refit() { setView(view === 'pasillo' ? 'general' : view, 700); },
-    mark(id) { const s = SHOPS.find(x => x.id === id); if (s) selRing.position.set(s.pos.x, .12, s.pos.z); },
+    mark(id) { const s = SHOPS.find(x => x.id === id); if (s) { selRing.position.set(s.pos.x, .3, s.pos.z); markAt = performance.now(); redraw(); } },
     focus: frameShop,
     focusPoint(p, kind) {
       const st = camState();
@@ -272,6 +231,7 @@ export function create3D(THREE, MapControls, ctx) {
     setView,
     zoom(f) { const st = camState(); flyTo({ dist:clamp(st.dist * f, controls.minDistance, controls.maxDistance) }, 450); },
     compass() { flyTo({ az:view === 'plano' ? azAlong(FERIA_MID.t) : 0 }, 650); },
+    // Para medir en el navegador: window.__feria3d.info() → draw calls, triángulos, calidad
+    info() { return { calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, geometries:renderer.info.memory.geometries, textures:renderer.info.memory.textures, quality, dpr:renderer.getPixelRatio() }; },
   };
 }
-

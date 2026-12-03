@@ -26,7 +26,9 @@ Proyecto **Vite** con JavaScript (módulos ES) y CSS, sin frameworks. La única 
 | `src/imagenes.js` | Logo y portada de cada emprendimiento: usa `logo` y `fotos` del JSON o genera SVG con iniciales y su color. |
 | `src/interfaz.js` | Marcadores HTML con reglas para no montarse (`layoutPins`), calificaciones, buscador, categorías, carrusel con vista previa en el mapa, tarjeta pequeña (deslizar = anterior o siguiente), página de detalle con enlace `#e-<id>`, hoja inferior arrastrable y arranque de los mapas. |
 | `src/map2d.js` | Plano 2D en SVG: arrastrar, pellizcar para acercar, rueda del mouse. Implementa la misma interfaz que el 3D. |
-| `src/map3d.js` | Escena three.js: suelo, vías, bloques, tarima, carpas con los colores de cada negocio, árboles, cámara con vistas General, Pasillo y Plano, y transiciones suaves. |
+| `src/map3d.js` | Cámara con vistas General, Pasillo y Plano, transiciones suaves, sol con sombras que siguen a la cámara, nombres de calles y bucle de dibujo (solo dibuja cuando algo cambia y baja la calidad sola si el celular va lento). |
+| `src/escena3d.js` | Arma la escena realista de Ciudad Guabinas (ver «Mapa 3D realista»). |
+| `src/texturas3d.js` | Texturas dibujadas con `<canvas>` al abrir el 3D: asfalto, pintura de vías, andén, adoquín, pasto, fachadas con ventanas y balcones, reja. |
 | `src/tema.js` | Lee los colores de las variables CSS y avisa cuando cambia el modo claro u oscuro. |
 | `src/styles.css` | Todo el diseño. Los colores están en variables al inicio: `--accent`, `--cat-*`, `--map-*`, con bloques para modo claro y oscuro. |
 | `src/servidor.js` | Habla con `api/`: id aleatorio del celular, `contar()` (eventos), leer calificaciones y enviar votos. |
@@ -44,6 +46,38 @@ Proyecto **Vite** con JavaScript (módulos ES) y CSS, sin frameworks. La única 
 ```
 
 Reciben un `ctx` con lo que necesitan de la interfaz: `size()`, `freeArea()`, `layoutPins()`, `exitFocus()`, `selected()`, etc.
+
+## Mapa 3D realista
+
+La escena imita lo que se ve en fotos de Ciudad Guabinas (Yumbo):
+
+- **Torres** de unos 12 pisos (2,6 m por piso), blancas, con franjas verticales de color, zócalo gris, ventanas con marco blanco, columnas de balcones con baranda negra y cuarto de máquinas en la cubierta. Los bloques muy largos del satélite se parten en dos torres pegadas. Los pisos de cada torre salen de la lista `FLOORS` en `escena3d.js`: **son aproximados**, no medidos.
+- **Rejas negras con seto** detrás del andén, en las calles que pasan junto a las torres, con un portón cada ~60 m. No siguen los linderos reales de cada conjunto.
+- **Vías** de asfalto con pintura (bordes blancos; en la 20B carril blanco discontinuo y en las demás doble eje amarillo), sardinel y andén de losas. La pintura se corta en los cruces.
+- **Separador de la 20B** con pasto, palmas y árboles en hilera, el paseo en adoquín y la feria.
+- **Postes de luz** cada 26-32 m, **carros parqueados** en las calles de los conjuntos y árboles en parques, andenes y zonas verdes (ubicados con una semilla fija: siempre salen en el mismo sitio).
+- **Cielo** en degradé y **cerros** alrededor: altos al occidente (cordillera Occidental), bajos al oriente (valle del Cauca).
+- **De noche** (modo oscuro): ventanas encendidas al azar, postes con charco de luz y carpas con luz propia.
+
+**Rendimiento** (medido el 3-dic-2026 en un Mac, 60 cuadros por segundo antes y después):
+
+| | Antes | Ahora |
+|---|---|---|
+| Draw calls por cuadro, moviendo el mapa | 646 | ~37 (computador) / ~26 (celular) |
+| Draw calls con el mapa quieto | 646 cada cuadro | 0 (no redibuja) |
+| `map3d` comprimido (gzip) | ~5 KB | 13,5 KB |
+| Imágenes descargadas para el 3D | 0 | 0 |
+| Armar la escena | — | ~50 ms (celular) / ~120 ms (computador) en el Mac |
+
+Cómo se logra:
+- Todo lo que no se mueve (torres, vías, carpas, tarima) se une en pocas mallas con colores por vértice; lo repetido (rejas, setos, postes, árboles, carros) usa `InstancedMesh`.
+- Las texturas se dibujan con canvas (más pequeñas en el celular).
+- **Solo dibuja cuando algo cambia** (cámara, tema, selección, torres que se desvanecen). El anillo del puesto elegido late 2,5 s y se queda quieto.
+- **Calidad adaptativa:** si al mover el mapa dos tandas seguidas de 45 cuadros van a menos de ~35 por segundo, baja la resolución, luego la sombra y por último la apaga.
+- La sombra del sol cubre solo lo que se ve y se mueve con la cámara.
+- Una torre que tapa la feria se **disuelve** con un tramado (`fadeable` en `escena3d.js`), sin transparencias que haya que ordenar.
+
+Para medir en el navegador: `__feria.info()` devuelve draw calls, triángulos, nivel de calidad y resolución. Los colores del 3D están en `src/styles.css` (`--m3-*`, para modo claro y oscuro).
 
 ## Cómo se ubican las carpas
 1. Se calcula el eje del separador verde: el punto medio entre las dos calzadas de la Carrera 20B.
