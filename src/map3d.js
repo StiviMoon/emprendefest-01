@@ -45,6 +45,7 @@ export function create3D(THREE, MapControls, ctx) {
   const t0 = performance.now();
   const city = buildCity(THREE, scene, { hi });
   if (import.meta.env?.DEV) console.debug(`Escena 3D armada en ${Math.round(performance.now() - t0)} ms`);
+  if (import.meta.env?.DEV) { window.__scene3d = scene; window.__fly3d = (to, ms) => flyTo(to, ms); }   // solo en desarrollo, para medir y mirar
 
   const selRing = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.75, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false }));
   selRing.position.y = .3; selRing.renderOrder = 4; scene.add(selRing);
@@ -128,7 +129,7 @@ export function create3D(THREE, MapControls, ctx) {
     if (tween) tween.done = () => { if (view === 'plano') controls.maxPolarAngle = .0001; };
     else if (v === 'plano') controls.maxPolarAngle = .0001;
   }
-  const BOUND = { minX:-CX * S, maxX:(1236 - CX) * S, minZ:-CY * S, maxZ:(912 - CY) * S };
+  const BOUND = { minX:-CX * S - 120, maxX:(1236 - CX) * S + 120, minZ:-CY * S - 120, maxZ:(912 - CY) * S + 120 };   // deja asomarse al barrio de afuera
   controls.addEventListener('change', () => {
     redraw();
     const t = controls.target, cx = clamp(t.x, BOUND.minX, BOUND.maxX), cz = clamp(t.z, BOUND.minZ, BOUND.maxZ);

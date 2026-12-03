@@ -132,7 +132,8 @@ feria-guabinas/
 │  ├─ imagenes.js             logos y portadas (reales o generados)
 │  ├─ map2d.js                plano 2D (SVG)
 │  ├─ map3d.js                mapa 3D (three.js, se carga aparte)
-│  ├─ escena3d.js             torres, vías, rejas, árboles, carpas del 3D
+│  ├─ escena3d.js             torres, locales, piscinas, vías, rejas, árboles, carpas del 3D
+│  ├─ alrededores.js          barrio decorativo alrededor del trazado (calles y manzanas)
 │  ├─ texturas3d.js           texturas del 3D dibujadas con canvas
 │  ├─ cielo.js                luz del 3D según la hora real (sol, atardecer, noche)
 │  ├─ tema.js                 modo claro y oscuro
