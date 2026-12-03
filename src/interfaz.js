@@ -475,8 +475,8 @@ document.addEventListener('wheel', e => {
 
 /* ---- Vistas y controles ---- */
 document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => { closeDetail(); MAP?.setView(b.dataset.view); }));
-$('zoomIn').addEventListener('click', () => MAP?.zoom(.6));
-$('zoomOut').addEventListener('click', () => MAP?.zoom(1 / .6));
+$('zoomIn').addEventListener('click', () => MAP?.zoom(.72));
+$('zoomOut').addEventListener('click', () => MAP?.zoom(1 / .72));
 $('compass').addEventListener('click', () => MAP?.compass());
 let toastTimer;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2600); }

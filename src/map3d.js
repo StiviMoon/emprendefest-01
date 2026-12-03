@@ -32,7 +32,7 @@ export function create3D(THREE, MapControls, ctx) {
   const controls = new MapControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = false;
   controls.zoomSpeed = 1.1; controls.rotateSpeed = .6; controls.panSpeed = 1;
-  controls.minDistance = 14; controls.maxDistance = 420; controls.maxPolarAngle = 1.3;
+  controls.minDistance = 14; controls.maxDistance = 300; controls.maxPolarAngle = 1.3;
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
   // Sol de la tarde (Yumbo está casi en el ecuador: alto y un poco hacia el occidente)
@@ -85,12 +85,12 @@ export function create3D(THREE, MapControls, ctx) {
     camera.position.copy(st.target).add(new THREE.Vector3().setFromSpherical(sph));
     controls.target.copy(st.target);
   }
-  let tween = null;
+  let tween = null, zoomGoal = null;               // zoomGoal: distancia meta del zoom con rueda/trackpad
   function flyTo(to, ms = 900) {
     const from = camState();
     const st = { target:to.target ?? from.target, dist:to.dist ?? from.dist, polar:to.polar ?? from.polar, az:to.az ?? from.az };
     let dAz = st.az - from.az; dAz = Math.atan2(Math.sin(dAz), Math.cos(dAz)); st.az = from.az + dAz;
-    redraw();
+    redraw(); zoomGoal = null;
     if (reduceMotion || ms === 0) { applyCam(st); controls.update(); tween = null; return; }
     tween = { from, to:st, start:performance.now(), ms };
   }
@@ -163,6 +163,7 @@ export function create3D(THREE, MapControls, ctx) {
     syncSize();
     renderer.setSize(vw, vh, false); camera.aspect = vw / vh;
     camera.fov = vw < 600 ? 50 : 42; camera.updateProjectionMatrix();
+    controls.maxDistance = Math.max(260, VIEWS.plano().dist * 1.25);   // alejar hasta ver toda la feria con margen, no más
     redraw();
   }
   function loop(now) {
@@ -181,6 +182,11 @@ export function create3D(THREE, MapControls, ctx) {
       applyCam({ target:a.target.clone().lerp(b.target, e), dist:a.dist + (b.dist - a.dist) * e, polar:a.polar + (b.polar - a.polar) * e, az:a.az + (b.az - a.az) * e });
       redraw();
       if (k >= 1) { const done = tween.done; tween = null; done?.(); }
+    }
+    if (zoomGoal !== null) {                       // zoom de rueda/trackpad: se acerca a la meta poco a poco
+      const c = camState(), d = c.dist + (zoomGoal - c.dist) * Math.min(1, dt * 14);
+      applyCam({ ...c, dist:d }); redraw();
+      if (Math.abs(zoomGoal - d) < .05) zoomGoal = null;
     }
     if (controls.update()) redraw();
     const st = camState();
@@ -210,6 +216,38 @@ export function create3D(THREE, MapControls, ctx) {
       tap = null;
     });
   }
+  // Rueda y trackpad: el zoom de MapControls salta lo mismo con cada evento, y un trackpad manda decenas
+  // por gesto (por eso con un toque se alejaba muchísimo). Aquí el zoom es proporcional a cuánto se movió.
+  host.addEventListener('wheel', e => {
+    if (e.target !== canvas) return;
+    e.preventDefault(); e.stopPropagation();          // en captura: MapControls ya no recibe la rueda
+    let d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? vh : 1);
+    d = clamp(d, -120, 120);
+    const k = e.ctrlKey ? .012 : .0012;               // ctrlKey = pellizco en el trackpad del Mac
+    tween = null;
+    zoomGoal = clamp((zoomGoal ?? camState().dist) * Math.exp(d * k), controls.minDistance, controls.maxDistance);
+    ctx.onMapTouch(); redraw();
+  }, { capture:true, passive:false });
+
+  // Girar el mapa con dos dedos (como en los mapas del celular). Pellizcar y arrastrar ya lo hace MapControls.
+  {
+    const fingers = new Map();
+    let prevAng = null, acc = 0;
+    const angle = () => { const [a, b] = [...fingers.values()]; return Math.atan2(b.y - a.y, b.x - a.x); };
+    const reset = () => { prevAng = fingers.size === 2 ? angle() : null; acc = 0; };
+    canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { fingers.set(e.pointerId, { x:e.clientX, y:e.clientY }); reset(); } });
+    canvas.addEventListener('pointermove', e => {
+      if (!fingers.has(e.pointerId)) return;
+      fingers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+      if (fingers.size !== 2 || prevAng === null) return;
+      const a = angle(); let d = a - prevAng; d = Math.atan2(Math.sin(d), Math.cos(d)); prevAng = a;
+      acc += d;
+      if (Math.abs(acc) < .09) return;                // ~5°: pellizcar mueve un poco el ángulo y no debe girar
+      const c = camState(); applyCam({ ...c, az:c.az + d }); redraw();
+    });
+    const up = e => { if (fingers.delete(e.pointerId)) reset(); };
+    canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; ctx.onLost(); });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; redraw(); ctx.onRestored(); });
 
@@ -232,6 +270,6 @@ export function create3D(THREE, MapControls, ctx) {
     zoom(f) { const st = camState(); flyTo({ dist:clamp(st.dist * f, controls.minDistance, controls.maxDistance) }, 450); },
     compass() { flyTo({ az:view === 'plano' ? azAlong(FERIA_MID.t) : 0 }, 650); },
     // Para medir en el navegador: window.__feria3d.info() → draw calls, triángulos, calidad
-    info() { return { calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, geometries:renderer.info.memory.geometries, textures:renderer.info.memory.textures, quality, dpr:renderer.getPixelRatio() }; },
+    info() { return { calls:renderer.info.render.calls, triangles:renderer.info.render.triangles, geometries:renderer.info.memory.geometries, textures:renderer.info.memory.textures, quality, dpr:renderer.getPixelRatio(), dist:+camState().dist.toFixed(1), az:+camState().az.toFixed(3) }; },
   };
 }

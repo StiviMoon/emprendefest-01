@@ -26,7 +26,7 @@ Proyecto **Vite** con JavaScript (módulos ES) y CSS, sin frameworks. La única 
 | `src/imagenes.js` | Logo y portada de cada emprendimiento: usa `logo` y `fotos` del JSON o genera SVG con iniciales y su color. |
 | `src/interfaz.js` | Marcadores HTML con reglas para no montarse (`layoutPins`), calificaciones, buscador, categorías, carrusel con vista previa en el mapa, tarjeta pequeña (deslizar = anterior o siguiente), página de detalle con enlace `#e-<id>`, hoja inferior arrastrable y arranque de los mapas. |
 | `src/map2d.js` | Plano 2D en SVG: arrastrar, pellizcar para acercar, rueda del mouse. Implementa la misma interfaz que el 3D. |
-| `src/map3d.js` | Cámara con vistas General, Pasillo y Plano, transiciones suaves, sol con sombras que siguen a la cámara, nombres de calles y bucle de dibujo (solo dibuja cuando algo cambia y baja la calidad sola si el celular va lento). |
+| `src/map3d.js` | Cámara con vistas General, Pasillo y Plano, transiciones suaves, sol con sombras que siguen a la cámara, gestos (un dedo mueve; dos dedos pellizcan, inclinan y giran; la rueda y el trackpad acercan en proporción al movimiento), nombres de calles y bucle de dibujo (solo dibuja cuando algo cambia y baja la calidad sola si el celular va lento). |
 | `src/escena3d.js` | Arma la escena realista de Ciudad Guabinas (ver «Mapa 3D realista»). |
 | `src/texturas3d.js` | Texturas dibujadas con `<canvas>` al abrir el 3D: asfalto, pintura de vías, andén, adoquín, pasto, fachadas con ventanas y balcones, reja. |
 | `src/tema.js` | Lee los colores de las variables CSS y avisa cuando cambia el modo claro u oscuro. |
