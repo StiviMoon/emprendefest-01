@@ -85,16 +85,29 @@ Borra su bloque completo y revisa que no quede una coma sobrante antes del `]` f
 
    El script reduce las imágenes, las guarda en `public/img/emprendimientos/` y llena solo los campos `logo` y `fotos` del JSON. Si un archivo no coincide con ningún `id`, te avisa.
 
-**Las imágenes del formulario de Google:** están en tu Google Drive, en la carpeta que creó el formulario (termina en "(File responses)"). Descárgala como `.zip` y renombra cada archivo con el `id`. Para saber de quién es cada archivo, `referencias-drive.json` (local, Git no lo sube) guarda el ID de Drive en `driveLogo` y `driveFotos`: el archivo con ese ID se abre en `https://drive.google.com/open?id=<ID>`.
+**Las imágenes del formulario de Google:** están en tu Google Drive, en las carpetas que creó el formulario (terminan en "(File responses)": una para fotos y otra para logos). Descarga cada una como `.zip` (clic derecho → Descargar) y deja que el script las reparta, sin renombrar nada:
+
+```bash
+npm run emparejar -- fotos "Respuestas.xlsx" "carpeta-de-fotos.zip"
+```
+
+```bash
+npm run emparejar -- logos "Respuestas.xlsx" "carpeta-de-logos.zip"
+```
+
+```bash
+npm run imagenes
+```
+
+Drive nombra los archivos con quien los subió, no con el negocio, así que el script los empareja por la hora: cada persona sube sus archivos y envía el formulario segundos después. Al final informa qué respuestas no tienen archivos en el `.zip` y quién subió archivos sin enviar el formulario. Revisa unas cuantas fotos a ojo antes de publicar. Necesita haber corrido antes `npm run importar` (crea `referencias-drive.json`, local, que Git no sube).
 
 ## 6. Importar el formulario de inscripción
 
-1. En Google Sheets, abre las respuestas del formulario: **Archivo → Descargar → Página web (.html)**.
-2. Si el archivo viene en `.zip`, descomprímelo y usa el `.html`.
-3. Ejecuta:
+1. En Google Sheets, abre las respuestas del formulario: **Archivo → Descargar → Microsoft Excel (.xlsx)**. También sirve **Página web (.html)**; si viene en `.zip`, descomprímelo y usa el `.html`.
+2. Ejecuta (el Excel necesita `pip install openpyxl`):
 
    ```bash
-   npm run importar -- "Respuestas de formulario.html"
+   npm run importar -- "Respuestas de formulario.xlsx"
    ```
 
 El importador:
@@ -103,6 +116,7 @@ El importador:
 - asigna la categoría según lo que eligieron en el formulario (el mapeo está en `CAT = {…}` dentro de `scripts/importar-formulario.py`);
 - **conserva lo que ya editaste a mano** en los negocios existentes (`logo`, `fotos`, `color` y `cat`, por `id`);
 - deja al final los emprendimientos que agregaste a mano y que no vienen en el formulario. Usa `--solo-formulario` para quitarlos.
+- **el orden es el del formulario y define el número de puesto**: los inscritos nuevos van al final y no mueven a nadie. Con 72 emprendimientos (36 carpas) la feria ya llega al 97 % del separador de la 20B: si se inscriben más, revisa en el plano que las carpas no se salgan y, si hace falta, reduce `CARPA` en `src/config.js`.
 
 Al terminar muestra un informe con las filas leídas, las importadas y las duplicadas. Revisa los casos raros, como redes mal escritas o precios con errores, y corrígelos a mano en el JSON.
 

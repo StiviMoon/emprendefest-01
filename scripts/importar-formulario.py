@@ -1,10 +1,11 @@
 """Importa las respuestas del formulario de inscripción a src/data/emprendimientos.json.
 
 Uso:
-  python3 scripts/importar-formulario.py "Respuestas de formulario.html"
-  (o: npm run importar -- "Respuestas de formulario.html")
+  python3 scripts/importar-formulario.py "Respuestas de formulario.xlsx"
+  (o: npm run importar -- "Respuestas de formulario.xlsx")
 
-El archivo se descarga desde Google Sheets: Archivo → Descargar → Página web (.html).
+El archivo se descarga desde Google Sheets: Archivo → Descargar → Microsoft Excel (.xlsx)
+(necesita: pip install openpyxl) o Página web (.html).
 - Quita respuestas duplicadas (mismo negocio o mismo WhatsApp) y se queda con la más completa.
 - Normaliza WhatsApp, redes sociales y precios.
 - CONSERVA lo que ya editaste a mano en emprendimientos.json para los negocios existentes
@@ -34,8 +35,18 @@ if not args:
 src = args[0]
 out = pathlib.Path(__file__).resolve().parent.parent / 'src' / 'data' / 'emprendimientos.json'
 solo_formulario = '--solo-formulario' in sys.argv
-p = P(); p.feed(open(src, encoding='utf-8').read())
-rows = [r for r in p.rows if any(c for c in r)][2:]   # sin letras de columna ni encabezados
+if src.lower().endswith('.xlsx'):
+    try:
+        import openpyxl
+    except ImportError:
+        sys.exit('Falta openpyxl. Instálalo con:  pip install openpyxl')
+    hoja = openpyxl.load_workbook(src, read_only=True, data_only=True).worksheets[0]
+    celda = lambda v: '' if v is None else str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)   # 20000.0 → 20000
+    # Misma forma que el .html: una primera columna vacía (el número de fila) y sin encabezados
+    rows = [[''] + [celda(c) for c in r] for r in list(hoja.iter_rows(values_only=True))[1:] if any(c not in (None, '') for c in r)]
+else:
+    p = P(); p.feed(open(src, encoding='utf-8').read())
+    rows = [r for r in p.rows if any(c for c in r)][2:]   # sin letras de columna ni encabezados
 report = {'leidas': len(rows), 'duplicadas': [], 'correcciones': []}
 
 def slug(t):
@@ -87,7 +98,8 @@ def price(t):
 CAT = {'ALIMENTOS Y BEBIDAS':'comida', 'Mecato':'comida', 'MODA Y ACCESORIOS':'moda', '':'moda',
        'BELLEZA Y CUIDADO PERSONAL':'belleza', 'REGALOS Y DETALLES':'tienda', 'Velas':'tienda',
        'Artesanías - velas - cuero - chrochet':'tienda', 'Juguetes':'servicios', 'Colchones':'servicios',
-       'Accesorios y lubricantes para moto y carro':'servicios', 'TECNOLOGIA Y SERVICIOS':'servicios'}
+       'Accesorios y lubricantes para moto y carro':'servicios', 'TECNOLOGIA Y SERVICIOS':'servicios',
+       'FOTOGRAFIA DE MASCOTAS':'servicios'}
 PALETTE = {
   'comida':   ['#c2410c','#b45309','#9a3412','#a16207','#be123c','#7c2d12','#ca8a04','#b91c1c'],
   'moda':     ['#0f766e','#155e75','#1e3a8a','#0e7490','#334155','#115e59','#1d4ed8','#3f3f46'],

@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --host",
     "importar": "python3 scripts/importar-formulario.py",
-    "imagenes": "python3 scripts/optimizar-imagenes.py"
+    "imagenes": "python3 scripts/optimizar-imagenes.py",
+    "emparejar": "python3 scripts/emparejar-archivos-drive.py"
   },
   "dependencies": {
     "three": "0.160.0"

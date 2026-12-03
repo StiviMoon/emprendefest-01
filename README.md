@@ -45,7 +45,7 @@ Abre en el navegador la dirección que aparece (por ejemplo `http://localhost:51
 |---|---|---|
 | Agregar, editar o quitar un emprendimiento | `src/data/emprendimientos.json` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md) |
 | Poner el logo o las fotos reales | `imagenes-originales/` + `npm run imagenes` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#5-logos-y-fotos-reales) |
-| Cargar los inscritos del formulario de Google | `npm run importar -- "archivo.html"` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#6-importar-el-formulario-de-inscripción) |
+| Cargar los inscritos del formulario de Google | `npm run importar -- "archivo.xlsx"` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#6-importar-el-formulario-de-inscripción) |
 | Cambiar el nombre de la feria, el mensaje de WhatsApp o las categorías | `src/config.js` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#7-textos-de-la-feria-y-categorías) |
 | Cambiar colores, tipografía o tamaños | `src/styles.css` (variables al inicio) | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) |
 | Cambiar el nombre o el ícono de la app instalada | `public/manifest.webmanifest`, `public/icon-*.png` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
@@ -147,7 +147,8 @@ feria-guabinas/
 | `npm run dev` | Servidor local con recarga automática |
 | `npm run build` | Compila en `dist/` |
 | `npm run preview` | Sirve `dist/` para revisarla |
-| `npm run importar -- "archivo.html"` | Carga las respuestas del formulario en el JSON |
+| `npm run importar -- "archivo.xlsx"` | Carga las respuestas del formulario (.xlsx o .html) en el JSON |
+| `npm run emparejar -- fotos "respuestas.xlsx" "fotos.zip"` | Reparte las fotos (o `logos`) de la carpeta de Drive del formulario en `imagenes-originales/` |
 | `npm run imagenes` | Optimiza logos y fotos de `imagenes-originales/` y los conecta al JSON |
 
 ## 8. Datos y privacidad
