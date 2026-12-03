@@ -77,7 +77,7 @@ Cómo se logra:
 - La sombra del sol cubre solo lo que se ve y se mueve con la cámara.
 - Una torre que tapa la feria se **disuelve** con un tramado (`fadeable` en `escena3d.js`), sin transparencias que haya que ordenar.
 
-Para medir en el navegador: `__feria.info()` devuelve draw calls, triángulos, nivel de calidad y resolución. Los colores del 3D están en `src/styles.css` (`--m3-*`, para modo claro y oscuro).
+Para medir en el navegador: `__feria.info()` devuelve draw calls, triángulos, nivel de calidad y resolución. Los colores y la luz del 3D siguen la hora real de Colombia (`src/cielo.js`): de día sol con sombras, atardecer naranja hacia las 17:30 y de noche ventanas y postes encendidos. Para ver otra hora: `?hora=17.5` en la dirección o `__feria.hora(17.5)`.
 
 ## Cómo se ubican las carpas
 1. Se calcula el eje del separador verde: el punto medio entre las dos calzadas de la Carrera 20B.

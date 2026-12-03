@@ -56,14 +56,31 @@ Después de cualquier cambio:
 2. Cambia todos los campos, en especial el `id`, que no puede repetirse.
 3. Guarda y revisa con `npm run dev`.
 
-## 3. El orden define la carpa y el puesto
+## 3. El plano: carpas, puestos y tarima
 
-- Los emprendimientos **1 y 2** comparten la **carpa 1**, el 3 y el 4 la carpa 2, y así sucesivamente.
-- Las carpas impares van a un lado del sendero y las pares al otro, después de la tarima.
-- Si agregas o quitas emprendimientos, el camino se alarga o se acorta solo.
-- Para mover a alguien de carpa, mueve su bloque dentro de la lista. Todos los de después cambian de número de puesto.
+El orden de la feria está en `src/data/plano.js`, no en el orden de `emprendimientos.json`:
 
-> Si imprimes letreros con el número de carpa, hazlo después de cerrar la lista definitiva.
+```js
+export const PLANO = {
+  tarima: "inicio",          // "inicio" o "final"
+  mover_metros: 0,           // corre toda la feria por el separador (+ hacia adelante, − hacia atrás)
+  carpas: [
+    ["humodelbarrio", "productomitierra"],   // carpa 1
+    ["evorafit"],                            // carpa 2: un solo negocio
+    [],                                      // carpa 3: vacía
+    ["cafevalu", "sandyvariedades", "anliss"], // carpa 4: tres negocios
+  ],
+};
+```
+
+- Cada carpa es una lista con los `id` de sus negocios: 1, 2 o 3 (`[]` = carpa vacía). La carpa se reparte en partes iguales.
+- Las carpas impares van a la izquierda del sendero y las pares a la derecha, una frente a otra, empezando junto a la tarima.
+- El número de puesto sale de este orden (1, 2, 3… de la carpa 1 en adelante).
+- La tarima va al **inicio** (antes de la carpa 1) o al **final** (después de la última); en los dos casos mira hacia las carpas.
+- Un negocio que no esté en el plano se agrega solo al final, y la consola del navegador avisa de ids que no existen o repetidos.
+- Después de cambiarlo, publica de nuevo (push a `main`).
+
+> Si imprimes letreros con el número de carpa, hazlo después de cerrar el plano definitivo.
 
 ## 4. Quitar un emprendimiento
 
@@ -116,7 +133,7 @@ El importador:
 - asigna la categoría según lo que eligieron en el formulario (el mapeo está en `CAT = {…}` dentro de `scripts/importar-formulario.py`);
 - **conserva lo que ya editaste a mano** en los negocios existentes (`logo`, `fotos`, `color` y `cat`, por `id`);
 - deja al final los emprendimientos que agregaste a mano y que no vienen en el formulario. Usa `--solo-formulario` para quitarlos.
-- **el orden es el del formulario y define el número de puesto**: los inscritos nuevos van al final y no mueven a nadie. Con 72 emprendimientos (36 carpas) la feria ya llega al 97 % del separador de la 20B: si se inscriben más, revisa en el plano que las carpas no se salgan y, si hace falta, reduce `CARPA` en `src/config.js`.
+- **el orden del formulario ya no define la carpa**: la carpa y el puesto salen de `src/data/plano.js`; un inscrito nuevo que no esté en el plano queda al final. Con 72 emprendimientos (36 carpas) la feria ya llega al 97 % del separador de la 20B: si se inscriben más, revisa en el plano que las carpas no se salgan y, si hace falta, reduce `CARPA` en `src/config.js`.
 
 Al terminar muestra un informe con las filas leídas, las importadas y las duplicadas. Revisa los casos raros, como redes mal escritas o precios con errores, y corrígelos a mano en el JSON.
 

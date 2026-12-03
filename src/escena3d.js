@@ -68,7 +68,7 @@ export function buildCity(THREE, scene, { hi }) {
   };
   const box = (B, x, y, z, sx, sy, sz, c, ry = 0, parent = null, a = 0) => B.geo(unitBox, mat4(x, y, z, sx, sy, sz, ry, parent), c, a);
 
-  /* ---------- Materiales (el color sale de las variables CSS --m3-*) ---------- */
+  /* ---------- Materiales (el color sale de la hora del día: src/cielo.js) ---------- */
   const M = (o = {}) => new THREE.MeshStandardMaterial({ roughness:1, ...o });
   const rep = (t, m) => { t.repeat.set(1 / m, 1 / m); return t; };
   const mats = {
@@ -465,19 +465,23 @@ export function buildCity(THREE, scene, { hi }) {
       for (const x of [-TENT_W / 2, TENT_W / 2, 0]) for (const z of [-TENT_D / 2, TENT_D / 2]) box(B, x, eave / 2, z, .06, eave, .06, metal, 0, parent);
       box(B, 0, 1.05, -TENT_D / 2, TENT_W, 2.1, .03, wall, 0, parent);                       // lona de atrás
       for (const s of [-1, 1]) box(B, s * TENT_W / 2, 1.05, -.5, .03, 2.1, TENT_D - 1, wall, 0, parent);   // costados
-      box(B, 0, .9, -.6, .03, 1.8, TENT_D - 1.4, wall, 0, parent);                            // división entre los dos puestos
+      const n = tent.shops.length;
+      for (let j = 1; j < n; j++) box(B, -TENT_W / 2 + TENT_W * j / n, .9, -.6, .03, 1.8, TENT_D - 1.4, wall, 0, parent);   // división entre puestos
+      if (!n) box(B, 0, eave - .16, hd, TENT_W + .2, .32, .03, fabric, 0, parent);           // carpa vacía: faldón blanco
       const xa = { x:Math.cos(ry), z:-Math.sin(ry) };
       tent.shops.forEach(s => {
-        const x = (((s.pos.x - tent.c.x) * xa.x + (s.pos.z - tent.c.z) * xa.z) < 0 ? -1 : 1) * TENT_W / 4, brand = col(s.color);
-        box(B, x, eave - .16, hd, TENT_W / 2 + .1, .32, .03, brand, 0, parent);                 // faldón con su color
-        box(B, x, .43, TENT_D / 2 - .55, 2.5, .76, .74, brand, 0, parent);                    // mantel
-        box(B, x, .8, TENT_D / 2 - .55, 2.55, .04, .8, wall, 0, parent);                       // tabla
-        box(B, x, .62, -TENT_D / 2 + .3, 2.3, 1.24, .4, wood, 0, parent);                      // estante de atrás
-        box(B, x, 1.7, -TENT_D / 2 + .05, 1.6, .5, .02, brand, 0, parent);                     // aviso
-        for (let k = 0; k < 4; k++) {                                                           // productos en la mesa y el estante
+        // Centro del puesto en los ejes de la carpa; cada carpa se reparte entre 1, 2 o 3 negocios
+        const x = (s.pos.x - tent.c.x) * xa.x + (s.pos.z - tent.c.z) * xa.z, sw = s.slot.w, brand = col(s.color);
+        const tw = Math.min(2.5, sw - .5), items = Math.max(2, Math.round(sw / .75)), step = (tw - .4) / (items - 1);
+        box(B, x, eave - .16, hd, sw + (n === 1 ? .2 : .05), .32, .03, brand, 0, parent);       // faldón con su color
+        box(B, x, .43, TENT_D / 2 - .55, tw, .76, .74, brand, 0, parent);                     // mantel
+        box(B, x, .8, TENT_D / 2 - .55, tw + .05, .04, .8, wall, 0, parent);                   // tabla
+        box(B, x, .62, -TENT_D / 2 + .3, tw - .2, 1.24, .4, wood, 0, parent);                  // estante de atrás
+        box(B, x, 1.7, -TENT_D / 2 + .05, Math.min(1.6, sw - .6), .5, .02, brand, 0, parent);  // aviso
+        for (let k = 0; k < items; k++) {                                                       // productos en la mesa y el estante
           const g = goods[(k * 3 + s.num) % goods.length], w = .18 + rnd() * .22, h = .1 + rnd() * .25;
-          box(B, x - .9 + k * .6, .82 + h / 2, TENT_D / 2 - .55 + (rnd() - .5) * .3, w, h, w, g, 0, parent);
-          box(B, x - .8 + k * .55, 1.24 + h / 2, -TENT_D / 2 + .3, w, h, w * .8, goods[(k + s.num) % goods.length], 0, parent);
+          box(B, x - tw / 2 + .2 + k * step, .82 + h / 2, TENT_D / 2 - .55 + (rnd() - .5) * .3, w, h, w, g, 0, parent);
+          box(B, x - tw / 2 + .3 + k * step * .9, 1.24 + h / 2, -TENT_D / 2 + .3, w, h, w * .8, goods[(k + s.num) % goods.length], 0, parent);
         }
       });
     }
@@ -487,27 +491,26 @@ export function buildCity(THREE, scene, { hi }) {
   /* ---------- Tema, animación de torres y postes ---------- */
   const hemi = new THREE.HemisphereLight(0xdbe8f5, 0x8d8f78, 1.35);
   scene.add(hemi);
-  let night = false;
-  function theme(css, sun) {
-    const set = (m, n) => m.color.set(css(n));
-    set(mats.ground, '--m3-ground'); set(mats.park, '--m3-grass'); set(mats.median, '--m3-grass-2');
-    set(mats.sidewalk, '--m3-sidewalk'); set(mats.curb, '--m3-curb'); set(mats.road, '--m3-asphalt'); set(mats.paseo, '--m3-paseo');
-    set(mats.facade, '--m3-facade'); set(mats.roof, '--m3-roof'); set(mats.hedge, '--m3-hedge'); set(mats.mountain, '--m3-mountain');
-    for (const k of ['detail', 'tree', 'car', 'lamp', 'stage']) set(mats[k], '--m3-shade');
-    set(mats.tent, '--map-tent');
-    const mk = css('--m3-marks'); mats.markMain.color.set(mk); mats.markSec.color.set(mk);
-    night = (parseFloat(css('--map-lit')) || 0) > 0;
-    paintSky(css('--m3-sky-top'), css('--m3-sky'));
-    scene.background = new THREE.Color(css('--m3-sky'));
-    scene.fog = new THREE.Fog(css('--m3-sky'), 380, 3000);
-    mats.facade.emissiveIntensity = night ? 1.1 : 0;
-    mats.lampHead.emissiveIntensity = night ? 2.2 : 0;
-    glowMesh.visible = night;
-    mats.tent.emissive.set(night ? 0x5a4a38 : 0x000000);          // de noche la feria tiene luz propia
-    hemi.color.set(night ? 0x7d8fb0 : 0xe4eef8); hemi.groundColor.set(night ? 0x2a2c26 : 0xc9c4ae);
-    hemi.intensity = night ? 1.1 : 1.85;
-    sun.color.set(night ? 0xaabbe0 : 0xfff3df); sun.intensity = night ? .55 : 1.9;
-    screen.material.color.set(css('--accent'));
+  // Colores de la pantalla de la tarima: siguen el tema de la app
+  function theme(css) { screen.material.color.set(css('--accent')); }
+  // Luz según la hora (src/cielo.js): colores de materiales, cielo, sol, ventanas y postes encendidos
+  function light(L, sun) {
+    const c = L.colors, set = (m, k) => m.color.set(c[k]);
+    set(mats.ground, 'ground'); set(mats.park, 'grass'); set(mats.median, 'grass2');
+    set(mats.sidewalk, 'sidewalk'); set(mats.curb, 'curb'); set(mats.road, 'asphalt'); set(mats.paseo, 'paseo');
+    set(mats.facade, 'facade'); set(mats.roof, 'roof'); set(mats.hedge, 'hedge'); set(mats.mountain, 'mountain');
+    for (const k of ['detail', 'tree', 'car', 'lamp', 'stage']) set(mats[k], 'shade');
+    set(mats.tent, 'tent'); mats.markMain.color.set(c.marks); mats.markSec.color.set(c.marks);
+    paintSky(L.top, L.sky);
+    scene.background = new THREE.Color(L.sky);
+    scene.fog = new THREE.Fog(L.sky, 380, 3000);
+    const on = L.lights;
+    mats.facade.emissiveIntensity = 1.1 * on;
+    mats.lampHead.emissiveIntensity = on > .25 ? 2.2 * Math.min(1, on * 1.3) : 0;
+    glowMesh.visible = on > .25; mats.glow.opacity = .75 * Math.min(1, on * 1.3);
+    mats.tent.emissive.setRGB(.353 * on, .29 * on, .22 * on);       // de noche la feria tiene luz propia
+    hemi.color.set(L.hemi); hemi.groundColor.set(L.gnd); hemi.intensity = L.hi;
+    sun.color.set(L.sun); sun.intensity = L.si;
   }
   // Calcula qué torres tapan la feria vista desde la cámara. Devuelve true mientras alguna se anima.
   function update(cam, targets, dt) {
@@ -527,5 +530,5 @@ export function buildCity(THREE, scene, { hi }) {
     return moving;
   }
   const fairPoints = [FERIA_START.p, FERIA_MID.p, FERIA_END.p, STAGE.pos].map(p => new THREE.Vector3(p.x, 2, p.z));
-  return { theme, update, fairPoints, mats };
+  return { theme, light, update, fairPoints, mats };
 }

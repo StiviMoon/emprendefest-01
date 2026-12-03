@@ -4,6 +4,7 @@
 import { S, CX, CY } from './data/zona.js';
 import { SHOPS } from './datos.js';
 import { css, onTheme } from './tema.js';
+import { horaLocal, luz } from './cielo.js';
 import { FERIA_MID, FERIA_START, clamp, ease, firstRowAt, frame, lineLen, reduceMotion, roadM, uAt } from './geo.js';
 import { buildCity } from './escena3d.js';
 
@@ -35,7 +36,7 @@ export function create3D(THREE, MapControls, ctx) {
   controls.minDistance = 14; controls.maxDistance = 300; controls.maxPolarAngle = 1.3;
   controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 
-  // Sol de la tarde (Yumbo está casi en el ecuador: alto y un poco hacia el occidente)
+  // Sol: su dirección y color salen de la hora real (src/cielo.js)
   const sun = new THREE.DirectionalLight(0xfff3df, 2.1);
   sun.castShadow = true; sun.shadow.mapSize.set(touch ? 1024 : 2048, touch ? 1024 : 2048);
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = .5; scene.add(sun); scene.add(sun.target);
@@ -70,11 +71,28 @@ export function create3D(THREE, MapControls, ctx) {
   let dirty = 2;                                   // cuadros que faltan por dibujar
   const redraw = () => { dirty = Math.max(dirty, 2); };
   function applyTheme() {
-    city.theme(css, sun);
+    city.theme(css);
     selRing.material.color.set(css('--accent'));
     redraw();
   }
   applyTheme(); onTheme(applyTheme);
+
+  // Luz según la hora de Colombia; se revisa cada minuto (?hora=17.5 o __feria.hora(17.5) para ver otra)
+  let forced = (() => { const q = parseFloat(new URLSearchParams(location.search).get('hora')); return q >= 0 && q < 24 ? q : null; })();
+  let lightKey = '';
+  function applyLight() {
+    const { h, doy } = horaLocal(), hh = forced ?? h, key = (hh * 60 | 0) + '/' + doy;
+    if (key === lightKey) return;
+    lightKey = key;
+    const L = luz(hh, doy);
+    city.light(L, sun); SUN_DIR.set(...L.dir);
+    if (lastSt) fitShadow(lastSt);
+    redraw();
+  }
+  let lastSt = null;
+  applyLight();
+  setInterval(() => { if (document.visibilityState === 'visible') applyLight(); }, 60e3);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') applyLight(); });
 
   // Cámara: vistas y transiciones suaves (se interpolan distancia, ángulos y centro)
   const azAlong = (t) => Math.atan2(-t.x, -t.z);
@@ -193,7 +211,7 @@ export function create3D(THREE, MapControls, ctx) {
     if (dirty > 0) {
       const targets = st.dist > 60 ? [controls.target, ...city.fairPoints] : [controls.target];
       if (city.update(camera.position, targets, dt)) redraw();
-      fitShadow(st);
+      fitShadow(st); lastSt = st;
       renderer.render(scene, camera);
       dirty--;
       // Medición de velocidad solo con cuadros seguidos (moviendo el mapa)
@@ -267,6 +285,7 @@ export function create3D(THREE, MapControls, ctx) {
       flyTo(kind === 'stage' ? { target:V(p), dist:34, polar:1.0 } : { target:V(p), dist:Math.min(st.dist, 34), polar:Math.min(st.polar, 1.05) });
     },
     setView,
+    hora(h) { forced = h ?? null; lightKey = ''; applyLight(); },
     zoom(f) { const st = camState(); flyTo({ dist:clamp(st.dist * f, controls.minDistance, controls.maxDistance) }, 450); },
     compass() { flyTo({ az:view === 'plano' ? azAlong(FERIA_MID.t) : 0 }, 650); },
     // Para medir en el navegador: window.__feria3d.info() → draw calls, triángulos, calidad

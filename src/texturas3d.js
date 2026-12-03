@@ -1,6 +1,6 @@
 // Texturas del mapa 3D dibujadas con <canvas> al abrirlo: no se descargan imágenes (0 KB de red)
 // y funcionan sin señal. Casi todas son en gris claro: el color final lo pone la variable CSS
-// del material (--m3-*), así sirven para el modo claro y el oscuro.
+// del material (src/cielo.js), así sirven de día, al atardecer y de noche.
 
 // Ruido de valor que se repite sin costuras (la textura se puede embaldosar).
 function makeNoise(rnd, cells) {

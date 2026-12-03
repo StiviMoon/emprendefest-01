@@ -44,11 +44,12 @@ Abre en el navegador la dirección que aparece (por ejemplo `http://localhost:51
 | Quiero… | Archivo | Guía |
 |---|---|---|
 | Agregar, editar o quitar un emprendimiento | `src/data/emprendimientos.json` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md) |
+| Cambiar el orden de las carpas o dónde va la tarima | `src/data/plano.js` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md) |
 | Poner el logo o las fotos reales | `imagenes-originales/` + `npm run imagenes` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#5-logos-y-fotos-reales) |
 | Cargar los inscritos del formulario de Google | `npm run importar -- "archivo.xlsx"` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#6-importar-el-formulario-de-inscripción) |
 | Cambiar el nombre de la feria, el mensaje de WhatsApp o las categorías | `src/config.js` | [docs/EDITAR-EMPRENDIMIENTOS.md](docs/EDITAR-EMPRENDIMIENTOS.md#7-textos-de-la-feria-y-categorías) |
 | Cambiar colores, tipografía o tamaños | `src/styles.css` (variables al inicio) | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) |
-| Cambiar colores del mapa 3D (cielo, asfalto, fachadas, cerros…) o la altura de las torres | `src/styles.css` (`--m3-*`), `FLOORS` en `src/escena3d.js` | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#mapa-3d-realista) |
+| Cambiar colores del mapa 3D (cielo, asfalto, fachadas, cerros…) o la altura de las torres | `PALETA` en `src/cielo.js`, `FLOORS` en `src/escena3d.js` | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#mapa-3d-realista) |
 | Cambiar el nombre o el ícono de la app instalada | `public/manifest.webmanifest`, `public/icon-*.png` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
 | Publicar en mi servidor | carpeta `dist/` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
 | Activar calificaciones compartidas y estadísticas | Vercel: Upstash Redis + `FERIA_ESTADISTICAS_CLAVE` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md#calificaciones-compartidas-y-estadísticas) |
@@ -121,6 +122,7 @@ feria-guabinas/
 ├─ api/                       funciones de Vercel: calificaciones, eventos y estadísticas
 ├─ src/
 │  ├─ data/emprendimientos.json   ← los emprendimientos
+│  ├─ data/plano.js           ← qué negocios van en cada carpa y dónde va la tarima
 │  ├─ data/zona.js            calles, torres y parques (calcados del satélite)
 │  ├─ config.js               nombre de la feria, categorías, tamaño de carpas
 │  ├─ styles.css              estilos (colores en variables al inicio)
@@ -132,6 +134,7 @@ feria-guabinas/
 │  ├─ map3d.js                mapa 3D (three.js, se carga aparte)
 │  ├─ escena3d.js             torres, vías, rejas, árboles, carpas del 3D
 │  ├─ texturas3d.js           texturas del 3D dibujadas con canvas
+│  ├─ cielo.js                luz del 3D según la hora real (sol, atardecer, noche)
 │  ├─ tema.js                 modo claro y oscuro
 │  ├─ servidor.js             votos compartidos y contadores (habla con api/)
 │  └─ estadisticas.js/.css    página de estadísticas
