@@ -29,6 +29,9 @@ Proyecto **Vite** con JavaScript (módulos ES) y CSS, sin frameworks. La única 
 | `src/map3d.js` | Escena three.js: suelo, vías, bloques, tarima, carpas con los colores de cada negocio, árboles, cámara con vistas General, Pasillo y Plano, y transiciones suaves. |
 | `src/tema.js` | Lee los colores de las variables CSS y avisa cuando cambia el modo claro u oscuro. |
 | `src/styles.css` | Todo el diseño. Los colores están en variables al inicio: `--accent`, `--cat-*`, `--map-*`, con bloques para modo claro y oscuro. |
+| `src/servidor.js` | Habla con `api/`: id aleatorio del celular, `contar()` (eventos), leer calificaciones y enviar votos. |
+| `estadisticas.html`, `src/estadisticas.*` | Página de organizadores: pide la clave, muestra cifras por día y por emprendimiento, y descarga CSV. |
+| `api/` | Funciones de Vercel (ver «Calificaciones y estadísticas»). |
 | `public/sw.js` | Service worker: primero red para la página y primero caché para los archivos. Se versiona con `VERSION`. |
 
 ### Interfaz común de los mapas
@@ -50,7 +53,26 @@ Reciben un `ctx` con lo que necesitan de la interfaz: `size()`, `freeArea()`, `l
 
 Para cambiar tamaños, edita `src/config.js`. Para mover la feria a otro tramo, ajusta la búsqueda de `startU` en `geo.js`.
 
+## Calificaciones y estadísticas
+
+Funciones de Vercel en `api/` (firma web: `export function GET(request)` → `Response`) que guardan en Redis de Upstash por su API REST, sin librerías. Los archivos de `api/_lib/` no son rutas.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /api/calificaciones` | `{ "<id>": { s, n } }`: suma y cantidad de votos de cada emprendimiento. La CDN la guarda 15 s. |
+| `POST /api/calificaciones` | `{ id, estrellas, dispositivo }`. Un voto por celular y emprendimiento; si vuelve a votar, se reemplaza (script Lua atómico `SCRIPT_VOTAR`). Devuelve el `{ s, n }` nuevo. Máximo 60 por minuto por IP. |
+| `POST /api/evento` | `{ evento, id?, dispositivo }`, enviado con `sendBeacon`. Suma al contador del día (hora de Colombia) y al conteo de visitantes distintos (HyperLogLog). Máximo 600 por minuto por IP. |
+| `GET /api/estadisticas` | Con `Authorization: Bearer <FERIA_ESTADISTICAS_CLAVE>`. Visitantes por día y cifras de cada emprendimiento. 20 intentos por minuto por IP. |
+
+**Eventos que cuenta la app** (`src/servidor.js`, cada uno una vez por visita y por emprendimiento): `abrir` (abrió el mapa), `tarjeta` (lo tocó en el mapa o en la lista), `ver` (abrió su página), `whatsapp`, `llegar` y `redes` (tocó ese botón en su página).
+
+**Claves en Redis** (todas con prefijo `feria:`): `calificaciones` (hash `<id>:s` / `<id>:n`), `votos:<id>` (hash dispositivo → estrellas), `conteo:<AAAA-MM-DD>` (hash `evento` o `evento:<id>` → cantidad), `visitantes` y `visitantes:<día>` (HyperLogLog), `dias` (set) y `lim:*` (límites, se borran solos).
+
+**En la app** (`interfaz.js`, sección 8): `myVotes` es el voto de este celular, `sentVotes` lo que el servidor ya tiene y `shared` el total de todos. `tally()` cambia lo enviado por el voto actual, así el promedio se ve bien aunque el voto no haya llegado. Las calificaciones se recargan cada 60 s y al volver la señal.
+
+**En el computador:** `npm run dev` sirve `api/` con un plugin de `vite.config.js`. Sin variables de Redis usa una copia en memoria (se borra al reiniciar) y la clave de estadísticas es `clave-local-feria`.
+
+**Service worker:** no guarda `api/` ni `estadisticas.html`, para que las cifras estén siempre al día y esa página no reemplace la copia del mapa que abre sin señal.
+
 ## Ideas para seguir
-- **Calificaciones compartidas:** hoy cada visitante ve solo sus votos, guardados en su celular (`localStorage`). Para que todos vean el promedio, conecta un servicio como Supabase o Firebase. En `interfaz.js` reemplaza `vote()` para que guarde allá y, al cargar, llena el objeto `votes` con lo que devuelva el servicio. `tally()` ya combina ambos.
-- **Analítica:** agrega un script de Plausible o Umami en `index.html` para saber cuántas personas abrieron el mapa y qué negocios visitaron.
 - **Más vistas:** agrega una entrada en `VIEWS` dentro de `map3d.js` y un botón en `.views` de `index.html`.

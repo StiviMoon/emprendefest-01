@@ -3,6 +3,7 @@
 import { FERIA, CATS } from './config.js';
 import { SHOPS } from './datos.js';
 import { logoImg, coverImg, soloLogo } from './imagenes.js';
+import { contar, leerCalificaciones, enviarVoto } from './servidor.js';
 import { create2D } from './map2d.js';
 import { E3, FERIA_END, FERIA_MID, FERIA_START, H, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
 
@@ -76,23 +77,50 @@ function freeArea(bottomPx = null) {
 
 
 /* =====================================================================
-   8. CALIFICACIONES (se guardan en el celular de cada visitante)
+   8. CALIFICACIONES compartidas entre visitantes (api/calificaciones.js)
+   Cada celular tiene un voto por emprendimiento y puede cambiarlo. Si la API no responde,
+   el voto queda guardado en el celular y se envía cuando vuelva la señal.
    ===================================================================== */
-const votes = {};
-let myVotes = {};
-const votesMode = 'local';     // para votos compartidos entre visitantes, ver docs/ARQUITECTURA.md
-try { myVotes = JSON.parse(localStorage.getItem('feria-votos') || '{}'); } catch { myVotes = {}; }
+const leer = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let myVotes = leer('feria-votos');            // mi último voto por emprendimiento
+let sentVotes = leer('feria-votos-enviados'); // lo que el servidor ya tiene de este celular
+let shared = null;                            // { id: { s, n } } de todos; null = sin servidor
 function tally(id) {
-  const arr = (votes[id] || []).slice();
-  if (votesMode === 'local' && myVotes[id]) arr.push(myVotes[id]);
-  const n = arr.length; return { n, avg: n ? arr.reduce((a, b) => a + b, 0) / n : 0 };
+  const mine = myVotes[id] || 0;
+  if (!shared) return mine ? { n:1, avg:mine } : { n:0, avg:0 };
+  const base = shared[id] || { s:0, n:0 }, sent = sentVotes[id] || 0;
+  // El total del servidor ya incluye lo enviado; se cambia por el voto actual por si aún no llega.
+  let n = base.n - (sent ? 1 : 0) + (mine ? 1 : 0), s = base.s - sent + mine;
+  if (n < (mine ? 1 : 0) || s < 0) { n = mine ? 1 : 0; s = mine; }
+  return { n, avg:n ? s / n : 0 };
 }
+async function syncVote(id) {
+  const n = myVotes[id];
+  if (!shared || !n || sentVotes[id] === n) return;
+  try {
+    const r = await enviarVoto(id, n);
+    shared = { ...shared, [id]: { s:r.s, n:r.n } };
+    sentVotes = { ...sentVotes, [id]: n }; guardar('feria-votos-enviados', sentVotes);
+    refreshRatings();
+  } catch (e) {
+    if (e.status === 429) toast('Muchos votos seguidos. Lo intentamos en un momento.');
+    if (e.status === 400) { sentVotes = { ...sentVotes, [id]: n }; guardar('feria-votos-enviados', sentVotes); }
+  }
+}
+const syncAllVotes = () => Object.keys(myVotes).forEach(syncVote);
 function vote(id, n) {
-  myVotes = { ...myVotes, [id]: n };
-  try { localStorage.setItem('feria-votos', JSON.stringify(myVotes)); } catch {}
+  myVotes = { ...myVotes, [id]: n }; guardar('feria-votos', myVotes);
   toast('Gracias por calificar.');
   refreshRatings();
+  syncVote(id);
 }
+async function loadShared() {
+  try { shared = await leerCalificaciones(); refreshRatings(); syncAllVotes(); } catch { /* sigue con los votos locales */ }
+}
+loadShared();
+setInterval(() => { if (document.visibilityState === 'visible') loadShared(); }, 60000);
+addEventListener('online', loadShared);
 const starRow = (avg) => { const f = Math.round(avg); return `<span class="st">${'★'.repeat(f)}<i>${'★'.repeat(5 - f)}</i></span>`; };
 const starsHTML = (id) => { const t = tally(id); return t.n ? `<span class="stars">${starRow(t.avg)}<b>${t.avg.toFixed(1)}</b>(${t.n})</span>` : ''; };
 function refreshRatings() {
@@ -246,6 +274,7 @@ function markSel(id) {
 function select(id, { fly = true, along = false } = {}) {
   const s = SHOPS.find(x => x.id === id); if (!s) return;
   selectedId = id; previewId = null;
+  contar('tarjeta', id);
   markSel(id);
   $('results').hidden = true; $('q').blur();
   renderPeek(s);
@@ -268,6 +297,7 @@ let pushedHash = false;
 let detailId = null;
 function showDetailPage(s) {
   detailId = s.id; $('pageBody').scrollTop = 0;
+  contar('ver', s.id);
   renderDetail(s);
   $('detailPage').classList.add('open'); $('detailPage').setAttribute('aria-hidden', 'false');
   setTimeout(() => $('pageBack').focus({ preventScroll:true }), 320);
@@ -284,6 +314,12 @@ function leaveDetail() {
   else { closeDetailPage(); if (location.hash.startsWith('#e-')) history.replaceState(null, '', location.pathname + location.search); }
 }
 $('pageBack').addEventListener('click', leaveDetail);
+// Qué botón de la página tocó cada visitante (para las estadísticas de la feria)
+$('detail').addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a || !detailId) return;
+  const h = a.getAttribute('href');
+  contar(h.startsWith('https://wa.me/') ? 'whatsapp' : h.startsWith('https://www.google.com/maps/') ? 'llegar' : 'redes', detailId);
+});
 function routeFromHash() {
   const m = /^#e-([a-z0-9]+)$/.exec(location.hash), s = m && SHOPS.find(x => x.id === m[1]);
   if (s) { if (selectedId !== s.id) select(s.id); if (!detailOpen() || detailId !== s.id) showDetailPage(s); }
@@ -529,4 +565,5 @@ M2 = create2D(ctx); useMap(M2);
 routeFromHash();
 requestAnimationFrame(() => applySheet(false));
 start3D();
+contar('abrir');
 window.__feria = { select, SHOPS, TENTS, mode:() => MAP && MAP.kind, setView:(v) => MAP?.setView(v) };

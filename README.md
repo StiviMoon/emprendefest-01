@@ -2,7 +2,14 @@
 
 Mapa interactivo de la **Feria Emprendedora de Ciudad Guabinas** (Yumbo, Valle del Cauca). Muestra el camino de carpas del paseo central de la Carrera 20B, la tarima y la vitrina de cada emprendimiento: logo, fotos, descripción, precio, redes, WhatsApp, cómo llegar y calificación con estrellas.
 
-Es un proyecto **solo de frontend**: no tiene base de datos ni panel de administración. La información está en un archivo JSON dentro del código. Para cambiarla se edita ese archivo, se compila y se publica, idealmente con Git y GitHub.
+Los emprendimientos están en un archivo JSON dentro del código: para cambiarlos se edita ese archivo, se compila y se publica, idealmente con Git y GitHub. No hay panel de administración.
+
+En Vercel, tres funciones pequeñas en `api/` guardan en Redis (Upstash) dos cosas:
+
+- **Calificaciones compartidas:** todos ven el promedio y cuántos votaron. Cada celular tiene un voto por emprendimiento y puede cambiarlo. Sin señal, el voto queda en el celular y se envía cuando vuelve.
+- **Estadísticas para organizadores:** cuántas personas abrieron el mapa y qué emprendimientos visitaron, por día. Se ven en `/estadisticas.html` con una clave.
+
+Si Redis no está configurado, o si publicas en un servidor sin `api/`, el mapa funciona igual: las calificaciones vuelven a ser solo del celular y no se cuentan visitas.
 
 - Funciona en el celular y se puede instalar como app (PWA). Abre aunque la señal falle en la feria.
 - Primero muestra un **plano 2D liviano** y después carga el **mapa 3D**. Si el celular no puede mostrar 3D, se queda en el plano.
@@ -43,6 +50,8 @@ Abre en el navegador la dirección que aparece (por ejemplo `http://localhost:51
 | Cambiar colores, tipografía o tamaños | `src/styles.css` (variables al inicio) | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) |
 | Cambiar el nombre o el ícono de la app instalada | `public/manifest.webmanifest`, `public/icon-*.png` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
 | Publicar en mi servidor | carpeta `dist/` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) |
+| Activar calificaciones compartidas y estadísticas | Vercel: Upstash Redis + `FERIA_ESTADISTICAS_CLAVE` | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md#calificaciones-compartidas-y-estadísticas) |
+| Ver las estadísticas | `https://tu-dominio/estadisticas.html` | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md#calificaciones-y-estadísticas) |
 
 ## 4. Compilar y publicar
 
@@ -107,6 +116,8 @@ Vercel compila y publica solo en cada `push` a `main` (configuración en `vercel
 ```
 feria-guabinas/
 ├─ index.html                 estructura de la página
+├─ estadisticas.html          página de organizadores (con clave)
+├─ api/                       funciones de Vercel: calificaciones, eventos y estadísticas
 ├─ src/
 │  ├─ data/emprendimientos.json   ← los emprendimientos
 │  ├─ data/zona.js            calles, torres y parques (calcados del satélite)
@@ -118,7 +129,9 @@ feria-guabinas/
 │  ├─ imagenes.js             logos y portadas (reales o generados)
 │  ├─ map2d.js                plano 2D (SVG)
 │  ├─ map3d.js                mapa 3D (three.js, se carga aparte)
-│  └─ tema.js                 modo claro y oscuro
+│  ├─ tema.js                 modo claro y oscuro
+│  ├─ servidor.js             votos compartidos y contadores (habla con api/)
+│  └─ estadisticas.js/.css    página de estadísticas
 ├─ public/                    se copia tal cual a dist/ (ícono, manifest, service worker, img/)
 ├─ scripts/                   importar el formulario y optimizar imágenes (Python)
 ├─ deploy/                    ejemplos de Nginx y .htaccess
@@ -138,5 +151,7 @@ feria-guabinas/
 | `npm run imagenes` | Optimiza logos y fotos de `imagenes-originales/` y los conecta al JSON |
 
 ## 8. Datos y privacidad
+
+Las estadísticas solo cuentan: no guardan nombres, teléfonos ni IP. Cada celular genera un número aleatorio (`feria-dispositivo` en `localStorage`) para no contar dos veces a la misma persona ni dejarla votar dos veces. La IP solo se usa, resumida y por dos minutos, para frenar a quien mande cientos de solicitudes seguidas.
 
 El JSON solo tiene lo que el formulario pedía mostrar en público: nombre del negocio, frase, descripción, precio, redes y WhatsApp de contacto. No guardes allí correos, cédulas ni datos personales: todo lo que está en el JSON queda visible para cualquiera que abra la página.
