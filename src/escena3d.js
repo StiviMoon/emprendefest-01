@@ -7,10 +7,11 @@
 // Antes eran ~650 draw calls por cuadro; ahora son ~45.
 import { S } from './data/zona.js';
 import { FERIA_END, FERIA_MID, FERIA_START, PATH_W, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W,
-  feriaPts, inPoly, inTower, lineDist, medianM, paseoPts, parkM, roadM, towerRects } from './geo.js';
+  feriaPts, inPoly, lineDist, medianM, paseoPts, parkM, roadM, towerRects } from './geo.js';
 import { makeTextures, seeded } from './texturas3d.js';
 
 const SIDEWALK = 2.6;                       // ancho del andén (m)
+const TOWER_GAP = SIDEWALK + 1.8;           // del borde de la calzada a la fachada: andén, reja, seto y antejardín
 const FLOOR_H = 2.6;                        // altura de un piso (m)
 const FLOORS = [12, 12, 11, 13, 12, 10, 12, 11, 13, 12, 6, 12, 11, 12, 5, 12];   // pisos aproximados (ver docs/ARQUITECTURA.md)
 
@@ -214,9 +215,35 @@ export function buildCity(THREE, scene, { hi }) {
     const len = parts.length > 1 ? (t.len - 1.4) / 2 : t.len;
     for (const [k, f] of parts) {
       const off = k * (len / 2 + .7);
-      towerVols.push({ i, x:t.x + ax * off, z:t.z + az * off, rot:t.rot, len, wid:t.wid, h:f * FLOOR_H, accent:col(ACCENTS[(i * 5 + 1) % ACCENTS.length]), tone:.96 + ((i * 37) % 5) * .01 });
+      towerVols.push(setBack({ i, x:t.x + ax * off, z:t.z + az * off, rot:t.rot, len, wid:t.wid, h:f * FLOOR_H, accent:col(ACCENTS[(i * 5 + 1) % ACCENTS.length]), tone:.96 + ((i * 37) % 5) * .01 }));
     }
   });
+  // Los bloques calcados del satélite a veces pisan el andén o la calzada: se recorta la torre por el
+  // lado que da a la calle hasta dejar el andén, la reja y un antejardín (TOWER_GAP desde el borde de la vía).
+  function setBack(v) {
+    const ax = Math.cos(v.rot), az = -Math.sin(v.rot), bx = Math.sin(v.rot), bz = Math.cos(v.rot);
+    const slack = (p) => roads.reduce((m, o) => (p[0] > o.bb[0] && p[0] < o.bb[2] && p[1] > o.bb[1] && p[1] < o.bb[3]) ? Math.min(m, lineDist(p, o.r.m) - o.hw - TOWER_GAP) : m, 1e9);
+    const e = [v.len / 2, v.len / 2, v.wid / 2, v.wid / 2];   // extensión hacia -x, +x, -z, +z (ejes de la torre)
+    const world = (lx, lz) => [v.x + ax * lx + bx * lz, v.z + az * lx + bz * lz];
+    for (let it = 0; it < 80; it++) {
+      let worst = 0, wl = null;
+      const per = (x0, z0, x1, z1) => { const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 1.5)); for (let k = 0; k <= n; k++) { const lx = x0 + (x1 - x0) * k / n, lz = z0 + (z1 - z0) * k / n, s = slack(world(lx, lz)); if (s < worst) { worst = s; wl = [lx, lz]; } } };
+      per(-e[0], -e[2], e[1], -e[2]); per(e[1], -e[2], e[1], e[3]); per(e[1], e[3], -e[0], e[3]); per(-e[0], e[3], -e[0], -e[2]);
+      if (!wl) break;
+      // Hacia dónde queda la vía (en ejes de la torre): se recorta ese lado
+      const p = world(wl[0], wl[1]), h = .5;
+      const gx = slack([p[0] + ax * h, p[1] + az * h]) - slack([p[0] - ax * h, p[1] - az * h]);
+      const gz = slack([p[0] + bx * h, p[1] + bz * h]) - slack([p[0] - bx * h, p[1] - bz * h]);
+      const cut = Math.min(4, Math.max(.5, -worst));
+      const side = Math.abs(gx) >= Math.abs(gz) ? (gx > 0 ? 0 : 1) : (gz > 0 ? 2 : 3);
+      if (e[side] + e[side ^ 1] - cut < 8) break;                 // no dejar torres de menos de 8 m
+      e[side] -= cut;
+    }
+    const cx = (e[1] - e[0]) / 2, cz = (e[3] - e[2]) / 2, [x, z] = world(cx, cz);
+    return { ...v, x, z, len:e[0] + e[1], wid:e[2] + e[3] };
+  }
+  // Dentro de una torre ya recortada (para no poner rejas ni árboles encima)
+  const inTowerVol = (p, pad = 2) => towerVols.some(v => { const dx = p[0] - v.x, dz = p[1] - v.z, c = Math.cos(v.rot), s = Math.sin(v.rot); return Math.abs(dx * c - dz * s) < v.len / 2 + pad && Math.abs(dx * s + dz * c) < v.wid / 2 + pad; });
   const fadeU = { value:new Float32Array(64) }, fade = new Float32Array(64), fadeTo = new Float32Array(64);
   {
     const fac = builder(), roofB = builder(), det = builder(), F = T.FACADE_M;
@@ -281,7 +308,7 @@ export function buildCity(THREE, scene, { hi }) {
         k++;
         if (k % 26 > 23) return;                               // portón cada ~60 m
         const p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
-        if (inPoly(p, medianM) || inPark(p) || inTower(p) || !nearTower(p, 26) || lineDist(p, paseoPts) < 8) return;
+        if (inPoly(p, medianM) || inPark(p) || inTowerVol(p, 1) || !nearTower(p, 26) || lineDist(p, paseoPts) < 8) return;
         if (onRoad(p, SIDEWALK + .6, o) || lineDist(p, o.r.m) < off - .4) return;
         spots.push({ p, yaw:Math.atan2(-t[1], t[0]), n:[n[0] * sd, n[1] * sd] });
       });
@@ -304,7 +331,7 @@ export function buildCity(THREE, scene, { hi }) {
     const sides = o.main ? [1, -1].filter(sd => { const c = o.r.m[Math.floor(o.r.m.length / 2)], a = o.r.m[Math.floor(o.r.m.length / 2) + 1]; const l = Math.hypot(a[0] - c[0], a[1] - c[1]); return inPoly([c[0] - (a[1] - c[1]) / l * sd * (o.hw + 6), c[1] + (a[0] - c[0]) / l * sd * (o.hw + 6)], medianM); }) : [1];
     for (const sd of sides) walk(o.r.m, o.main ? 26 : 32, (c, t, n) => {
       const off = o.hw + .7, p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
-      if (onRoad(p, .4, o) || nearTent(p, 5) || inTower(p)) return;
+      if (onRoad(p, .4, o) || nearTent(p, 5) || inTowerVol(p)) return;
       lampSpots.push({ p, yaw:Math.atan2(n[1] * sd, -n[0] * sd) });      // el brazo mira hacia la vía
     });
   }
@@ -324,7 +351,7 @@ export function buildCity(THREE, scene, { hi }) {
 
   /* ---------- Árboles: palmas y árboles de copa en el separador, parques, andenes y conjuntos ---------- */
   {
-    const broad = [], palm = [], free = (p, d = 3) => !onRoad(p, d) && !inTower(p) && !nearTent(p, 6) && !nearFair(p, 9) && lineDist(p, paseoPts) > 3.5;
+    const broad = [], palm = [], free = (p, d = 3) => !onRoad(p, d) && !inTowerVol(p) && !nearTent(p, 6) && !nearFair(p, 9) && lineDist(p, paseoPts) > 3.5;
     // Hileras en los bordes del separador, alternando palma y árbol
     for (const o of roads.filter(o => o.main)) for (const sd of [1, -1]) {
       let k = 0;
@@ -337,7 +364,7 @@ export function buildCity(THREE, scene, { hi }) {
     // Arborización de los andenes en las calles secundarias
     for (const o of roads.filter(o => !o.main)) for (const sd of [1, -1]) walk(o.r.m, 13, (c, t, n) => {
       const p = [c[0] + n[0] * sd * (o.hw + 1.4), c[1] + n[1] * sd * (o.hw + 1.4)];
-      if (rnd() < .55 && !onRoad(p, .9, o) && !inTower(p) && lineDist(p, o.r.m) > o.hw + 1) broad.push(p);
+      if (rnd() < .55 && !onRoad(p, .9, o) && !inTowerVol(p) && lineDist(p, o.r.m) > o.hw + 1) broad.push(p);
     });
     // Parques, separador y zonas verdes de los conjuntos
     const minX = Math.min(...roads.map(o => o.bb[0])), maxX = Math.max(...roads.map(o => o.bb[2]));
