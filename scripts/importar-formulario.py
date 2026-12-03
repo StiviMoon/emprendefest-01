@@ -70,9 +70,9 @@ def socials(t):
     for m in re.finditer(r'tiktok\.com/@([A-Za-z0-9_.]+)', t): soc.setdefault('tiktok', m.group(1))
     for m in re.finditer(r'https?://(?:www\.|m\.)?facebook\.com/\S+', t): soc.setdefault('facebook', m.group(0).rstrip(','))
     rest = re.sub(r'https?://\S+', ' ', t)
-    for key, pat in [('instagram', r'(?:IG|Instagram)\s*:?\s*@?([A-Za-z0-9_.]{3,})'),
-                     ('tiktok', r'(?:Tik\s?tok)\s*:?\s*@?([A-Za-z0-9_.]{3,})'),
-                     ('facebook', r'(?:FB|Facebook)\s*:?\s*([^@\n/]+?)(?=\s+(?:IG|Instagram|Tik|WhatsApp)|$)')]:
+    for key, pat in [('instagram', r'\b(?:IG|Instagram)\b\s*:?\s*@?([A-Za-z0-9_.]{3,})'),
+                     ('tiktok', r'\b(?:Tik\s?tok)\b\s*:?\s*@?([A-Za-z0-9_.]{3,})'),
+                     ('facebook', r'\b(?:FB|Facebook)\b\s*:?\s*([^@\n/]+?)(?=\s+(?:IG|Instagram|Tik|WhatsApp)|$)')]:
         m = re.search(pat, rest, re.I)
         if m and key not in soc: soc[key] = m.group(1).strip(' .,')
     if 'instagram' not in soc:
