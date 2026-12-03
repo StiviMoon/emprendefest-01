@@ -92,14 +92,14 @@ npm run emparejar -- fotos "Respuestas.xlsx" "carpeta-de-fotos.zip"
 ```
 
 ```bash
-npm run emparejar -- logos "Respuestas.xlsx" "carpeta-de-logos.zip"
+npm run emparejar -- logos "Respuestas.xlsx" "carpeta-de-logos.zip" "carpeta-de-fotos.zip"
 ```
 
 ```bash
 npm run imagenes
 ```
 
-Drive nombra los archivos con quien los subió, no con el negocio, así que el script los empareja por la hora: cada persona sube sus archivos y envía el formulario segundos después. Al final informa qué respuestas no tienen archivos en el `.zip` y quién subió archivos sin enviar el formulario. Revisa unas cuantas fotos a ojo antes de publicar. Necesita haber corrido antes `npm run importar` (crea `referencias-drive.json`, local, que Git no sube).
+Drive nombra los archivos con quien los subió, no con el negocio. Las fotos se emparejan por la hora: se suben al final del formulario, segundos antes de enviarlo. Los logos se suben al principio, minutos antes, y dos personas que se inscriben a la vez se cruzarían; por eso el script de logos también pide el `.zip` de fotos y usa el nombre de quien las subió. Los logos en PDF se pasan a imagen. Un logo alargado no se recorta: se centra entero en el círculo de la app. Al final informa qué respuestas no tienen archivos en el `.zip` y quién subió archivos sin enviar el formulario. Revisa unas cuantas fotos a ojo antes de publicar. Necesita haber corrido antes `npm run importar` (crea `referencias-drive.json`, local, que Git no sube).
 
 ## 6. Importar el formulario de inscripción
 

@@ -148,7 +148,7 @@ feria-guabinas/
 | `npm run build` | Compila en `dist/` |
 | `npm run preview` | Sirve `dist/` para revisarla |
 | `npm run importar -- "archivo.xlsx"` | Carga las respuestas del formulario (.xlsx o .html) en el JSON |
-| `npm run emparejar -- fotos "respuestas.xlsx" "fotos.zip"` | Reparte las fotos (o `logos`) de la carpeta de Drive del formulario en `imagenes-originales/` |
+| `npm run emparejar -- fotos "respuestas.xlsx" "fotos.zip"` | Reparte las fotos de la carpeta de Drive del formulario en `imagenes-originales/`. Logos: `npm run emparejar -- logos "respuestas.xlsx" "logos.zip" "fotos.zip"` |
 | `npm run imagenes` | Optimiza logos y fotos de `imagenes-originales/` y los conecta al JSON |
 
 ## 8. Datos y privacidad
