@@ -81,6 +81,14 @@
     <div class="page-body" id="pageBody"><div class="page-inner" id="detail"></div></div>
   </section>
 
+  <div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Foto en pantalla completa" hidden>
+    <button class="visor-close" id="visorClose" aria-label="Cerrar foto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="visor-count" id="visorCount" aria-live="polite"></span>
+    <img class="visor-img" id="visorImg" alt="" draggable="false">
+    <button class="visor-nav prev" id="visorPrev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="visor-nav next" id="visorNext" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
 <script type="module" src="./src/main.js"></script>

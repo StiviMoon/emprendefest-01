@@ -202,8 +202,8 @@ function renderDetail(s, keepScroll = false) {
   const body = $('pageBody'), y = body.scrollTop;
   $('pageTitle').textContent = s.name;
   $('detail').innerHTML = `
-    <div class="cover${soloLogo(s) ? ' solo-logo' : ''}">${coverImg(s)}
-      <span class="big-logo">${logoImg(s)}</span>
+    <div class="cover${soloLogo(s) ? ' solo-logo' : ''}${s.fotos.length || s.logo ? ' zoomable' : ''}"${s.fotos.length || s.logo ? ' data-visor="0"' : ''}>${coverImg(s)}
+      <span class="big-logo${s.logo ? ' zoomable' : ''}"${s.logo ? ' data-visor="logo"' : ''}>${logoImg(s)}</span>
     </div>
     <div class="d-head">
       <h2>${esc(s.name)}</h2>
@@ -217,7 +217,7 @@ function renderDetail(s, keepScroll = false) {
       <button class="act" id="goRate">${svg(IC.star)}<span>Calificar</span></button>
     </div>
     ${s.desc ? `<p class="d-desc" id="dDesc">${esc(s.desc)}</p><button class="d-more" id="dMore" aria-expanded="false" aria-controls="dDesc" hidden>Ver más</button>` : ''}
-    ${s.fotos.length > 1 ? `<div class="sec"><h3>Fotos</h3><div class="gallery">${s.fotos.map((f, i) => `<img src="${esc(f)}" alt="Foto ${i + 1} de ${esc(s.name)}" loading="lazy">`).join('')}</div></div>` : ''}
+    ${s.fotos.length > 1 ? `<div class="sec"><h3>Fotos</h3><div class="gallery">${s.fotos.map((f, i) => `<img class="zoomable" data-visor="${i}" src="${esc(f)}" alt="Foto ${i + 1} de ${esc(s.name)}" loading="lazy">`).join('')}</div></div>` : ''}
     ${s.price ? `<div class="sec"><h3>Precio de referencia</h3><span class="price">${esc(s.price)}</span></div>` : ''}
     <div class="sec"><h3>Redes sociales</h3><div class="socials">
       ${s.socialNote ? `<span class="soc plain"><span class="si" style="background:#94a3b8">${svg(IC.ig)}</span><span>${esc(s.socialNote)}</span></span>` : ''}
@@ -236,7 +236,13 @@ function renderDetail(s, keepScroll = false) {
       more.textContent = abierto ? 'Ver menos' : 'Ver más'; more.setAttribute('aria-expanded', String(abierto));
     });
   }
-  $('goRate').addEventListener('click', () => $('rateSec')?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block:'center' }));
+  // scrollIntoView también desplaza #app (overflow:hidden se puede mover por código) y deja
+  // la página corrida con el carrusel encima: se desplaza solo #pageBody.
+  $('goRate').addEventListener('click', () => {
+    const sec = $('rateSec'); if (!sec) return;
+    const top = body.scrollTop + sec.getBoundingClientRect().top - body.getBoundingClientRect().top - Math.max(0, (body.clientHeight - sec.offsetHeight) / 2);
+    body.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
   body.scrollTop = keepScroll ? y : 0;
 }
 function paintRate(s) {
@@ -384,7 +390,73 @@ $('carousel').addEventListener('scroll', () => {
   }, 120);
 }, { passive:true });
 
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (detailOpen()) leaveDetail(); else exitFocus(); } });
+addEventListener('keydown', e => {
+  if (visorOpen()) { if (e.key === 'Escape') closeVisor(); else if (e.key === 'ArrowRight') stepVisor(1); else if (e.key === 'ArrowLeft') stepVisor(-1); return; }
+  if (e.key === 'Escape') { if (detailOpen()) leaveDetail(); else exitFocus(); }
+});
+
+/* ---- #app nunca se desplaza: si el foco o un scroll por código lo mueve, vuelve a 0 ---- */
+app.addEventListener('scroll', () => { if (app.scrollTop || app.scrollLeft) { app.scrollTop = 0; app.scrollLeft = 0; } });
+
+/* ---- Visor de fotos: tocar portada, logo o foto la abre completa ----
+   Deslizar a los lados = otra foto; hacia abajo, tocar afuera, X, Esc o atrás = cerrar. */
+const visor = $('visor'), visorImg = $('visorImg');
+let visorFotos = [], visorI = 0, visorName = '', visorPushed = false;
+const visorOpen = () => !visor.hidden;
+function paintVisor() {
+  visorImg.src = visorFotos[visorI];
+  visorImg.alt = visorFotos.length > 1 ? `Foto ${visorI + 1} de ${visorFotos.length} de ${visorName}` : `Foto de ${visorName}`;
+  $('visorCount').textContent = visorFotos.length > 1 ? `${visorI + 1} / ${visorFotos.length}` : '';
+  $('visorPrev').hidden = visorI === 0; $('visorNext').hidden = visorI >= visorFotos.length - 1;
+}
+function openVisor(fotos, i, name) {
+  if (!fotos.length) return;
+  visorFotos = fotos; visorI = clamp(i, 0, fotos.length - 1); visorName = name;
+  paintVisor(); visorImg.style.transform = ''; visorImg.style.opacity = '';
+  visor.hidden = false;
+  history.pushState({ visor:true }, ''); visorPushed = true;
+  $('visorClose').focus({ preventScroll:true });
+}
+function hideVisor() { visor.hidden = true; visorImg.removeAttribute('src'); }
+function closeVisor() {
+  if (!visorOpen()) return;
+  if (visorPushed) { visorPushed = false; history.back(); } // popstate lo cierra
+  else hideVisor();
+}
+addEventListener('popstate', () => { if (visorOpen()) { visorPushed = false; hideVisor(); } });
+function stepVisor(dir) {
+  const j = visorI + dir; if (j < 0 || j >= visorFotos.length) return false;
+  visorI = j; paintVisor(); return true;
+}
+$('visorClose').addEventListener('click', closeVisor);
+$('visorPrev').addEventListener('click', e => { e.stopPropagation(); stepVisor(-1); });
+$('visorNext').addEventListener('click', e => { e.stopPropagation(); stepVisor(1); });
+{
+  let d = null;
+  const reset = () => { visor.classList.remove('dragging'); visorImg.style.transform = ''; visorImg.style.opacity = ''; };
+  visor.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = { x0:e.clientX, y0:e.clientY, id:e.pointerId, dx:0, dy:0, axis:null, onImg:e.target === visorImg }; });
+  visor.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.dx = e.clientX - d.x0; d.dy = e.clientY - d.y0;
+    if (!d.axis && Math.hypot(d.dx, d.dy) > 8) { d.axis = Math.abs(d.dx) > Math.abs(d.dy) ? 'x' : 'y'; visor.setPointerCapture?.(d.id); visor.classList.add('dragging'); }
+    if (d.axis === 'x') visorImg.style.transform = `translateX(${d.dx}px)`;
+    if (d.axis === 'y') { const y = Math.max(0, d.dy); visorImg.style.transform = `translateY(${y}px)`; visorImg.style.opacity = String(Math.max(.4, 1 - y / 400)); }
+  });
+  visor.addEventListener('pointerup', () => {
+    if (!d) return; const { axis, dx, dy, onImg } = d; d = null;
+    reset();
+    if (axis === 'x' && Math.abs(dx) > 50) stepVisor(dx < 0 ? 1 : -1);
+    else if (axis === 'y' && dy > 90) closeVisor();
+    else if (!axis && !onImg) closeVisor();
+  });
+  visor.addEventListener('pointercancel', () => { d = null; reset(); });
+}
+$('detail').addEventListener('click', e => {
+  const z = e.target.closest('[data-visor]'); if (!z || !detailId) return;
+  const s = SHOPS.find(x => x.id === detailId); if (!s) return;
+  if (z.dataset.visor === 'logo') openVisor([s.logo], 0, s.name);
+  else openVisor(s.fotos.length ? s.fotos : [s.logo].filter(Boolean), +z.dataset.visor, s.name);
+});
 
 /* ---- Búsqueda ---- */
 $('q').addEventListener('input', () => {
