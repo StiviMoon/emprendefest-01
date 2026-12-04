@@ -1,7 +1,7 @@
 // Plano 2D en SVG, sin librerías. Se muestra de inmediato y es el respaldo si el 3D no carga.
-import { S } from './data/zona.js';
+import { EDIFICIOS, INDUSTRIA, CONJUNTOS } from './ciudad.js';
 import { SHOPS } from './datos.js';
-import { E3, FERIA_END, FERIA_MID, FERIA_START, H, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
+import { E3, FERIA_END, FERIA_MID, FERIA_START, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
 
 /* =====================================================================
    11. PLANO 2D (liviano, sin librerías). Se ve siempre de primero y es el respaldo si el 3D no carga.
@@ -17,11 +17,15 @@ export function create2D(ctx) {
   const mat = (beta, p) => `matrix(${Math.cos(beta)} ${-Math.sin(beta)} ${Math.sin(beta)} ${Math.cos(beta)} ${p.x} ${p.z})`;   // eje local z hacia (sin β, cos β)
   const svgEl = el('svg', { class:'plano', 'aria-label':'Plano de la feria' });
   const g = el('g', {}, svgEl);
+  for (const p of INDUSTRIA) el('polygon', { points:pts(p), class:'p-industry' }, g);
   for (const p of parkM) el('polygon', { points:pts(p), class:'p-park' }, g);
   el('polygon', { points:pts(medianM), class:'p-median' }, g);
-  for (const r of roadM) el('polyline', { points:pts(r.m), class:'p-curb', 'stroke-width':r.w * S + 4 }, g);
-  for (const r of roadM) el('polyline', { points:pts(r.m), class:'p-road', 'stroke-width':r.w * S }, g);
+  // Calles: las vías internas de los conjuntos (privadas) más delgadas y sin borde
+  for (const r of roadM) if (!r.priv) el('polyline', { points:pts(r.pts), class:'p-curb', 'stroke-width':r.w + 4 }, g);
+  for (const r of roadM) el('polyline', { points:pts(r.pts), class:r.priv ? 'p-road p-priv' : 'p-road', 'stroke-width':r.w }, g);
+  for (const e of EDIFICIOS) el('polygon', { points:pts(e.pts), class:e.kind === 'bodega' ? 'p-shed' : 'p-house' }, g);
   for (const t of towerRects) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, rx:1, class:'p-block', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
+  const routeEl = el('polyline', { class:'p-route', visibility:'hidden' }, g);
   el('polyline', { points:pts(paseoPts), class:'p-paseo', 'stroke-width':PATH_W }, g);
   { // tarima
     const st = el('g', { transform:mat(Math.atan2(STAGE.t.x, STAGE.t.z), STAGE.pos) }, g);
@@ -44,21 +48,22 @@ export function create2D(ctx) {
   // Vista: el camino queda vertical, con la tarima arriba
   const th = Math.PI / 2 - Math.atan2(FERIA_MID.t.z, FERIA_MID.t.x), cs = Math.cos(th), sn = Math.sin(th);
   const view = { cx:0, cz:0, s:4 };
+  const MIN_S = .2;                               // píxeles por metro al alejar del todo: cabe toda Ciudad Guabinas
   let anim = null, running = false;
   const toScreen = (p, v = view) => { const dx = p.x - v.cx, dz = p.z - v.cz; return { x:vw / 2 + v.s * (dx * cs - dz * sn), y:vh / 2 + v.s * (dx * sn + dz * cs) }; };
   const fromScreenDelta = (ddx, ddy, s) => ({ x:(ddx * cs + ddy * sn) / s, z:(-ddx * sn + ddy * cs) / s });
   function centerFor(p, s, bottomPx) {          // centro que deja el punto p en medio del espacio libre
-    const fa = ctx.freeArea(bottomPx), off = vh / 2 - (fa.top + (vh - fa.bottom)) / 2, d = fromScreenDelta(0, off, s);
+    const fa = ctx.freeArea(bottomPx), off = vh / 2 - (fa.top + (vh - fa.bottom)) / 2, d = fromScreenDelta(-(fa.left || 0) / 2, off, s);
     return { cx:p.x + d.x, cz:p.z + d.z };
   }
   function flyTo(to, ms = 600) {
-    const target = { cx:to.cx ?? view.cx, cz:to.cz ?? view.cz, s:clamp(to.s ?? view.s, 1.2, 40) };
+    const target = { cx:to.cx ?? view.cx, cz:to.cz ?? view.cz, s:clamp(to.s ?? view.s, MIN_S, 40) };
     if (reduceMotion || ms === 0) { Object.assign(view, target); return; }
     anim = { from:{ ...view }, to:target, t0:performance.now(), ms };
   }
   function fitAll(instant) {
     const fa = ctx.freeArea(), avail = Math.max(120, vh - fa.top - fa.bottom - 40);
-    const s = clamp(Math.min((vw - 40) / 34, avail / (lineLen + 10)), 1.2, 40);
+    const s = clamp(Math.min((vw - 40) / 34, avail / (lineLen + 10)), MIN_S, 40);
     const mid = frame(uAt(lineLen / 2)).p;
     flyTo({ ...centerFor(mid, s), s }, instant ? 0 : 600);
   }
@@ -107,7 +112,7 @@ export function create2D(ctx) {
   svgEl.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * .0015), { x:e.clientX, y:e.clientY }); }, { passive:false });
   function zoomAt(f, at) {                       // acerca manteniendo fijo el punto bajo los dedos
     const rect = svgEl.getBoundingClientRect(), sx = at.x - rect.left - vw / 2, sy = at.y - rect.top - vh / 2;
-    const ns = clamp(view.s * f, 1.2, 40), before = fromScreenDelta(sx, sy, view.s), after = fromScreenDelta(sx, sy, ns);
+    const ns = clamp(view.s * f, MIN_S, 40), before = fromScreenDelta(sx, sy, view.s), after = fromScreenDelta(sx, sy, ns);
     view.cx += before.x - after.x; view.cz += before.z - after.z; view.s = ns;
   }
   host.appendChild(svgEl);
@@ -122,6 +127,15 @@ export function create2D(ctx) {
       const s = SHOPS.find(x => x.id === id);
       if (!s) { ring.setAttribute('visibility', 'hidden'); return; }
       ring.setAttribute('cx', s.pos.x); ring.setAttribute('cy', s.pos.z); ring.setAttribute('visibility', 'visible');
+    },
+    route(p) {
+      if (!p) { routeEl.setAttribute('visibility', 'hidden'); return; }
+      routeEl.setAttribute('points', pts(p)); routeEl.setAttribute('visibility', 'visible');
+    },
+    frameBetween(a, b, bottomPx = null) {
+      const fa = ctx.freeArea(bottomPx), avail = Math.max(120, vh - fa.top - fa.bottom - 60);
+      const span = Math.hypot(a.x - b.x, a.z - b.z) + 60, sc = clamp(Math.min((vw - (fa.left || 0) - 60) / span, avail / span), MIN_S, 12);
+      flyTo({ ...centerFor({ x:(a.x + b.x) / 2, z:(a.z + b.z) / 2 }, sc, bottomPx), s:sc }, 700);
     },
     focus(s, { bottomPx = null, instant = false } = {}) { const sc = Math.max(view.s, 12); flyTo({ ...centerFor(s.pos, sc, bottomPx), s:sc }, instant ? 0 : 550); },
     focusPoint(p, kind) { const sc = Math.max(view.s, kind === 'stage' ? 9 : 12); flyTo({ ...centerFor(p, sc), s:sc }); },

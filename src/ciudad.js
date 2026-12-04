@@ -1,0 +1,172 @@
+// Ciudad Guabinas con datos reales, común al plano 2D y al mapa 3D (sin librerías):
+// - calles, parques y zonas industriales de OpenStreetMap, y edificios de Microsoft (data/ciudad.json,
+//   generado por scripts/importar-ciudad.py);
+// - los conjuntos residenciales con su ubicación de Google Maps (data/conjuntos.json, editable a mano).
+// Los conjuntos que no salen en las huellas de Microsoft (su imagen satelital es anterior) reciben torres
+// representativas alrededor de su ubicación, sin pisar calles ni otros edificios. No son un calco.
+import CIUDAD from './data/ciudad.json';
+import LISTA from './data/conjuntos.json';
+import { latLonToM } from './data/zona.js';
+
+export const CREDITO = '© OpenStreetMap · Microsoft';
+
+/* ---------- Ayudas de geometría (propias: geo.js importa este módulo) ---------- */
+const segDist = (p, a, b) => {
+  const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+  let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz);
+};
+const lineDist = (p, pts) => { let d = 1e9; for (let i = 0; i < pts.length - 1; i++) d = Math.min(d, segDist(p, pts[i], pts[i + 1])); return d; };
+// Parte los tramos largos para que ninguno pase de `step` metros (vías, índices y recorridos más parejos)
+export function densify(pts, step) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
+    for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+  }
+  return out;
+}
+// Índice por celdas: add(cosa, a, b, radio) la guarda en las celdas que toca el tramo a→b; at(p) devuelve lo cercano
+export function cellIndex(size = 32) {
+  const m = new Map(), none = [], key = (i, j) => i * 65536 + j;
+  return {
+    add(item, a, b, r) {
+      const i0 = Math.floor((Math.min(a[0], b[0]) - r) / size), i1 = Math.floor((Math.max(a[0], b[0]) + r) / size);
+      const j0 = Math.floor((Math.min(a[1], b[1]) - r) / size), j1 = Math.floor((Math.max(a[1], b[1]) + r) / size);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = key(i, j); let c = m.get(k); if (!c) m.set(k, c = []); c.push(item); }
+    },
+    at(p) { return m.get(key(Math.floor(p[0] / size), Math.floor(p[1] / size))) || none; },
+  };
+}
+
+/* ---------- Calles ---------- */
+// kind: 'principal' (Calle 10, Carrera 20B), 'secundaria' (calles de barrio) o 'privada' (vías internas de conjuntos)
+export const CALLES = CIUDAD.calles.map(c => ({
+  name:c.n, w:c.w, kind:c.t, main:c.t === 'principal', priv:c.t === 'privada', sep:!!c.sep, pts:c.p, m:densify(c.p, 4),
+}));
+export const SEPARADOR = { oeste:CIUDAD.separador.oeste, este:CIUDAD.separador.este };
+export const VERDES = CIUDAD.verdes;
+export const INDUSTRIA = CIUDAD.industria;
+// Casas y bodegas con su huella real (polígono); las torres van aparte como rectángulos
+export const EDIFICIOS = CIUDAD.edificios.filter(e => e.k !== 'torre').map(e => ({ kind:e.k, pts:e.p }));
+// Torre: centro (x, z), giro (rot: el largo va por (cos rot, −sin rot)), largo y ancho en metros
+const torre = ([x, z, ang, len, wid], extra = {}) => ({ x, z, rot:-ang, len, wid, ...extra });
+export const TORRES_REALES = CIUDAD.edificios.filter(e => e.k === 'torre').map(e => torre(e.r, { real:true }));
+
+const roadIdx = cellIndex();
+for (const c of CALLES) for (let i = 0; i < c.m.length - 1; i++) roadIdx.add({ c, a:c.m[i], b:c.m[i + 1] }, c.m[i], c.m[i + 1], c.w / 2 + 30);
+const clearOfRoads = (p, pad, privPad) => roadIdx.at(p).every(g => segDist(p, g.a, g.b) > g.c.w / 2 + (g.c.priv ? privPad : pad));
+
+/* ---------- Conjuntos y sus torres ---------- */
+const corners = (t, pad = 0) => {
+  const ax = Math.cos(t.rot), az = -Math.sin(t.rot), bx = Math.sin(t.rot), bz = Math.cos(t.rot), a = t.len / 2 + pad, b = t.wid / 2 + pad;
+  return [[a, b], [a, -b], [-a, -b], [-a, b], [a, 0], [-a, 0], [0, b], [0, -b], [0, 0]].map(([u, v]) => [t.x + ax * u + bx * v, t.z + az * u + bz * v]);
+};
+const inRect = (p, t, pad) => {
+  const dx = p[0] - t.x, dz = p[1] - t.z, c = Math.cos(t.rot), s = Math.sin(t.rot);
+  return Math.abs(dx * c - dz * s) < t.len / 2 + pad && Math.abs(dx * s + dz * c) < t.wid / 2 + pad;
+};
+const overlaps = (a, b, pad) => corners(a).some(p => inRect(p, b, pad)) || corners(b).some(p => inRect(p, a, pad));
+const polyBox = (pts) => pts.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9]);
+const buildIdx = cellIndex();
+for (const e of EDIFICIOS) { const b = polyBox(e.pts); buildIdx.add(b, [b[0], b[1]], [b[2], b[3]], 0); }
+const hitsBuilding = (t, pad) => corners(t, pad).some(([x, z]) => buildIdx.at([x, z]).some(b => x > b[0] && x < b[2] && z > b[1] && z < b[3]));
+const nearMedian = (p) => lineDist(p, SEPARADOR.oeste) < 45 && lineDist(p, SEPARADOR.este) < 45;
+
+const TW = 30, TD = 14;                    // torre típica de Ciudad Guabinas: ~30 × 14 m, 12 pisos
+const MAX_TORRES = 6, RADIO = 95;
+const placed = [...TORRES_REALES];
+export const CONJUNTOS = LISTA.map(c => {
+  const [x, z] = latLonToM(c.lat, c.lon);
+  return { ...c, x, z, torres:[] };
+});
+for (const c of CONJUNTOS) {
+  const p = [c.x, c.z];
+  const reales = TORRES_REALES.filter(t => Math.hypot(t.x - c.x, t.z - c.z) < 85).length;
+  c.real = reales >= 2;                     // sus torres ya salen en las huellas de Microsoft
+  if (c.real) continue;
+  // Ejes de la cuadrícula: los de la calle (no privada) más cercana, para que las torres queden paralelas a ella
+  let best = null, bd = 1e9;
+  for (const k of CALLES) if (!k.priv) for (let i = 0; i < k.m.length - 1; i++) { const d = segDist(p, k.m[i], k.m[i + 1]); if (d < bd) { bd = d; best = [k.m[i], k.m[i + 1]]; } }
+  const ang = best ? Math.atan2(best[1][1] - best[0][1], best[1][0] - best[0][0]) : 0;
+  const U = [Math.cos(ang), Math.sin(ang)], V = [-Math.sin(ang), Math.cos(ang)];
+  const cands = [];
+  for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) {
+    const q = [c.x + U[0] * a * (TW + 9) + V[0] * b * (TD + 16), c.z + U[1] * a * (TW + 9) + V[1] * b * (TD + 16)];
+    const d = Math.hypot(q[0] - c.x, q[1] - c.z); if (d < RADIO) cands.push({ q, d });
+  }
+  cands.sort((m, n) => m.d - n.d);
+  for (const { q } of cands) {
+    if (c.torres.length >= MAX_TORRES) break;
+    const t = { x:q[0], z:q[1], rot:-ang, len:TW, wid:TD, conjunto:c.id };
+    // Andén, reja y antejardín hacia la calle; vía interna del conjunto a 3 m
+    if (!corners(t).every(pt => clearOfRoads(pt, 7, 3)) || nearMedian(q)) continue;
+    if (placed.some(o => overlaps(t, o, 6)) || hitsBuilding(t, 4)) continue;
+    c.torres.push(t); placed.push(t);
+  }
+}
+export const TORRES_CONJUNTOS = CONJUNTOS.flatMap(c => c.torres);
+
+// Extensión de la ciudad (para la cámara, el suelo y los cerros)
+// Los conjuntos y la feria (en el origen), con 250 m de margen para que se vea el entorno
+export const LIMITES = (() => {
+  const xs = [0, ...CONJUNTOS.map(c => c.x)], zs = [0, ...CONJUNTOS.map(c => c.z)], M = 250;
+  const minX = Math.min(...xs) - M, maxX = Math.max(...xs) + M, minZ = Math.min(...zs) - M, maxZ = Math.max(...zs) + M;
+  return { minX, maxX, minZ, maxZ, cx:(minX + maxX) / 2, cz:(minZ + maxZ) / 2, r:Math.hypot(maxX - minX, maxZ - minZ) / 2 };
+})();
+
+/* ---------- Ruta a pie por las calles (Dijkstra) ---------- */
+// Grafo con los puntos de cada calle pública; los cruces son puntos compartidos (el importador los conserva).
+const graph = (() => {
+  const id = new Map(), P = [], adj = [];
+  const node = ([x, z]) => { const k = Math.round(x * 2) + ',' + Math.round(z * 2); let i = id.get(k); if (i === undefined) { i = P.length; id.set(k, i); P.push([x, z]); adj.push([]); } return i; };
+  const segs = [];
+  for (const c of CALLES) {
+    if (c.priv) continue;
+    for (let i = 0; i < c.pts.length - 1; i++) {
+      const a = node(c.pts[i]), b = node(c.pts[i + 1]), w = Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]);
+      adj[a].push([b, w]); adj[b].push([a, w]); segs.push([a, b]);
+    }
+  }
+  return { P, adj, segs };
+})();
+// Punto más cercano de la red: el tramo y dónde cae en él
+function snap(p) {
+  let best = null, bd = 1e9;
+  for (const [a, b] of graph.segs) {
+    const A = graph.P[a], B = graph.P[b], dx = B[0] - A[0], dz = B[1] - A[1], l2 = dx * dx + dz * dz;
+    const t = l2 ? Math.max(0, Math.min(1, ((p[0] - A[0]) * dx + (p[1] - A[1]) * dz) / l2)) : 0;
+    const q = [A[0] + dx * t, A[1] + dz * t], d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+    if (d < bd) { bd = d; best = { a, b, q, d }; }
+  }
+  return best;
+}
+/** Camino a pie de `from` a `to` ([x, z] en metros): { pts, metros }. Sale y llega por la calle más cercana. */
+export function rutaAPie(from, to) {
+  const s = snap(from), e = snap(to), n = graph.P.length, S = n, E = n + 1;
+  const pos = (i) => i === S ? s.q : i === E ? e.q : graph.P[i];
+  const extra = new Map([[S, []], [E, []]]);
+  const link = (v, end) => { for (const k of [end.a, end.b]) { const w = Math.hypot(graph.P[k][0] - end.q[0], graph.P[k][1] - end.q[1]); extra.get(v).push([k, w]); } };
+  link(S, s); link(E, e);
+  const sameSeg = (s.a === e.a && s.b === e.b) || (s.a === e.b && s.b === e.a);
+  const edges = (i) => {
+    const out = i < n ? graph.adj[i].slice() : extra.get(i).slice();
+    if (i === s.a || i === s.b) out.push([S, Math.hypot(graph.P[i][0] - s.q[0], graph.P[i][1] - s.q[1])]);
+    if (i === e.a || i === e.b) out.push([E, Math.hypot(graph.P[i][0] - e.q[0], graph.P[i][1] - e.q[1])]);
+    if (i === S && sameSeg) out.push([E, Math.hypot(s.q[0] - e.q[0], s.q[1] - e.q[1])]);
+    return out;
+  };
+  const dist = new Map([[S, 0]]), prev = new Map(), heap = [[0, S]];
+  const push = (it) => { heap.push(it); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= it[0]) break; heap[i] = heap[p]; i = p; } heap[i] = it; };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= last[0]) break; heap[i] = heap[c]; i = c; } heap[i] = last; } return top; };
+  while (heap.length) {
+    const [d, i] = pop();
+    if (i === E) break;
+    if (d > (dist.get(i) ?? 1e18)) continue;
+    for (const [j, w] of edges(i)) { const nd = d + w; if (nd < (dist.get(j) ?? 1e18)) { dist.set(j, nd); prev.set(j, i); push([nd, j]); } }
+  }
+  if (!dist.has(E)) return null;
+  const pts = [to]; for (let i = E; i !== undefined; i = prev.get(i)) pts.push(pos(i)); pts.push(from);
+  pts.reverse();
+  return { pts, metros:dist.get(E) + s.d + e.d };
+}

@@ -1,7 +1,7 @@
 // Mapa 3D con three.js. interfaz.js lo carga aparte (import dinámico) para que la página abra rápido.
 // La escena (torres, vías, rejas, árboles, carpas…) se arma en escena3d.js; aquí van la cámara,
 // la luz del sol, los nombres de calles y el bucle de dibujo.
-import { S, CX, CY } from './data/zona.js';
+import { LIMITES } from './ciudad.js';
 import { SHOPS } from './datos.js';
 import { css, onTheme } from './tema.js';
 import { horaLocal, luz } from './cielo.js';
@@ -29,7 +29,7 @@ export function create3D(THREE, MapControls, ctx) {
   const canvas = renderer.domElement; canvas.style.display = 'none';
   host.appendChild(canvas);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 1, 3400);
+  const camera = new THREE.PerspectiveCamera(42, 1, 1, LIMITES.r + 5200);
   const controls = new MapControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.12; controls.screenSpacePanning = false;
   controls.zoomSpeed = 1.1; controls.rotateSpeed = .6; controls.panSpeed = 1;
@@ -62,10 +62,35 @@ export function create3D(THREE, MapControls, ctx) {
     let ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
     m.rotation.z = ang; m.position.set((a[0] + b[0]) / 2, .22, (a[1] + b[1]) / 2); m.renderOrder = 3; scene.add(m);
   }
+  // Un nombre por tramo largo; si la misma calle ya tiene uno a menos de 160 m, no se repite
+  const labeled = [];
   for (const r of roadM) {
-    if (!r.name) continue;
+    if (!r.name || r.priv) continue;
     const n = r.m.length; if (n < 20) continue;
-    for (const f of (r.main ? [.25, .7] : [.45])) { const i = Math.min(n - 3, Math.max(2, Math.floor(n * f))); streetLabel(r.name, r.m[i - 2], r.m[i + 2]); }
+    for (const f of (r.main ? [.25, .7] : [.45])) {
+      const i = Math.min(n - 3, Math.max(2, Math.floor(n * f))), c = r.m[i];
+      if (labeled.some(l => l.name === r.name && Math.hypot(l.c[0] - c[0], l.c[1] - c[1]) < 160)) continue;
+      labeled.push({ name:r.name, c }); streetLabel(r.name, r.m[i - 2], r.m[i + 2]);
+    }
+  }
+
+  // Ruta a pie hasta la feria (al tocar un conjunto): cinta del color de la app sobre la calle
+  const routeMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:.92, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4 });
+  let routeMesh = null;
+  function showRoute(pts) {
+    if (routeMesh) { scene.remove(routeMesh); routeMesh.geometry.dispose(); routeMesh = null; }
+    if (pts && pts.length > 1) {
+      const P = [], I = [], w = 1.6;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+        let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+        P.push(pts[i][0] - tz * w, .32, pts[i][1] + tx * w, pts[i][0] + tz * w, .32, pts[i][1] - tx * w);
+        if (i) { const k = (i - 1) * 2; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+      routeMesh = new THREE.Mesh(g, routeMat); routeMesh.renderOrder = 5; scene.add(routeMesh);
+    }
+    redraw();
   }
 
   // Tema
@@ -73,7 +98,7 @@ export function create3D(THREE, MapControls, ctx) {
   const redraw = () => { dirty = Math.max(dirty, 2); };
   function applyTheme() {
     city.theme(css);
-    selRing.material.color.set(css('--accent'));
+    selRing.material.color.set(css('--accent')); routeMat.color.set(css('--accent'));
     redraw();
   }
   applyTheme(); onTheme(applyTheme);
@@ -129,7 +154,7 @@ export function create3D(THREE, MapControls, ctx) {
     if (tween) tween.done = () => { if (view === 'plano') controls.maxPolarAngle = .0001; };
     else if (v === 'plano') controls.maxPolarAngle = .0001;
   }
-  const BOUND = { minX:-CX * S - 120, maxX:(1236 - CX) * S + 120, minZ:-CY * S - 120, maxZ:(912 - CY) * S + 120 };   // deja asomarse al barrio de afuera
+  const BOUND = { minX:LIMITES.minX - 80, maxX:LIMITES.maxX + 80, minZ:LIMITES.minZ - 80, maxZ:LIMITES.maxZ + 80 };   // toda Ciudad Guabinas
   controls.addEventListener('change', () => {
     redraw();
     const t = controls.target, cx = clamp(t.x, BOUND.minX, BOUND.maxX), cz = clamp(t.z, BOUND.minZ, BOUND.maxZ);
@@ -182,7 +207,7 @@ export function create3D(THREE, MapControls, ctx) {
     syncSize();
     renderer.setSize(vw, vh, false); camera.aspect = vw / vh;
     camera.fov = vw < 600 ? 50 : 42; camera.updateProjectionMatrix();
-    controls.maxDistance = Math.max(260, VIEWS.plano().dist * 1.25);   // alejar hasta ver toda la feria con margen, no más
+    controls.maxDistance = Math.max(260, VIEWS.plano().dist * 1.25, fitDist(LIMITES.r * 1.6));   // alejar hasta ver toda Ciudad Guabinas
     redraw();
   }
   function loop(now) {
@@ -210,6 +235,8 @@ export function create3D(THREE, MapControls, ctx) {
     if (controls.update()) redraw();
     const st = camState();
     if (dirty > 0) {
+      // Niebla según lo lejos que esté la cámara: de cerca se ve el horizonte brumoso; de lejos, toda la ciudad nítida
+      if (scene.fog) { scene.fog.near = Math.max(380, st.dist * 1.2); scene.fog.far = scene.fog.near + LIMITES.r + 2400; }
       const targets = st.dist > 60 ? [controls.target, ...city.fairPoints] : [controls.target];
       if (city.update(camera.position, targets, dt)) redraw();
       fitShadow(st); lastSt = st;
@@ -281,6 +308,21 @@ export function create3D(THREE, MapControls, ctx) {
     refit() { setView(view === 'pasillo' ? 'general' : view, 700); },
     mark(id) { const s = SHOPS.find(x => x.id === id); if (s) { selRing.position.set(s.pos.x, .3, s.pos.z); markAt = performance.now(); redraw(); } },
     focus: frameShop,
+    route: showRoute,
+    // Encuadra dos puntos (conjunto y feria) en el espacio libre, mirando desde arriba en diagonal
+    frameBetween(a, b, bottomPx = null) {
+      const mid = { x:(a.x + b.x) / 2, z:(a.z + b.z) / 2 }, span = Math.hypot(a.x - b.x, a.z - b.z) + 120;
+      const fa = ctx.freeArea(bottomPx), frac = Math.max(.35, (vh - fa.top - fa.bottom) / vh), left = fa.left || 0;
+      // Cuanto más largo el trayecto, más desde arriba (en diagonal, lo lejano se achica y no cabe)
+      const polar = span > 700 ? .2 : span > 400 ? .35 : .55, tan = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      // El trayecto queda vertical en pantalla (la feria, b, abajo junto a la tarjeta; el conjunto, a, arriba): se ajusta al alto libre
+      const dist = clamp(span / (2 * tan) / frac * 1.15, 120, controls.maxDistance);
+      const az = span > 160 ? azAlong({ x:a.x - b.x, z:a.z - b.z }) : camState().az, offsetPx = vh / 2 - (fa.top + (vh - fa.bottom)) / 2;
+      const mPerPx = 2 * dist * tan / vh, back = new THREE.Vector3(Math.sin(az), 0, Math.cos(az)), right = new THREE.Vector3(Math.cos(az), 0, -Math.sin(az));
+      // Centro del espacio libre: más abajo si la tarjeta tapa el pie de la pantalla, a la derecha si la hoja está a la izquierda
+      const target = V(mid, 0).add(back.multiplyScalar(offsetPx * mPerPx / (Math.cos(polar) * .9 + .1))).add(right.multiplyScalar(-left / 2 * mPerPx));
+      flyTo({ target, dist, polar, az }, 1000);
+    },
     focusPoint(p, kind) {
       const st = camState();
       flyTo(kind === 'stage' ? { target:V(p), dist:34, polar:1.0 } : { target:V(p), dist:Math.min(st.dist, 34), polar:Math.min(st.polar, 1.05) });

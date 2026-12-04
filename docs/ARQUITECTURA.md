@@ -18,17 +18,19 @@ Proyecto **Vite** con JavaScript (módulos ES) y CSS, sin frameworks. La única 
 
 | Archivo | Responsabilidad |
 |---|---|
-| `src/data/zona.js` | Calles (`ROADS`), torres (`TOWERS`), parques y separador central, en píxeles de la imagen satelital. `toM()` pasa a metros (1 px = 0,45 m) y `mToLatLon()` a coordenadas GPS para "Cómo llegar". |
+| `src/data/zona.js` | Origen del mapa (en el separador de la 20B) y conversión metros ↔ GPS (`mToLatLon`, `latLonToM`). x = este, z = sur. |
+| `src/data/ciudad.json` | Calles, parques, zonas industriales y edificios reales en metros. Lo genera `npm run ciudad` (no se edita a mano). |
+| `src/data/conjuntos.json` | Los 23 conjuntos residenciales: nombre, dirección y ubicación de Google Maps. Se edita a mano (ver «Ciudad Guabinas»). |
+| `src/ciudad.js` | Lee los dos archivos anteriores: calles (`CALLES`), casas y bodegas (`EDIFICIOS`), torres reales y torres representativas de cada conjunto, límites de la ciudad y la ruta a pie por las calles (`rutaAPie`, Dijkstra). |
 | `src/data/emprendimientos.json` | Los emprendimientos (ver EDITAR-EMPRENDIMIENTOS.md). |
 | `src/config.js` | Textos de la feria, categorías y tamaños. |
 | `src/datos.js` | Lee el JSON, valida la categoría y numera los puestos (`SHOPS`). |
-| `src/geo.js` | Geometría sin librerías: curvas, el **sendero** (eje entre las dos calzadas de la 20B), la búsqueda del tramo con más espacio, la **tarima** y las **carpas** (`TENTS`). A cada emprendimiento le asigna `pos`, `tent` y `latlon`. |
+| `src/geo.js` | Geometría sin librerías: curvas, el **sendero** (eje entre las dos calzadas reales de la 20B), la búsqueda del tramo con más espacio (sin pisar las calzadas ni la Calle 8, que cruza el separador), la **tarima** y las **carpas** (`TENTS`). A cada emprendimiento le asigna `pos`, `tent` y `latlon`. |
 | `src/imagenes.js` | Logo y portada de cada emprendimiento: usa `logo` y `fotos` del JSON o genera SVG con iniciales y su color. |
-| `src/interfaz.js` | Marcadores HTML con reglas para no montarse (`layoutPins`), calificaciones, buscador, categorías, carrusel con vista previa en el mapa, tarjeta pequeña (deslizar = anterior o siguiente), página de detalle con enlace `#e-<id>`, hoja inferior arrastrable y arranque de los mapas. |
+| `src/interfaz.js` | Marcadores HTML con reglas para no montarse (`layoutPins`), calificaciones, buscador (emprendimientos y conjuntos), categorías, carrusel con vista previa en el mapa, tarjeta pequeña (deslizar = anterior o siguiente), tarjeta del conjunto con la ruta a pie, página de detalle con enlace `#e-<id>`, visor de fotos, hoja inferior arrastrable y arranque de los mapas. |
 | `src/map2d.js` | Plano 2D en SVG: arrastrar, pellizcar para acercar, rueda del mouse. Implementa la misma interfaz que el 3D. |
 | `src/map3d.js` | Cámara con vistas General, Pasillo y Plano, transiciones suaves, sol con sombras que siguen a la cámara, gestos (un dedo mueve; dos dedos pellizcan, inclinan y giran; la rueda y el trackpad acercan en proporción al movimiento), nombres de calles y bucle de dibujo (solo dibuja cuando algo cambia y baja la calidad sola si el celular va lento). |
 | `src/escena3d.js` | Arma la escena realista de Ciudad Guabinas (ver «Mapa 3D realista»). |
-| `src/alrededores.js` | Barrio decorativo alrededor del trazado: prolonga las calles que llegan al borde y arma una cuadrícula de manzanas alineada con la 20B. |
 | `src/texturas3d.js` | Texturas dibujadas con `<canvas>` al abrir el 3D: asfalto, pintura de vías, andén, adoquín, pasto, fachadas con ventanas y balcones, reja. |
 | `src/tema.js` | Lee los colores de las variables CSS y avisa cuando cambia el modo claro u oscuro. |
 | `src/styles.css` | Todo el diseño. Los colores están en variables al inicio: `--accent`, `--cat-*`, `--map-*`, con bloques para modo claro y oscuro. |
@@ -43,24 +45,48 @@ Proyecto **Vite** con JavaScript (módulos ES) y CSS, sin frameworks. La única 
 ```js
 { kind, show(), hide(), resize(), home(instant), refit(), mark(id),
   focus(emprendimiento, { along, bottomPx, instant }), focusPoint(punto, tipo),
-  setView('general'|'pasillo'|'plano'), zoom(factor), compass() }
+  setView('general'|'pasillo'|'plano'), zoom(factor), compass(),
+  route(puntos | null), frameBetween(a, b, bottomPx) }
 ```
 
 Reciben un `ctx` con lo que necesitan de la interfaz: `size()`, `freeArea()`, `layoutPins()`, `exitFocus()`, `selected()`, etc.
+
+## Ciudad Guabinas: qué es real y qué es representativo
+
+| | Fuente | ¿Real? |
+|---|---|---|
+| Calles (nombre, trazado, ancho por tipo), glorietas, vías internas | OpenStreetMap | Sí. El ancho es por tipo de vía (7 m barrio, 9 m Calle 10), no medido |
+| Separador de la Carrera 20B, donde va la feria | OpenStreetMap (las dos calzadas de un solo sentido) | Sí. OSM la llama «Carrera 20»; en el barrio es la 20B |
+| Casas, bodegas y torres de la parte vieja | Huellas de Microsoft Global ML Building Footprints | Forma y sitio reales; la altura es aproximada (12 pisos las torres) |
+| Ubicación de cada conjunto | Google Maps (portería o centro del conjunto) | Sí |
+| Torres de los conjuntos nuevos (norte, occidente y sur) | Generadas en `ciudad.js` alrededor de su ubicación | **No**: la imagen de Microsoft es anterior a esos conjuntos. Son torres típicas de Guabinas (30 × 14 m, ~12 pisos), paralelas a la calle más cercana y sin pisar calles ni casas |
+| Piscinas, parqueaderos, parques infantiles, árboles, carros | Inventados con semilla fija | No (siempre salen en el mismo sitio) |
+
+Antes el mapa era un calco a mano de una imagen satelital y estaba corrido unos 30-40 m y girado ~8° respecto a OSM y a las huellas de Microsoft, que sí coinciden entre sí. Ahora todo usa coordenadas reales; por eso «Cómo llegar» de cada puesto también apunta al sitio correcto.
+
+**Agregar o corregir un conjunto:** en `src/data/conjuntos.json`, una línea por conjunto con `id` (sin tildes ni espacios), `nombre`, `direccion`, `lat` y `lon`. La ubicación se copia de Google Maps (clic derecho sobre la portería → las coordenadas). Si el conjunto ya sale en las huellas de Microsoft (2 o más torres a menos de 85 m), no se generan torres. Si no, se generan hasta 6.
+
+**Actualizar calles y edificios:** `npm run ciudad`. Baja OSM y Microsoft (se guardan en `scripts/.cache/`; bórrala para bajar datos nuevos) y reescribe `src/data/ciudad.json` (~45 KB comprimido). Conserva los cruces entre calles para que la ruta a pie encuentre camino. Si OSM cambia las vías del separador, el script se detiene y dice qué id buscar.
+
+**Ruta a pie:** Dijkstra sobre las calles públicas (sin las vías internas de los conjuntos), desde la calle más cercana al conjunto hasta la entrada más cercana de la feria (primera o última carpa). Los minutos usan 75 m por minuto (4,5 km/h). El botón abre la misma ruta en Google Maps.
+
+**Créditos:** OpenStreetMap y Microsoft publican con licencia ODbL; el mapa lo indica abajo a la derecha («Mapa: © OpenStreetMap · Microsoft»). No lo quites.
 
 ## Mapa 3D realista
 
 La escena imita lo que se ve en fotos de Ciudad Guabinas (Yumbo):
 
-- **Torres** de unos 12 pisos (2,6 m por piso), blancas, con franjas verticales de color, zócalo gris, ventanas con marco blanco, columnas de balcones con baranda negra y cuarto de máquinas en la cubierta. Los bloques muy largos del satélite se parten en dos torres pegadas. Los pisos de cada torre salen de la lista `FLOORS` en `escena3d.js`: **son aproximados**, no medidos.
+- **Torres** de unos 12 pisos (2,6 m por piso), blancas, con franjas verticales de color, zócalo gris, ventanas con marco blanco, columnas de balcones con baranda negra y cuarto de máquinas en la cubierta. Los bloques muy largos se parten en dos torres pegadas. Los pisos de cada torre salen de la lista `FLOORS` en `escena3d.js`: **son aproximados**, no medidos. Las 62 más cercanas a la feria se desvanecen si la tapan; las demás no (el shader tiene 64 casillas). Lejos de la feria (más de 600 m) van sin franjas ni tanques.
+- **Casas y bodegas** con su huella real: paredes y terraza (algunas casas con teja de barro), de 2 o 3 pisos; las bodegas de 9-11 m con techo metálico. Las zonas industriales de OSM llevan piso de concreto.
 - **Rejas negras con seto** detrás del andén, en las calles que pasan junto a las torres, con un portón cada ~60 m. No siguen los linderos reales de cada conjunto.
 - **Vías** de asfalto con pintura (bordes blancos; en la 20B carril blanco discontinuo y en las demás doble eje amarillo), sardinel y andén de losas. La pintura se corta en los cruces.
 - **Separador de la 20B** con pasto, palmas y árboles en hilera, el paseo en adoquín y la feria.
-- **Locales en el primer piso** de las torres que dan a la Carrera 20B, la Calle 8 y la Calle 9: vitrinas (de noche se iluminan), avisos de colores, toldos y cortinas metálicas, con andén ancho al frente. No se conectan con el interior de la torre (`SHOP_STREETS` en `escena3d.js`).
+- **Locales en el primer piso** de las torres que dan a la Carrera 20B, la Calle 8 y la Calle 9, a menos de ~420 m de la feria: vitrinas (de noche se iluminan), avisos de colores, toldos y cortinas metálicas, con andén ancho al frente. No se conectan con el interior de la torre (`SHOP_STREETS` en `escena3d.js`).
 - **Patios de los conjuntos:** piscinas con asoleadoras, parqueaderos con carros y parques infantiles en los espacios libres junto a las torres. Su ubicación es inventada.
-- **Barrio alrededor** (`alrededores.js`): fuera del trazado del satélite hay calles en cuadrícula y conjuntos de 4 o 6 torres con piscina y parqueadero, para que al mover la cámara no se vea potrero. Las manzanas lejanas van sin franjas ni tanques y sus árboles son más simples y sin sombra. Es decorativo: no son las calles reales.
+- **Lotes sin construir** con árboles sueltos (Yumbo es verde). Lejos de la feria los árboles son más simples y sin sombra, y hay menos carros y rejas de 5 m.
+- **Ruta a pie** del conjunto elegido hasta la feria: cinta del color de la app sobre la calle (2D y 3D).
 - **Postes de luz** cada 26-32 m, **carros parqueados** en las calles de los conjuntos y árboles en parques, andenes y zonas verdes (ubicados con una semilla fija: siempre salen en el mismo sitio).
-- **Cielo** en degradé y **cerros** alrededor: altos al occidente (cordillera Occidental), bajos al oriente (valle del Cauca).
+- **Cielo** en degradé y **cerros** alrededor de toda la ciudad: altos al occidente (cordillera Occidental), bajos al oriente (valle del Cauca). La niebla se aleja con la cámara: de lejos se ve toda Ciudad Guabinas nítida.
 - **De noche** (según la hora real, no el modo oscuro): ventanas y vitrinas de los locales encendidas, piscinas iluminadas, postes con charco de luz y carpas con luz propia.
 
 **Rendimiento** (medido el 3-dic-2026 en un Mac, 60 cuadros por segundo antes y después):
@@ -71,14 +97,15 @@ La escena imita lo que se ve en fotos de Ciudad Guabinas (Yumbo):
 | Draw calls con el mapa quieto | 646 cada cuadro | 0 (no redibuja) |
 | `map3d` comprimido (gzip) | ~5 KB | 20,6 KB |
 | Imágenes descargadas para el 3D | 0 | 0 |
-| Armar la escena | — | ~215 ms en el computador con el barrio de afuera (antes del barrio, ~120) |
-| Triángulos por cuadro (vista general) | — | ~370 mil (computador) / ~290 mil (celular), a 60 cuadros por segundo en el Mac |
+| Armar la escena | — | ~500 ms en el computador / ~270 ms en modo celular, con toda Ciudad Guabinas (4-dic-2026) |
+| Triángulos por cuadro | — | ~400-420 mil con toda la ciudad (computador y celular) |
+| `ciudad.json` comprimido (gzip) | — | ~45 KB |
 
 Cómo se logra:
 - Todo lo que no se mueve (torres, vías, carpas, tarima) se une en pocas mallas con colores por vértice; lo repetido (rejas, setos, postes, árboles, carros) usa `InstancedMesh`.
 - Las texturas se dibujan con canvas (más pequeñas en el celular).
-- Para ubicar rejas, árboles y patios sin pisar calles ni torres, las búsquedas usan un índice por celdas de 32 m (`cellIndex`): cada punto revisa solo lo cercano. Con el barrio de afuera, armar la escena tarda ~215 ms en el computador (sin el índice eran ~570).
-- En el celular el barrio de afuera es más angosto (260 m en vez de 330) y hay menos carros lejanos.
+- Para ubicar rejas, árboles y patios sin pisar calles ni torres, las búsquedas usan un índice por celdas de 32 m (`cellIndex`): cada punto revisa solo lo cercano. Con toda la ciudad, sin el índice en el retiro de las torres y sin descartar rápido lo lejano a la feria, armar la escena tardaba 7 s; ahora ~0,5 s.
+- Lo lejano a la feria (más de 520-600 m) va más simple: vías sin andén ni rayas, torres sin franjas, árboles sin sombra, sin locales.
 - **Solo dibuja cuando algo cambia** (cámara, tema, selección, torres que se desvanecen). El anillo del puesto elegido late 2,5 s y se queda quieto.
 - **Calidad adaptativa:** si al mover el mapa dos tandas seguidas de 45 cuadros van a menos de ~35 por segundo, baja la resolución, luego la sombra y por último la apaga.
 - La sombra del sol cubre solo lo que se ve y se mueve con la cámara.

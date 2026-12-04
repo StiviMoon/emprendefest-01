@@ -1,6 +1,7 @@
 // Geometría de la zona y ubicación automática de la tarima, las carpas y los puestos.
-// No usa librerías: la comparten el plano 2D y el mapa 3D.
-import { S, CX, CY, toM, mToLatLon, WEST_20B, EAST_20B, ROADS, TOWERS, PARKS, MEDIAN } from './data/zona.js';
+// No usa librerías: la comparten el plano 2D y el mapa 3D. Las calles y edificios reales vienen de ciudad.js.
+import { mToLatLon } from './data/zona.js';
+import { CALLES, SEPARADOR, VERDES, TORRES_REALES, TORRES_CONJUNTOS, densify } from './ciudad.js';
 import { CARPA, TARIMA, SENDERO_ANCHO } from './config.js';
 import { SHOPS, TENT_GROUPS } from './datos.js';
 import { PLANO } from './data/plano.js';
@@ -51,16 +52,21 @@ export const inPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.len
 export const vadd = (p, d, k = 1) => ({ x:p.x + d.x * k, y:p.y || 0, z:p.z + d.z * k });
 export const withY = (p, y) => ({ x:p.x, y, z:p.z });
 
-export const W = 1236 * S, H = 912 * S;
-export const parkM = PARKS.map(p => p.map(toM));
-export const medianM = smooth(MEDIAN.map(toM), 4);
-export const roadM = ROADS.map(r => ({ ...r, m: smooth(r.pts.map(toM), r.main ? 10 : 6) }));
-export const towerRects = TOWERS.map(([cx, cy, L, Wd, ang]) => { const [x, z] = toM([cx, cy]); return { x, z, rot:-ang * Math.PI / 180, len:L * S, wid:Wd * S, hl:L * S / 2 + 2, hw:Wd * S / 2 + 2 }; });
+export const parkM = VERDES;
+// Calles: { name, w (ancho de calzada en m), main, priv, sep (calzada del separador), m (puntos cada ≤4 m) }
+export const roadM = CALLES;
+export const towerRects = [...TORRES_REALES, ...TORRES_CONJUNTOS].map(t => ({ ...t, hl:t.len / 2 + 2, hw:t.wid / 2 + 2 }));
 export const inTower = (p) => towerRects.some(t => { const dx = p[0] - t.x, dz = p[1] - t.z, c = Math.cos(t.rot), s = Math.sin(t.rot); return Math.abs(dx * c - dz * s) < t.hl && Math.abs(dx * s + dz * c) < t.hw; });
 
-// Sendero central: eje entre las dos calzadas de la Carrera 20B
-export const W3 = smooth(WEST_20B.slice(3, 11).map(toM), 10), E3 = smooth(EAST_20B.slice(3, 11).map(toM), 10);
+// Sendero central: eje entre las dos calzadas de la Carrera 20B (vías de un solo sentido en OpenStreetMap)
+export const W3 = densify(SEPARADOR.oeste, 2);
+export const E3 = densify(SEPARADOR.este, 2).filter(p => lineDist(p, W3) < 60);   // solo el tramo frente a la otra calzada
 export const centerRaw = W3.map(p => { let b = null, bd = 1e9; for (const q of E3) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; b = q; } } return [(p[0] + b[0]) / 2, (p[1] + b[1]) / 2]; });
+// Separador (zona verde entre las dos calzadas)
+export const medianM = (() => {
+  const e = Math.hypot(W3.at(-1)[0] - E3[0][0], W3.at(-1)[1] - E3[0][1]) < Math.hypot(W3.at(-1)[0] - E3.at(-1)[0], W3.at(-1)[1] - E3.at(-1)[1]) ? E3 : E3.slice().reverse();
+  return [...W3, ...e];
+})();
 export const paseoCurve = makeCurve(smooth(centerRaw.filter((_, i) => i % 7 === 0).slice(1, -1), 8));
 export const paseoPts = paseoCurve.spaced(500);
 export const PASEO_LEN = paseoCurve.length;
@@ -71,7 +77,15 @@ export const TENT_W = CARPA.ancho, TENT_D = CARPA.fondo, ROW_GAP = CARPA.separac
 export const tentCount = TENT_GROUPS.length, rows = Math.ceil(tentCount / 2);
 const STAGE_END = PLANO.tarima === 'final';
 export const rowLen = TENT_W + ROW_GAP, lineLen = STAGE_D + 6 + rows * rowLen;
-export const roomAt = (u) => { const p = paseoCurve.pointAt(clamp(u, 0, 1)); return Math.min(lineDist([p.x, p.z], roadM[0].m) - 4.5, lineDist([p.x, p.z], roadM[1].m) - 4.1); };
+// Espacio libre a lado y lado del sendero: hasta las calzadas y hasta las calles que cruzan el separador (Calle 8)
+const sepRoads = roadM.filter(r => r.sep), crossRoads = roadM.filter(r => !r.sep && !r.priv && r.m.some(p => lineDist(p, W3) < 90));
+export const roomAt = (u) => {
+  const p = paseoCurve.pointAt(clamp(u, 0, 1)), q = [p.x, p.z];
+  let m = 1e9;
+  for (const r of sepRoads) m = Math.min(m, lineDist(q, r.m) - r.w / 2 - .5);
+  for (const r of crossRoads) m = Math.min(m, lineDist(q, r.m) - r.w / 2 - 3);
+  return m;
+};
 export let startU = .1, bestMin = -1;
 for (let u = .03; u + lineLen / PASEO_LEN <= .97; u += .005) {
   let mn = 1e9; for (let k = 0; k <= 20; k++) mn = Math.min(mn, roomAt(u + lineLen / PASEO_LEN * k / 20));

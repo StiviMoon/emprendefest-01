@@ -4,9 +4,9 @@
 //
 // Rendimiento: todo lo que no se mueve se une en pocas mallas (cada malla = 1 "draw call"), lo que
 // se repite usa InstancedMesh y las texturas se dibujan con canvas (0 KB de descarga).
-// Antes eran ~650 draw calls por cuadro; ahora son ~45.
-import { S, CX, CY } from './data/zona.js';
-import { alrededores } from './alrededores.js';
+// Antes eran ~650 draw calls por cuadro; ahora son ~50.
+// Calles y edificios reales: OpenStreetMap y Microsoft (ciudad.js). Las casas y bodegas usan su huella real.
+import { EDIFICIOS, INDUSTRIA, LIMITES, cellIndex } from './ciudad.js';
 import { FERIA_END, FERIA_MID, FERIA_START, PATH_W, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W,
   feriaPts, inPoly, lineDist, medianM, segDist, paseoPts, parkM, roadM, towerRects } from './geo.js';
 import { makeTextures, seeded } from './texturas3d.js';
@@ -15,20 +15,6 @@ const SIDEWALK = 2.6;                       // ancho del andén (m)
 const TOWER_GAP = SIDEWALK + 1.8;           // del borde de la calzada a la fachada: andén, reja, seto y antejardín
 const FLOOR_H = 2.6;                        // altura de un piso (m)
 const FLOORS = [12, 12, 11, 13, 12, 10, 12, 11, 13, 12, 6, 12, 11, 12, 5, 12];   // pisos aproximados (ver docs/ARQUITECTURA.md)
-
-// Índice espacial por celdas: add(cosa, a, b, radio) la guarda en las celdas que toca el tramo a→b
-// ensanchado en `radio`; at(p) devuelve las cosas de la celda de p (con repetidas, da igual para some()).
-function cellIndex(size = 32) {
-  const m = new Map(), none = [], key = (i, j) => i * 65536 + j;
-  return {
-    add(item, a, b, r) {
-      const i0 = Math.floor((Math.min(a[0], b[0]) - r) / size), i1 = Math.floor((Math.max(a[0], b[0]) + r) / size);
-      const j0 = Math.floor((Math.min(a[1], b[1]) - r) / size), j1 = Math.floor((Math.max(a[1], b[1]) + r) / size);
-      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = key(i, j); let c = m.get(k); if (!c) m.set(k, c = []); c.push(item); }
-    },
-    at(p) { return m.get(key(Math.floor(p[0] / size), Math.floor(p[1] / size))) || none; },
-  };
-}
 
 export function buildCity(THREE, scene, { hi }) {
   const rnd = seeded(20251203);
@@ -107,6 +93,8 @@ export function buildCity(THREE, scene, { hi }) {
     tent:M({ vertexColors:true, roughness:.85, side:THREE.DoubleSide }),
     stage:M({ vertexColors:true, roughness:.6 }),
     yard:M({ vertexColors:true, roughness:.85 }),
+    house:M({ vertexColors:true, roughness:.9 }),
+    lot:M({ roughness:1, polygonOffset:true, polygonOffsetFactor:-1 }),
     water:M({ color:0x3fa9d6, roughness:.12, metalness:.1, emissive:0x0d5f86, emissiveIntensity:0 }),
     shop:M({ vertexColors:true, roughness:.25, metalness:.2, emissive:0xffd49a, emissiveIntensity:0 }),
     mountain:M({ vertexColors:true }),
@@ -120,14 +108,13 @@ export function buildCity(THREE, scene, { hi }) {
 
   /* ---------- Ayudas de ubicación ---------- */
   const bbox = (pts, pad) => pts.reduce((b, [x, z]) => [Math.min(b[0], x - pad), Math.min(b[1], z - pad), Math.max(b[2], x + pad), Math.max(b[3], z + pad)], [1e9, 1e9, -1e9, -1e9]);
-  const roads = roadM.map(r => ({ r, hw:r.w * S / 2, main:!!r.main, bb:bbox(r.m, r.w * S / 2 + 12) }));
-  // Barrio alrededor (src/alrededores.js): calles prolongadas y cuadrícula de manzanas fuera del trazado
-  const AREA = { minX:-CX * S, maxX:(1236 - CX) * S, minZ:-CY * S, maxZ:(912 - CY) * S };
-  const w20 = roadM[0].m, ANGLE = Math.atan2(w20[w20.length - 1][1] - w20[0][1], w20[w20.length - 1][0] - w20[0][0]);
-  const SUR = alrededores({ roads, area:AREA, margin:hi ? 330 : 260, angle:ANGLE });
-  for (const e of [...SUR.ext, ...SUR.grid]) roads.push({ r:{ m:e.m, name:'' }, hw:e.hw, main:e.main, ext:true, bb:bbox(e.m, e.hw + 12) });
-  const tracedRoads = roads.filter(o => !o.ext);
-  // Índices por celdas de 32 m: cada consulta revisa solo lo cercano (con el barrio de afuera hay miles de tramos)
+  // Calles reales; las privadas (vías internas de los conjuntos) van sin andén, pintura, postes ni rejas
+  const FAIR_C = [FERIA_MID.p.x, FERIA_MID.p.z], fairDist = (p) => Math.hypot(p[0] - FAIR_C[0], p[1] - FAIR_C[1]);
+  const roads = roadM.map(r => ({ r, hw:r.w / 2, main:r.main, priv:r.priv, sep:r.sep, bb:bbox(r.m, r.w / 2 + 12) }));
+  // Lejos de la feria se dibuja más simple (menos árboles, carros y adornos): se ve chiquito
+  roads.forEach(o => { o.far = o.r.m.every(p => fairDist(p) > 520); });
+  const publicRoads = roads.filter(o => !o.priv);
+  // Índices por celdas de 32 m: cada consulta revisa solo lo cercano (hay miles de tramos)
   const roadIdx = cellIndex(), ROAD_PAD = 24;
   for (const o of roads) for (let i = 0; i < o.r.m.length - 1; i++) { const a = o.r.m[i], b = o.r.m[i + 1]; roadIdx.add({ o, a, b }, a, b, o.hw + ROAD_PAD); }
   const onRoad = (p, pad, skip = null) => pad > ROAD_PAD ? roads.some(o => o !== skip && lineDist(p, o.r.m) < o.hw + pad)
@@ -137,8 +124,14 @@ export function buildCity(THREE, scene, { hi }) {
   const addRect = (t) => { const c = [t.x, t.z]; rectIdx.add(t, c, c, Math.hypot(t.len, t.wid) / 2 + RECT_PAD); };   // torres calcadas + barrio de afuera
   towerRects.forEach(t => addRect({ x:t.x, z:t.z, rot:t.rot, len:t.len, wid:t.wid }));
   const nearTower = (p, pad) => rectIdx.at(p).some(t => inBox(p, t, pad));
-  const inPark = (p) => parkM.some(pl => inPoly(p, pl));
-  const nearFair = (p, d) => lineDist(p, feriaPts) < d;
+  const parkBoxes = parkM.map(pl => bbox(pl, 0)), medianBox = bbox(medianM, 0);
+  const inBB = (p, b) => p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3];
+  const inPark = (p) => parkM.some((pl, i) => inBB(p, parkBoxes[i]) && inPoly(p, pl));
+  const inMedian = (p) => inBB(p, medianBox) && inPoly(p, medianM);
+  const buildIdx = cellIndex();
+  for (const e of EDIFICIOS) { const b = bbox(e.pts, 0); buildIdx.add({ e, b }, [b[0], b[1]], [b[2], b[3]], 1); }
+  const inBuilding = (p) => buildIdx.at(p).some(({ e, b }) => inBB(p, b) && inPoly(p, e.pts));
+  const nearFair = (p, d) => fairDist(p) < 200 + d && lineDist(p, feriaPts) < d;   // la feria mide ~150 m: lejos, ni se mira
   const nearTent = (p, d) => TENTS.some(t => Math.hypot(p[0] - t.c.x, p[1] - t.c.z) < d) || Math.hypot(p[0] - STAGE.pos.x, p[1] - STAGE.pos.z) < d + 3;
   // Recorre una línea cada `step` metros: f(punto, tangente, normal, distancia)
   function walk(pts, step, f, start = step / 2) {
@@ -178,16 +171,18 @@ export function buildCity(THREE, scene, { hi }) {
   }
 
   /* ---------- Cielo y cerros (al occidente, la cordillera Occidental) ---------- */
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 16), mats.sky);
+  const CC = [LIMITES.cx, LIMITES.cz], SKY_R = LIMITES.r + 2600;   // centro y radio de la ciudad
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(SKY_R, 32, 16), mats.sky);
+  sky.position.set(CC[0], 0, CC[1]); sky.updateMatrix(); sky.matrixAutoUpdate = false;
   sky.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(sky.geometry.attributes.position.count * 3), 3));
   sky.renderOrder = -10; scene.add(sky);
   function paintSky(top, horizon) {
     const pos = sky.geometry.attributes.position, c = sky.geometry.attributes.color, a = new THREE.Color(top), b = new THREE.Color(horizon), t = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) { const k = Math.max(0, pos.getY(i) / 2800); t.copy(b).lerp(a, Math.pow(k, .55)); c.setXYZ(i, t.r, t.g, t.b); }
+    for (let i = 0; i < pos.count; i++) { const k = Math.max(0, pos.getY(i) / SKY_R); t.copy(b).lerp(a, Math.pow(k, .55)); c.setXYZ(i, t.r, t.g, t.b); }
     c.needsUpdate = true;
   }
   {
-    const B = builder(), n = 180, R = [1250, 1500, 1800, 2150, 2500], F = [0, .5, 1, .8, .45];
+    const B = builder(), n = 180, r0 = LIMITES.r + 500, R = [r0, r0 + 250, r0 + 550, r0 + 900, r0 + 1250], F = [0, .5, 1, .8, .45];
     const noise = (a, k) => Math.sin(a * 7 + k) * .18 + Math.sin(a * 17 + k * 2) * .1 + Math.sin(a * 41 + k * 3) * .05;
     const Hh = (a) => {                                    // altura según la dirección (a = 0 este, π oeste)
       const west = Math.max(0, -Math.cos(a)), north = Math.max(0, -Math.sin(a));
@@ -197,7 +192,7 @@ export function buildCity(THREE, scene, { hi }) {
     for (let j = 0; j < R.length; j++) for (let i = 0; i <= n; i++) {
       const a = i / n * Math.PI * 2, h = j ? Hh(a) * F[j] * (1 + noise(a, j)) : -2;
       t.copy(low).lerp(high, Math.min(1, Math.max(0, h / 300)));
-      B.vert(Math.cos(a) * R[j], h, Math.sin(a) * R[j], 0, 1, 0, 0, 0, t);
+      B.vert(CC[0] + Math.cos(a) * R[j], h, CC[1] + Math.sin(a) * R[j], 0, 1, 0, 0, 0, t);
     }
     for (let j = 0; j < R.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; B.tri(a, a + 1, b); B.tri(a + 1, b + 1, b); }
     const g = B.build(); g.computeVertexNormals();
@@ -206,10 +201,10 @@ export function buildCity(THREE, scene, { hi }) {
 
   /* ---------- Suelo, parques, separador ---------- */
   {
-    const B = builder(), L = 2600, n = 26, near = col('#ffffff'), far = col('#c9d9b4'), t = new THREE.Color();
+    const B = builder(), L = LIMITES.r + 2200, n = 36, near = col('#ffffff'), far = col('#c9d9b4'), t = new THREE.Color();
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-      const x = -L + 2 * L * i / n, z = -L + 2 * L * j / n, d = Math.hypot(x, z);
-      t.copy(near).lerp(far, Math.min(1, Math.max(0, (d - 320) / 500)));
+      const x = CC[0] - L + 2 * L * i / n, z = CC[1] - L + 2 * L * j / n, d = Math.hypot(x - CC[0], z - CC[1]);
+      t.copy(near).lerp(far, Math.min(1, Math.max(0, (d - LIMITES.r) / 500)));
       B.vert(x, 0, z, 0, 1, 0, x, -z, t);
     }
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; B.tri(a, b, a + 1); B.tri(a + 1, b, b + 1); }
@@ -222,9 +217,9 @@ export function buildCity(THREE, scene, { hi }) {
   {
     const side = builder(), curb = builder(), asph = builder(), mMain = builder(), mSec = builder();
     roads.forEach((o, i) => {
-      ribbon(side, o.r.m, o.hw * 2 + SIDEWALK * 2, .02 + (i % 12) * .003);
-      ribbon(curb, o.r.m, o.hw * 2 + .5, .07);
+      if (!o.priv) { ribbon(side, o.r.m, o.hw * 2 + SIDEWALK * 2, .02 + (i % 12) * .003); ribbon(curb, o.r.m, o.hw * 2 + .5, .07); }
       ribbon(asph, o.r.m, o.hw * 2, .08 + (i % 12) * .004);
+      if (o.priv) return;
       // La pintura se corta donde esta vía cruza otra (si no, las líneas atravesarían el cruce)
       const ok = o.r.m.map(p => !onRoad(p, 1.5, o));
       let s = -1;
@@ -246,21 +241,27 @@ export function buildCity(THREE, scene, { hi }) {
   // Cada bloque calcado del satélite se vuelve una torre de ~12 pisos; los bloques muy largos se
   // parten en dos torres pegadas con un piso de diferencia (así se ven en Ciudad Guabinas).
   const ACCENTS = ['#c3c7c9', '#b9bdc0', '#9aa4ab', '#d2a948', '#c9ccce', '#8d99a3', '#c58a5a', '#b4bbbf'];
+  // fadeId: las 62 torres más cercanas a la feria se pueden desvanecer si la tapan (el shader tiene 64 casillas;
+  // la 63 es «nunca»). Las demás quedan siempre sólidas.
+  const OUTER = 63, byFair = towerRects.map((t, i) => [fairDist([t.x, t.z]), i]).sort((a, b) => a[0] - b[0]);
+  const fadeId = new Array(towerRects.length).fill(OUTER); byFair.slice(0, 62).forEach(([, i], k) => { fadeId[i] = k; });
   const towerVols = [];
-  towerRects.forEach((t, i) => {
-    const floors = FLOORS[(i * 7 + 3) % FLOORS.length], ax = Math.cos(t.rot), az = -Math.sin(t.rot);
+  towerRects.forEach((t, k) => {
+    const i = fadeId[k], floors = FLOORS[(k * 7 + 3) % FLOORS.length], ax = Math.cos(t.rot), az = -Math.sin(t.rot);
     const parts = t.len > 38 ? [[-1, floors], [1, Math.max(5, floors + (i % 2 ? 1 : -1))]] : [[0, floors]];
     const len = parts.length > 1 ? (t.len - 1.4) / 2 : t.len;
-    for (const [k, f] of parts) {
-      const off = k * (len / 2 + .7);
-      towerVols.push(setBack({ i, x:t.x + ax * off, z:t.z + az * off, rot:t.rot, len, wid:t.wid, h:f * FLOOR_H, accent:col(ACCENTS[(i * 5 + 1) % ACCENTS.length]), tone:.96 + ((i * 37) % 5) * .01 }));
+    for (const [side, f] of parts) {
+      const off = side * (len / 2 + .7);
+      towerVols.push(setBack({ i, k, x:t.x + ax * off, z:t.z + az * off, rot:t.rot, len, wid:t.wid, h:f * FLOOR_H, u0:(k * 3.7) % 20, simple:fairDist([t.x, t.z]) > 600,
+        accent:col(ACCENTS[(k * 5 + 1) % ACCENTS.length]), tone:.96 + ((k * 37) % 5) * .01 }));
     }
   });
   // Los bloques calcados del satélite a veces pisan el andén o la calzada: se recorta la torre por el
   // lado que da a la calle hasta dejar el andén, la reja y un antejardín (TOWER_GAP desde el borde de la vía).
   function setBack(v) {
     const ax = Math.cos(v.rot), az = -Math.sin(v.rot), bx = Math.sin(v.rot), bz = Math.cos(v.rot);
-    const slack = (p) => roads.reduce((m, o) => (p[0] > o.bb[0] && p[0] < o.bb[2] && p[1] > o.bb[1] && p[1] < o.bb[3]) ? Math.min(m, lineDist(p, o.r.m) - o.hw - TOWER_GAP) : m, 1e9);
+    // Holgura hasta la calle pública más cercana (el índice por celdas trae solo los tramos a menos de ~24 m)
+    const slack = (p) => { let m = 1e9; for (const g of roadIdx.at(p)) if (!g.o.priv) m = Math.min(m, segDist(p, g.a, g.b) - g.o.hw - TOWER_GAP); return m; };
     const e = [v.len / 2, v.len / 2, v.wid / 2, v.wid / 2];   // extensión hacia -x, +x, -z, +z (ejes de la torre)
     const world = (lx, lz) => [v.x + ax * lx + bx * lz, v.z + az * lx + bz * lz];
     for (let it = 0; it < 80; it++) {
@@ -290,7 +291,7 @@ export function buildCity(THREE, scene, { hi }) {
   // local(): punto en los ejes de una torre o manzana (a = a lo largo, b = de través)
   const local = (c, rot, a, b) => [c[0] + Math.cos(rot) * a + Math.sin(rot) * b, c[1] - Math.sin(rot) * a + Math.cos(rot) * b];
   const inRect = (p, r, pad) => { const dx = p[0] - r.c[0], dz = p[1] - r.c[1], c = Math.cos(r.rot), sn = Math.sin(r.rot); return Math.abs(dx * c - dz * sn) < r.L / 2 + pad && Math.abs(dx * sn + dz * c) < r.W / 2 + pad; };
-  const yards = [], parkCells = [], yardIdx = cellIndex();   // yards: piscinas, parqueaderos y parques infantiles { kind, c, rot, L, W }
+  const yards = [], yardIdx = cellIndex();   // yards: piscinas, parqueaderos y parques infantiles { kind, c, rot, L, W }
   const addYard = (y) => { yards.push(y); yardIdx.add(y, y.c, y.c, Math.hypot(y.L, y.W) / 2 + 2); };
   const inYard = (p, pad = 0) => yardIdx.at(p).some(y => inRect(p, y, pad));
   // ¿Cabe un rectángulo aquí sin pisar calles, torres, parques, el separador, la feria ni otros patios?
@@ -298,14 +299,14 @@ export function buildCity(THREE, scene, { hi }) {
     const na = Math.max(2, Math.ceil((L + 2 * pad) / 3)), nb = Math.max(2, Math.ceil((W + 2 * pad) / 3));
     for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) {
       const p = local(c, rot, -L / 2 - pad + (L + 2 * pad) * i / na, -W / 2 - pad + (W + 2 * pad) * j / nb);
-      if (onRoad(p, SIDEWALK + 1) || inTowerVol(p, .5) || inYard(p, .5)) return false;
-      if (SUR.inArea(p, 2) && (inPark(p) || inPoly(p, medianM) || lineDist(p, paseoPts) < 14)) return false;
+      if (onRoad(p, SIDEWALK + 1) || inTowerVol(p, .5) || inYard(p, .5) || inBuilding(p)) return false;
+      if (inPark(p) || inMedian(p) || (fairDist(p) < 260 && lineDist(p, paseoPts) < 14)) return false;
     }
     return true;
   }
-  // Piscinas y parqueaderos junto a las torres calcadas (los conjuntos de Guabinas tienen las dos cosas)
+  // Piscinas y parqueaderos junto a las torres (los conjuntos de Guabinas tienen las dos cosas; su sitio exacto es inventado)
   towerRects.forEach((t, i) => {
-    const v = towerVols.find(x => x.i === i), kinds = [];
+    const v = towerVols.find(x => x.k === i), kinds = [];
     if (i % 3 === 0) kinds.push('pool');
     if (i % 2 === 1) kinds.push('lot');
     for (const kind of kinds) {
@@ -314,54 +315,33 @@ export function buildCity(THREE, scene, { hi }) {
       for (const [a, b] of cands) { const c = local([v.x, v.z], v.rot, a, b); if (fits(c, v.rot, L, W)) { addYard({ kind, c, rot:v.rot, L, W }); break; } }
     }
   });
-  // Manzanas de afuera: 4 torres largas o 6 cortas alrededor de la piscina y el parqueadero; algunas son parque.
-  // Las lejanas van sin franjas ni tanques (no se notan y ahorran triángulos).
-  const OUTER = 63;                                  // índice de torre que nunca se disuelve
-  for (const cell of SUR.cells) {
-    const r = rnd(), { c, rot } = cell, simple = cell.dist > 470;
-    if (r < .12 && !cell.inner) { parkCells.push(cell); continue; }
-    // Dentro del trazado: más aire con lo calcado (no pegarse a torres, vías ni a la feria)
-    const room = cell.inner ? 6 : 1.2, nearTraced = (p, d) => towerVols.some(v => Math.hypot(p[0] - v.x, p[1] - v.z) < Math.max(v.len, v.wid) / 2 + d);
-    const six = r > .7, tw = six ? 22 : 30, td = six ? 14 : 15;
-    const xs = six ? [-33, 0, 33] : [-26, 26], bs = six ? [35, -35] : [34.5, -34.5];
-    for (const b of bs) for (const a of xs) {
-      const p = local(c, rot, a, b), len = tw - rnd() * 3;
-      if (!fits(p, rot, len, td, room) || (cell.inner && (nearTraced(p, 22) || onRoad(p, TOWER_GAP + 10)))) continue;
-      const v = { i:OUTER, x:p[0], z:p[1], rot, len, wid:td, h:(9 + Math.floor(rnd() * 5)) * FLOOR_H, u0:rnd() * 20,
-        accent:col(ACCENTS[Math.floor(rnd() * ACCENTS.length)]), tone:.95 + rnd() * .04, simple };
-      addVol(v); addRect({ x:v.x, z:v.z, rot, len, wid:td });
-    }
-    for (const [kind, a, L, W] of six ? [['pool', -17, 18, 11], ['lot', 17, 24, 13]] : [['pool', -14, 18, 11], ['lot', 16, 24, 13]]) {
-      const p = local(c, rot, a, 0); if (fits(p, rot, L, W, cell.inner ? 3 : 1.5) && (!cell.inner || nearTower(p, 30))) addYard({ kind, c:p, rot, L, W });
-    }
-  }
-  // Huecos dentro del trazado: cada 30 m, según el espacio libre, una torre, un parqueadero,
-  // un parque infantil o una piscina (los conjuntos de Guabinas no tienen potreros vacíos adentro)
+  // Casas y bodegas con su huella real (Microsoft): paredes y terraza; las casas de 2 o 3 pisos y las bodegas de 9 m
   {
-    const nearTraced = (p, d) => towerVols.some(v => Math.hypot(p[0] - v.x, p[1] - v.z) < Math.max(v.len, v.wid) / 2 + d);
-    const poolNear = (p, d) => yards.some(y => y.kind === 'pool' && Math.hypot(p[0] - y.c[0], p[1] - y.c[1]) < d);
-    const rot = -ANGLE, U = [Math.cos(ANGLE), Math.sin(ANGLE)], V = [-Math.sin(ANGLE), Math.cos(ANGLE)];
-    for (let a = -420; a <= 420; a += 30) for (let b = -420; b <= 420; b += 30) {
-      const p = [U[0] * a + V[0] * b, U[1] * a + V[1] * b];
-      if (!SUR.inArea(p, -8) || inPark(p) || inPoly(p, medianM) || lineDist(p, paseoPts) < 28) continue;
-      if (fits(p, rot, 28, 14, 7) && !nearTraced(p, 16) && !onRoad(p, TOWER_GAP + 12)) {
-        const v = { i:OUTER, x:p[0], z:p[1], rot, len:28, wid:14, h:(10 + Math.floor(rnd() * 4)) * FLOOR_H, u0:rnd() * 20,
-          accent:col(ACCENTS[Math.floor(rnd() * ACCENTS.length)]), tone:.95 + rnd() * .04 };
-        addVol(v); addRect({ x:v.x, z:v.z, rot, len:28, wid:14 }); continue;
+    const walls = builder(), tops = builder(), HOUSE = ['#efe6d6', '#e6d3b6', '#f4efe6', '#d9b99b', '#e9dcc4', '#cfd6d9', '#f0e2c8', '#c98f6d'].map(col);
+    const flat = col('#a9aaa4'), tile = col('#b4633f'), shed = col('#d8dcde'), metal = col('#b3b9bd');
+    EDIFICIOS.forEach((e, n) => {
+      let pts = e.pts; const A = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+      if (A > 0) pts = pts.slice().reverse();            // sentido horario visto desde arriba (x este, z sur): normales hacia afuera
+      const bod = e.kind === 'bodega', area = Math.abs(A), hgt = bod ? 9 + (n % 3) : area > 140 ? 8.4 : (n % 3 ? 5.8 : 8.4);
+      const wc = bod ? shed : HOUSE[(n * 7) % HOUSE.length];
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        walls.quad([[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], hgt, b[1]], [a[0], hgt, a[1]]], [[0, 0], [L, 0], [L, hgt], [0, hgt]], wc);
       }
-      if (!nearTower(p, 28)) continue;
-      const r = rnd();
-      if (r < .45 && fits(p, rot, 24, 13)) addYard({ kind:'lot', c:p, rot, L:24, W:13 });
-      else if (r < .7 && !poolNear(p, 70) && fits(p, rot, 18, 11)) addYard({ kind:'pool', c:p, rot, L:18, W:11 });
-      else if (r < .9 && fits(p, rot, 12, 9)) addYard({ kind:'play', c:p, rot, L:12, W:9 });
-    }
+      const v2 = pts.map(([x, z]) => new THREE.Vector2(x, z)), tris = THREE.ShapeUtils.triangulateShape(v2, []);
+      const rc = bod ? metal : (n % 4 === 0 ? tile : flat), base = pts.map(([x, z]) => tops.vert(x, hgt, z, 0, 1, 0, x, z, rc));
+      for (const [a, b, c] of tris) tops.tri(base[a], base[c], base[b]);
+    });
+    if (!walls.empty) { add(walls.build(), mats.house, { cast:true }); add(tops.build(), mats.house); }
+    for (const z of INDUSTRIA) add(flatPoly(z, .011), mats.lot);
   }
   // Locales en el primer piso: las fachadas que dan a la 20B, la Calle 8 y la Calle 9 (la zona baja)
   // tienen tienditas hacia la calle, sin conexión con el interior de la torre (así es en Ciudad Guabinas).
   const SHOP_STREETS = ['Carrera 20B', 'Calle 8', 'Calle 9'];
-  const mainRoads = tracedRoads.filter(o => SHOP_STREETS.includes(o.r.name)), toMain = (p) => Math.min(...mainRoads.map(o => lineDist(p, o.r.m) - o.hw));
+  const mainRoads = publicRoads.filter(o => SHOP_STREETS.includes(o.r.name) && o.r.m.some(p => fairDist(p) < 450)), toMain = (p) => Math.min(...mainRoads.map(o => lineDist(p, o.r.m) - o.hw));
   const shopWalls = [];
   for (const v of towerVols) {
+    if (fairDist([v.x, v.z]) > 420) continue;
     const hl = v.len / 2, hw = v.wid / 2, C = [v.x, v.z];
     for (const [a, b, n] of [[[-hl, hw], [hl, hw], [0, 1]], [[hl, hw], [hl, -hw], [1, 0]], [[hl, -hw], [-hl, -hw], [0, -1]], [[-hl, -hw], [-hl, hw], [-1, 0]]]) {
       const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ma = (a[0] + b[0]) / 2, mb = (a[1] + b[1]) / 2;
@@ -447,7 +427,7 @@ export function buildCity(THREE, scene, { hi }) {
         const n = Math.floor(y.L / 2.6), x0 = -n * 1.3;
         for (const side of [1, -1]) {
           for (let k = 0; k <= n; k++) box(B, x0 + k * 2.6, .065, side * (y.W / 2 - 2.6), .12, .02, 4.8, line, 0, parent);
-          for (let k = 0; k < n; k++) if (rnd() < (Math.hypot(...y.c) > 470 ? .35 : .6)) lotCars.push({ p:local(y.c, y.rot, x0 + (k + .5) * 2.6, side * (y.W / 2 - 2.6)), yaw:y.rot + Math.PI / 2 + (rnd() < .5 ? 0 : Math.PI) });
+          for (let k = 0; k < n; k++) if (rnd() < (fairDist(y.c) > 470 ? .35 : .6)) lotCars.push({ p:local(y.c, y.rot, x0 + (k + .5) * 2.6, side * (y.W / 2 - 2.6)), yaw:y.rot + Math.PI / 2 + (rnd() < .5 ? 0 : Math.PI) });
         }
       }
     }
@@ -484,16 +464,16 @@ export function buildCity(THREE, scene, { hi }) {
   /* ---------- Rejas y setos de los conjuntos (a lo largo de las calles, detrás del andén) ---------- */
   {
     const spots = [], PANEL = 2.5;
-    for (const o of roads) for (const sd of [1, -1]) {
-      // En el barrio de afuera los paneles son de 5 m (se ven de lejos y son la mitad de piezas)
-      const off = o.hw + SIDEWALK + .25, sx = o.ext ? 2 : 1, gate = o.ext ? 13 : 26; let k = 0;
+    for (const o of publicRoads) for (const sd of [1, -1]) {
+      // Lejos de la feria los paneles son de 5 m (se ven de lejos y son la mitad de piezas)
+      const off = o.hw + SIDEWALK + .25, sx = o.far ? 2 : 1, gate = o.far ? 13 : 26; let k = 0;
       walk(o.r.m, PANEL * sx, (c, t, n) => {
         k++;
         if (k % gate > gate - 3) return;                       // portón cada ~60 m
         const p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
-        const inside = SUR.inArea(p, 10);             // afuera no hay separador, parques calcados ni feria; las calles son rectas
-        if (inTowerVol(p, 1) || !nearTower(p, 26) || inYard(p, 1) || (inside && (inPoly(p, medianM) || inPark(p) || lineDist(p, paseoPts) < 8 || nearShop(p, 14)))) return;
-        if (onRoad(p, SIDEWALK + .6, o) || (!o.ext && lineDist(p, o.r.m) < off - .4)) return;
+        if (inTowerVol(p, 1) || !nearTower(p, 26) || inYard(p, 1) || inMedian(p) || inPark(p)) return;
+        if (fairDist(p) < 450 && (lineDist(p, paseoPts) < 8 || nearShop(p, 14))) return;
+        if (onRoad(p, SIDEWALK + .6, o) || lineDist(p, o.r.m) < off - .4) return;
         spots.push({ p, sx, yaw:Math.atan2(-t[1], t[0]), n:[n[0] * sd, n[1] * sd] });
       });
     }
@@ -511,9 +491,9 @@ export function buildCity(THREE, scene, { hi }) {
 
   /* ---------- Postes de luz ---------- */
   const lampSpots = [];
-  for (const o of roads) {
-    const sides = o.main && o.ext ? [1, -1] : o.main ? [1, -1].filter(sd => { const c = o.r.m[Math.floor(o.r.m.length / 2)], a = o.r.m[Math.floor(o.r.m.length / 2) + 1]; const l = Math.hypot(a[0] - c[0], a[1] - c[1]); return inPoly([c[0] - (a[1] - c[1]) / l * sd * (o.hw + 6), c[1] + (a[0] - c[0]) / l * sd * (o.hw + 6)], medianM); }) : [1];
-    for (const sd of sides) walk(o.r.m, o.ext ? 44 : o.main ? 26 : 32, (c, t, n) => {
+  for (const o of publicRoads) {
+    const sides = o.main && !o.sep ? [1, -1] : o.main ? [1, -1].filter(sd => { const c = o.r.m[Math.floor(o.r.m.length / 2)], a = o.r.m[Math.floor(o.r.m.length / 2) + 1]; const l = Math.hypot(a[0] - c[0], a[1] - c[1]); return inPoly([c[0] - (a[1] - c[1]) / l * sd * (o.hw + 6), c[1] + (a[0] - c[0]) / l * sd * (o.hw + 6)], medianM); }) : [1];
+    for (const sd of sides) walk(o.r.m, o.far ? 44 : o.main ? 26 : 32, (c, t, n) => {
       const off = o.hw + .7, p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
       if (onRoad(p, .4, o) || nearTent(p, 5) || inTowerVol(p)) return;
       lampSpots.push({ p, yaw:Math.atan2(n[1] * sd, -n[0] * sd) });      // el brazo mira hacia la vía
@@ -535,38 +515,27 @@ export function buildCity(THREE, scene, { hi }) {
 
   /* ---------- Árboles: palmas y árboles de copa en el separador, parques, andenes y conjuntos ---------- */
   {
-    const broad = [], palm = [], free = (p, d = 3) => !onRoad(p, d) && !inTowerVol(p) && !inYard(p, 1.5) && !nearTent(p, 6) && !nearFair(p, 9) && lineDist(p, paseoPts) > 3.5;
+    const broad = [], palm = [], free = (p, d = 3) => !onRoad(p, d) && !inTowerVol(p) && !inYard(p, 1.5) && !inBuilding(p) && !nearFair(p, 9) && (fairDist(p) > 320 || (!nearTent(p, 6) && lineDist(p, paseoPts) > 3.5));
     // Hileras en los bordes del separador, alternando palma y árbol
-    for (const o of roads.filter(o => o.main)) for (const sd of [1, -1]) {
+    for (const o of roads.filter(o => o.sep)) for (const sd of [1, -1]) {
       let k = 0;
       walk(o.r.m, 11, (c, t, n) => {
         const off = o.hw + SIDEWALK + 1.2, p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
-        if (!inPoly(p, medianM) || !free(p, SIDEWALK)) return;
+        if (!inMedian(p) || !free(p, SIDEWALK)) return;
         (k++ % 2 ? broad : palm).push(p);
       });
     }
     // Arborización de los andenes en las calles secundarias
-    for (const o of roads.filter(o => !o.main)) for (const sd of [1, -1]) walk(o.r.m, 13, (c, t, n) => {
+    for (const o of publicRoads.filter(o => !o.sep)) for (const sd of [1, -1]) walk(o.r.m, 13, (c, t, n) => {
       const p = [c[0] + n[0] * sd * (o.hw + 1.4), c[1] + n[1] * sd * (o.hw + 1.4)];
-      if (rnd() < (o.ext ? .12 : .55) && !onRoad(p, .9, o) && !inTowerVol(p) && lineDist(p, o.r.m) > o.hw + 1) broad.push(p);
+      if (rnd() < (o.far ? .12 : .5) && !onRoad(p, .9, o) && !inTowerVol(p) && lineDist(p, o.r.m) > o.hw + 1) broad.push(p);
     });
-    // Parques, separador y zonas verdes de los conjuntos
-    const minX = Math.min(...tracedRoads.map(o => o.bb[0])), maxX = Math.max(...tracedRoads.map(o => o.bb[2]));
-    const minZ = Math.min(...tracedRoads.map(o => o.bb[1])), maxZ = Math.max(...tracedRoads.map(o => o.bb[3]));
-    const cap = (hi ? 620 : 380) + broad.length + palm.length;
-    for (let tries = 0; tries < 9000 && broad.length + palm.length < cap; tries++) {
-      const p = [minX + rnd() * (maxX - minX), minZ + rnd() * (maxZ - minZ)];
-      const prob = inPark(p) ? .45 : inPoly(p, medianM) ? .22 : nearTower(p, 20) ? .2 : 0;
-      if (rnd() < prob && free(p)) (rnd() < .2 ? palm : broad).push(p);
-    }
-    // Barrio de afuera: parques de manzana y jardines de los conjuntos
-    const O = SUR.out, cap2 = (hi ? 520 : 260) + broad.length + palm.length;
-    const inParkCell = (p) => parkCells.some(c => inRect(p, { c:c.c, rot:c.rot, L:2 * c.A, W:2 * c.B }, -8));
-    for (let tries = 0; tries < 9000 && broad.length + palm.length < cap2; tries++) {
+    // Parques, separador, jardines de los conjuntos y potreros con árboles sueltos (Yumbo es verde)
+    const O = LIMITES, cap = (hi ? 1400 : 800) + broad.length + palm.length;
+    for (let tries = 0; tries < 26000 && broad.length + palm.length < cap; tries++) {
       const p = [O.minX + rnd() * (O.maxX - O.minX), O.minZ + rnd() * (O.maxZ - O.minZ)];
-      if (SUR.inArea(p, 4)) continue;
-      const prob = inParkCell(p) ? .5 : nearTower(p, 18) ? .1 : .015;
-      if (rnd() < prob && free(p)) broad.push(p);
+      const prob = inPark(p) ? .45 : inMedian(p) ? .22 : nearTower(p, 20) ? .2 : onRoad(p, 20) ? .02 : .05;
+      if (rnd() < prob && free(p)) (rnd() < .15 ? palm : broad).push(p);
     }
     // Geometrías (una malla instanciada por especie, con colores por vértice)
     const BB = builder();
@@ -590,8 +559,8 @@ export function buildCity(THREE, scene, { hi }) {
     const FB = builder();
     FB.geo(new THREE.CylinderGeometry(.13, .2, 2.6, 4, 1, true), mat4(0, 1.3, 0), col('#6b4f35'));
     FB.geo(new THREE.IcosahedronGeometry(1.9, 0), mat4(0, 3.5, 0, 1, .9, 1), col('#5c8c43'));
-    const nearArea = (p) => SUR.inArea(p, 25);
-    for (const [B, list, shadow] of [[BB, broad.filter(nearArea), true], [PB, palm, true], [FB, broad.filter(p => !nearArea(p)), false]]) {
+    const nearArea = (p) => fairDist(p) < 380;
+    for (const [B, list, shadow] of [[BB, broad.filter(nearArea), true], [PB, palm.filter(p => fairDist(p) < 700), true], [FB, broad.filter(p => !nearArea(p)), false]]) {
       if (!list.length) continue;
       const im = new THREE.InstancedMesh(B.build(), mats.tree, list.length);
       list.forEach((p, i) => {
@@ -606,10 +575,10 @@ export function buildCity(THREE, scene, { hi }) {
   /* ---------- Carros parqueados en las calles de los conjuntos ---------- */
   {
     const spots = [];
-    for (const o of roads.filter(o => !o.main)) for (const sd of [1, -1]) {
+    for (const o of publicRoads.filter(o => !o.main)) for (const sd of [1, -1]) {
       const L = walk(o.r.m, 1e9, () => {});
       walk(o.r.m, 5.8, (c, t, n, d) => {
-        if (d < 10 || d > L - 10 || rnd() > (o.ext ? .07 : .42)) return;
+        if (d < 10 || d > L - 10 || rnd() > (o.far ? .07 : .38)) return;
         const p = [c[0] + n[0] * sd * (o.hw - 1.15), c[1] + n[1] * sd * (o.hw - 1.15)];
         if (onRoad(p, 2.5, o) || !nearTower(p, 34)) return;
         spots.push({ p, yaw:Math.atan2(-t[1], t[0]) + (rnd() < .5 ? 0 : Math.PI) });
@@ -698,11 +667,12 @@ export function buildCity(THREE, scene, { hi }) {
     set(mats.ground, 'ground'); set(mats.park, 'grass'); set(mats.median, 'grass2');
     set(mats.sidewalk, 'sidewalk'); set(mats.curb, 'curb'); set(mats.road, 'asphalt'); set(mats.paseo, 'paseo');
     set(mats.facade, 'facade'); set(mats.roof, 'roof'); set(mats.hedge, 'hedge'); set(mats.mountain, 'mountain');
-    for (const k of ['detail', 'tree', 'car', 'lamp', 'stage', 'yard']) set(mats[k], 'shade');
+    for (const k of ['detail', 'tree', 'car', 'lamp', 'stage', 'yard', 'house']) set(mats[k], 'shade');
+    mats.lot.color.set(c.sidewalk);
     set(mats.tent, 'tent'); mats.markMain.color.set(c.marks); mats.markSec.color.set(c.marks);
     paintSky(L.top, L.sky);
     scene.background = new THREE.Color(L.sky);
-    scene.fog = new THREE.Fog(L.sky, 380, 3000);
+    scene.fog = new THREE.Fog(L.sky, 380, 3000);          // map3d.js corre la niebla según lo lejos que esté la cámara
     const on = L.lights;
     mats.facade.emissiveIntensity = 1.1 * on;
     mats.shop.emissiveIntensity = .55 * on; mats.water.emissiveIntensity = .8 * on;   // vitrinas y piscinas iluminadas
@@ -716,13 +686,13 @@ export function buildCity(THREE, scene, { hi }) {
   function update(cam, targets, dt) {
     fadeTo.fill(0);
     for (const v of towerVols) {
-      if (fadeTo[v.i]) continue;
+      if (v.i === OUTER || fadeTo[v.i]) continue;
       const inside = hits(v, cam, cam);
       if (inside || targets.some(t => hits(v, cam, t))) fadeTo[v.i] = .82;
     }
     let moving = false;
     const k = Math.min(1, dt * 7);
-    for (let i = 0; i < towerRects.length; i++) {
+    for (let i = 0; i < OUTER; i++) {
       const d = fadeTo[i] - fade[i];
       if (Math.abs(d) > .005) { fade[i] += d * k; moving = true; } else fade[i] = fadeTo[i];
       fadeU.value[i] = fade[i];

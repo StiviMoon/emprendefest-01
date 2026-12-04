@@ -18,3 +18,6 @@ Respuestas*
 
 # Notas de revisión con nombres de personas: solo locales
 REVISAR-INSCRITOS.md
+
+# Descargas de scripts/importar-ciudad.py (OSM y Microsoft): se vuelven a bajar solas
+scripts/.cache/

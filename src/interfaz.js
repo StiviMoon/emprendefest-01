@@ -5,7 +5,9 @@ import { SHOPS } from './datos.js';
 import { logoImg, coverImg, soloLogo } from './imagenes.js';
 import { contar, leerCalificaciones, enviarVoto } from './servidor.js';
 import { create2D } from './map2d.js';
-import { E3, FERIA_END, FERIA_MID, FERIA_START, H, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
+import { CONJUNTOS, rutaAPie } from './ciudad.js';
+import { mToLatLon } from './data/zona.js';
+import { E3, FERIA_END, FERIA_MID, FERIA_START, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
 
 /* =====================================================================
    7. MARCADORES (comunes al mapa 3D y al plano 2D)
@@ -29,6 +31,13 @@ for (const t of TENTS) {
   pins.push({ el:t.el, v:t.top, kind:'tent', tent:t });
 }
 for (const s of SHOPS) { s.el = makePin('', s.name, () => select(s.id)); pins.push({ el:s.el, v:s.top, kind:'shop', shop:s }); }
+const IC_CONJ = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 21V5.5L11 3v18zm9 0V9l7 2v10zM6.5 8h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2zm9-2h2v2h-2zm0 3h2v2h-2z"/></svg>';
+for (const c of CONJUNTOS) {
+  c.el = makePin('conj', `Conjunto ${c.nombre}`, () => selectConj(c.id));
+  c.el.innerHTML = `<span class="head">${IC_CONJ}<span class="name"></span></span><span class="tail"></span>`;
+  c.el.querySelector('.name').textContent = c.nombre;
+  pins.push({ el:c.el, v:{ x:c.x, y:4, z:c.z }, kind:'conj', conj:c });
+}
 function paintPins() {
   for (const t of TENTS) t.el.innerHTML = `<span class="head">${t.shops.map(s => `<span class="lg">${logoImg(s)}</span>`).join('')}<span class="name">${t.num}</span></span><span class="tail"></span>`;
   for (const s of SHOPS) s.el.innerHTML = `<span class="head"><span class="lg">${logoImg(s)}</span><span class="name">${esc(s.name)}</span></span><span class="tail"></span>`;
@@ -36,22 +45,24 @@ function paintPins() {
 }
 // project(v) -> { x, y, ok, depth } en píxeles de pantalla
 function layoutPins(project, { near, compact, az = null }) {
-  const focus = app.classList.contains('focus');
+  const focus = app.classList.contains('focus'), shopFocus = focus && !conjId;
   const topBar = focus && !isDesktop() ? 4 : document.querySelector('.top').getBoundingClientRect().bottom - 4;
   const ui = focus || app.classList.contains('sheet-high') ? [] : [...document.querySelectorAll('.views,.fab-col,.mstatus')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
-  const bottomLimit = focus ? $('peekCard').getBoundingClientRect().top - 4 : vh - (isDesktop() ? 0 : sheetVisible());
+  const bottomLimit = focus ? activeCard().getBoundingClientRect().top - 4 : vh - (isDesktop() ? 0 : sheetVisible());
   const visible = [];
   for (const p of pins) {
     let want;
     if (p.kind === 'stage') want = true;
     else if (p.kind === 'tent') want = !near && p.tent.shops.some(s => !s.hidden);
+    else if (p.kind === 'conj') want = p.conj.id === conjId || (!near && !shopFocus);
     else want = !p.shop.hidden && (near || p.shop.id === selectedId || p.shop.id === previewId);
     if (!want) { p.el.classList.add('off'); continue; }
     const q = project(p.v);
     if (!q.ok) { p.el.classList.add('off'); continue; }
     if (p.kind === 'tent') p.el.classList.toggle('compact', compact);
     if (!p.size || p.sizeKey !== p.el.className) { p.size = [p.el.offsetWidth, p.el.offsetHeight]; p.sizeKey = p.el.className; }
-    const prio = p.kind === 'shop' && (p.shop.id === selectedId || p.shop.id === previewId) ? -2 : p.kind === 'stage' ? -1 : q.depth;
+    const prio = (p.kind === 'shop' && (p.shop.id === selectedId || p.shop.id === previewId)) || (p.kind === 'conj' && p.conj.id === conjId) ? -2
+      : p.kind === 'stage' ? -1 : p.kind === 'conj' ? q.depth + 1 : q.depth;
     visible.push({ p, x:q.x, y:q.y, prio, w:p.size[0], h:p.size[1] });
   }
   visible.sort((a, b) => a.prio - b.prio);
@@ -70,9 +81,11 @@ function layoutPins(project, { near, compact, az = null }) {
 // Espacio libre del mapa (entre la barra superior y la tarjeta o la lista de abajo)
 function freeArea(bottomPx = null) {
   const focus = app.classList.contains('focus');
-  const bottom = bottomPx ?? (isDesktop() ? 0 : focus ? $('peekCard').offsetHeight + 24 : sheetVisible());
-  const top = focus || isDesktop() ? 0 : document.querySelector('.top').getBoundingClientRect().bottom;
-  return { top, bottom };
+  const bottom = bottomPx ?? (isDesktop() ? 0 : focus ? activeCard().offsetHeight + 24 : sheetVisible());
+  // En pantalla ancha el buscador sigue a la vista en el enfoque; en el celular se esconde
+  const top = focus && !isDesktop() ? 0 : document.querySelector('.top').getBoundingClientRect().bottom;
+  const left = isDesktop() ? sheet.getBoundingClientRect().right : 0;    // en pantalla ancha la hoja va a la izquierda
+  return { top, bottom, left };
 }
 
 
@@ -279,6 +292,7 @@ function markSel(id) {
 }
 function select(id, { fly = true, along = false } = {}) {
   const s = SHOPS.find(x => x.id === id); if (!s) return;
+  if (conjId) closeConj(false);
   selectedId = id; previewId = null;
   contar('tarjeta', id);
   markSel(id);
@@ -288,6 +302,7 @@ function select(id, { fly = true, along = false } = {}) {
   if (fly) requestAnimationFrame(() => frameShop(s, { along }));
 }
 function exitFocus() {
+  if (conjId) { closeConj(); return; }
   if (detailOpen()) closeDetailPage();
   if (!selectedId) return;
   const last = selectedId;
@@ -391,6 +406,7 @@ $('carousel').addEventListener('scroll', () => {
 }, { passive:true });
 
 addEventListener('keydown', e => {
+  if (conjId && e.key === 'Escape') { closeConj(); return; }
   if (visorOpen()) { if (e.key === 'Escape') closeVisor(); else if (e.key === 'ArrowRight') stepVisor(1); else if (e.key === 'ArrowLeft') stepVisor(-1); return; }
   if (e.key === 'Escape') { if (detailOpen()) leaveDetail(); else exitFocus(); }
 });
@@ -458,14 +474,85 @@ $('detail').addEventListener('click', e => {
   else openVisor(s.fotos.length ? s.fotos : [s.logo].filter(Boolean), +z.dataset.visor, s.name);
 });
 
+/* ---- Conjuntos residenciales: tarjeta con la ruta a pie hasta la feria ---- */
+let conjId = null;
+const activeCard = () => $(conjId ? 'conjCard' : 'peekCard');
+const routes = new Map();               // ruta a pie por conjunto (se calcula al tocarlo, una vez)
+function routeFor(c) {
+  if (routes.has(c.id)) return routes.get(c.id);
+  // Hasta la entrada más cercana de la feria (el principio o el final de la fila de carpas)
+  const ends = [FERIA_START.p, FERIA_END.p].map(p => ({ p, r:rutaAPie([c.x, c.z], [p.x, p.z]) }));
+  const ok = ends.filter(e => e.r).sort((a, b) => a.r.metros - b.r.metros)[0];
+  const best = ok ? { pts:ok.r.pts, metros:ok.r.metros, to:ok.p, exacta:true }
+    : (() => { const e = ends.sort((a, b) => Math.hypot(a.p.x - c.x, a.p.z - c.z) - Math.hypot(b.p.x - c.x, b.p.z - c.z))[0].p;
+        return { pts:null, metros:Math.hypot(e.x - c.x, e.z - c.z) * 1.3, to:e, exacta:false }; })();
+  routes.set(c.id, best); return best;
+}
+const IC_WALK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10.2 8.6 7 10.4V14h2v-2.4l1.4-.8L9 21h2.2l1.3-6 2 2v5h2v-6.2l-2.1-2.1.6-3.1A6 6 0 0 0 19 12v-2a4 4 0 0 1-3.3-1.8l-1-1.6a2 2 0 0 0-2.5-.8z"/></svg>';
+function renderConj(c) {
+  const r = routeFor(c), min = Math.max(1, Math.round(r.metros / 75));      // 75 m por minuto a pie (4,5 km/h)
+  const km = r.metros >= 1000 ? `${(r.metros / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(r.metros / 10) * 10} m`;
+  const [la, lo] = [c.lat, c.lon], [fla, flo] = mToLatLon(r.to.x, r.to.z);
+  const maps = `https://www.google.com/maps/dir/?api=1&origin=${la.toFixed(6)},${lo.toFixed(6)}&destination=${fla.toFixed(6)},${flo.toFixed(6)}&travelmode=walking`;
+  $('conjCard').innerHTML = `
+    <div class="conj-head">
+      <span class="conj-ic">${IC_CONJ}</span>
+      <div class="conj-txt"><small>Conjunto residencial</small><b>${esc(c.nombre)}</b><span>${esc(c.direccion)}</span></div>
+      <button class="conj-close" id="conjClose" aria-label="Cerrar">${svg(IC.close)}</button>
+    </div>
+    <p class="conj-walk">${IC_WALK}<span><b>${r.exacta ? '' : '~'}${min} min</b> caminando hasta la feria · ${km}</span></p>
+    <a class="peek-more" href="${maps}" target="_blank" rel="noopener">${svg(IC.route)}<span>Cómo llegar a la feria</span></a>`;
+  $('conjClose').addEventListener('click', e => { e.stopPropagation(); closeConj(); });
+}
+function selectConj(id) {
+  const c = CONJUNTOS.find(x => x.id === id); if (!c) return;
+  if (detailOpen()) closeDetailPage();
+  if (selectedId) { selectedId = null; markSel(null); }
+  conjId = id; previewId = null;
+  for (const x of CONJUNTOS) x.el.classList.toggle('sel', x.id === id);
+  $('results').hidden = true; $('q').blur();
+  // Si llegó desde el buscador, el texto no debe quedar filtrando los emprendimientos
+  if ($('q').value) { $('q').value = ''; $('clearQ').hidden = true; renderBrowse(); }
+  renderConj(c);
+  app.classList.add('focus', 'focus-conj');
+  const r = routeFor(c);
+  MAP?.route(r.pts);
+  requestAnimationFrame(() => MAP?.frameBetween({ x:c.x, z:c.z }, r.to, $('conjCard').offsetHeight + 24));
+}
+function closeConj(refit = true) {
+  if (!conjId) return;
+  const c = CONJUNTOS.find(x => x.id === conjId);
+  conjId = null; c?.el.classList.remove('sel');
+  app.classList.remove('focus', 'focus-conj');
+  MAP?.route(null);
+  if (refit) MAP?.refit();
+}
+{ // Deslizar la tarjeta del conjunto hacia abajo la cierra
+  const card = $('conjCard'); let d = null;
+  card.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; d = { y0:e.clientY, id:e.pointerId, dy:0 }; });
+  card.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    d.dy = Math.max(0, e.clientY - d.y0);
+    if (d.dy > 6) { card.classList.add('dragging'); card.style.transform = `translateY(${d.dy}px)`; }
+  });
+  const end = () => { if (!d) return; const dy = d.dy; d = null; card.classList.remove('dragging'); card.style.transform = ''; if (dy > 60) closeConj(); };
+  card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+}
+
 /* ---- Búsqueda ---- */
 $('q').addEventListener('input', () => {
   const q = $('q').value.trim(); $('clearQ').hidden = !q; renderBrowse();
   const res = $('results');
   if (!q) { res.hidden = true; return; }
-  const hits = visibleShops().slice(0, 30);
+  const hits = visibleShops().slice(0, 30), nq = norm(q);
+  const conjHits = CONJUNTOS.filter(c => norm('conjunto ' + c.nombre + ' ' + c.direccion).includes(nq)).slice(0, 6);
   res.replaceChildren();
-  if (!hits.length) res.innerHTML = `<div class="empty">Nadie ofrece “${esc(q)}”. Prueba con otra palabra.</div>`;
+  if (!hits.length && !conjHits.length) res.innerHTML = `<div class="empty">Nadie ofrece “${esc(q)}”. Prueba con otra palabra.</div>`;
+  conjHits.forEach(c => {
+    const b = document.createElement('button');
+    b.innerHTML = `<span class="r-conj">${IC_CONJ}</span><span><b>Conjunto ${esc(c.nombre)}</b><small>${esc(c.direccion)}</small></span>`;
+    b.addEventListener('click', () => selectConj(c.id)); res.appendChild(b);
+  });
   hits.forEach(s => {
     const b = document.createElement('button');
     b.innerHTML = `<span style="width:36px;height:36px;border-radius:10px;overflow:hidden;flex:none;display:block">${logoImg(s)}</span><span><b>${esc(s.name)}</b><small>${esc(s.tagline || place(s))}</small></span>`;
@@ -474,7 +561,7 @@ $('q').addEventListener('input', () => {
   });
   res.hidden = false;
 });
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const h = visibleShops(); if (h[0]) select(h[0].id); } if (e.key === 'Escape') $('results').hidden = true; });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { const h = visibleShops(), nq = norm($('q').value.trim()), c = CONJUNTOS.find(x => norm(x.nombre) === nq); if (c) selectConj(c.id); else if (h[0]) select(h[0].id); } if (e.key === 'Escape') $('results').hidden = true; });
 $('clearQ').addEventListener('click', () => { $('q').value = ''; $('q').dispatchEvent(new Event('input')); });
 
 /* ---- Tarjeta inferior con arrastre ---- */
@@ -585,6 +672,8 @@ function useMap(m) {
   app.classList.toggle('mode-2d', m.kind === '2d');
   m.resize(); m.show(); prev?.hide();
   const id = selectedId || previewId, s = id && SHOPS.find(x => x.id === id);
+  const c = conjId && CONJUNTOS.find(x => x.id === conjId);
+  if (c) { const r = routeFor(c); m.route(r.pts); m.frameBetween({ x:c.x, z:c.z }, r.to, $('conjCard').offsetHeight + 24); return; }
   if (s) { m.mark(id); m.focus(s, { along:!selectedId, bottomPx:selectedId ? null : sheetVisible() + 12, instant:true }); }
   else m.home(true);
 }
