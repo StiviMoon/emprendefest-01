@@ -157,7 +157,7 @@ feria-guabinas/
 | `npm run importar -- "archivo.xlsx"` | Carga las respuestas del formulario (.xlsx o .html) en el JSON |
 | `npm run emparejar -- fotos "respuestas.xlsx" "fotos.zip"` | Reparte las fotos de la carpeta de Drive del formulario en `imagenes-originales/`. Logos: `npm run emparejar -- logos "respuestas.xlsx" "logos.zip" "fotos.zip"` |
 | `npm run imagenes` | Optimiza logos y fotos de `imagenes-originales/` y los conecta al JSON |
-| `npm run ciudad` | Vuelve a bajar calles (OpenStreetMap) y edificios (Microsoft) de Ciudad Guabinas a `src/data/ciudad.json` |
+| `npm run ciudad` | Vuelve a bajar calles y energía (OpenStreetMap), edificios (Microsoft, Google), comercios (Overture) y suelo (ESA WorldCover) de Ciudad Guabinas a `src/data/ciudad.json`. Sin caché necesita duckdb: `python3 -m venv scripts/.venv && scripts/.venv/bin/pip install duckdb` y luego `scripts/.venv/bin/python scripts/importar-ciudad.py` |
 
 ## 8. Datos y privacidad
 

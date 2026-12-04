@@ -19,7 +19,9 @@ Proyecto **Vite** con JavaScript (módulos ES) y CSS, sin frameworks. La única 
 | Archivo | Responsabilidad |
 |---|---|
 | `src/data/zona.js` | Origen del mapa (en el separador de la 20B) y conversión metros ↔ GPS (`mToLatLon`, `latLonToM`). x = este, z = sur. |
-| `src/data/ciudad.json` | Calles, parques, zonas industriales y edificios reales en metros. Lo genera `npm run ciudad` (no se edita a mano). |
+| `src/data/ciudad.json` | Calles, parques, zonas industriales, edificios, granja solar, subestación, líneas eléctricas, comercios y suelo reales en metros. Lo genera `npm run ciudad` (no se edita a mano). |
+| `src/data/pisos.json` | Pisos estimados de las torres por zona (centro y radio). Se edita a mano. |
+| `scripts/trazado-2025.osm` | Torres nuevas calcadas de la imagen satelital de 2025, listas para subir a OpenStreetMap con JOSM. |
 | `src/data/conjuntos.json` | Los 23 conjuntos residenciales: nombre, dirección y ubicación de Google Maps. Se edita a mano (ver «Ciudad Guabinas»). |
 | `src/ciudad.js` | Lee los dos archivos anteriores: calles (`CALLES`), casas y bodegas (`EDIFICIOS`), torres reales y torres representativas de cada conjunto, límites de la ciudad y la ruta a pie por las calles (`rutaAPie`, Dijkstra). |
 | `src/data/emprendimientos.json` | Los emprendimientos (ver EDITAR-EMPRENDIMIENTOS.md). |
@@ -57,32 +59,48 @@ Reciben un `ctx` con lo que necesitan de la interfaz: `size()`, `freeArea()`, `l
 |---|---|---|
 | Calles (nombre, trazado, ancho por tipo), glorietas, vías internas | OpenStreetMap | Sí. El ancho es por tipo de vía (7 m barrio, 9 m Calle 10), no medido |
 | Separador de la Carrera 20B, donde va la feria | OpenStreetMap (las dos calzadas de un solo sentido) | Sí. OSM la llama «Carrera 20»; en el barrio es la 20B |
-| Casas, bodegas y torres de la parte vieja | Huellas de Microsoft Global ML Building Footprints | Forma y sitio reales; la altura es aproximada (12 pisos las torres) |
+| Edificios (casas, bodegas, torres) | Por prioridad: OpenStreetMap → calco 2025 → Microsoft Global ML Building Footprints → Google Open Buildings (vía Overture). Uno de menor prioridad se descarta si pisa uno ya aceptado | Forma y sitio reales. La altura es aproximada |
+| Torres de los conjuntos nuevos (posteriores a 2023) | Calcadas a mano de Esri World Imagery (marzo 2025), corregida la inclinación de la foto | Sí, forma y sitio (±2-3 m). 129 torres, 3 en obra (Filandia), 3 naves industriales |
+| Pisos de cada torre | `src/data/pisos.json`: por zona, contando pisos en la foto oblicua | **Aproximados** (6 a 15 pisos según la zona). No se suben a OSM |
+| Granja solar (1.154 filas de paneles), subestación y 29 líneas de alta tensión | OpenStreetMap | Sí. Las torres de energía y los cables son representativos (cada vano de la línea real) |
+| Suelo: monte, potrero, tierra, agua | ESA WorldCover 2021 (celdas de 10 m) | Sí, con la resolución de 10 m. El terreno sigue plano: los cerros reales no están modelados |
+| Avisos de comercios | Overture Places (nombre y categoría, confianza ≥ 0,5) | El nombre es real; el aviso va en la fachada a la calle del edificio más cercano, y la ubicación de Overture a veces cae en el vecino |
 | Ubicación de cada conjunto | Google Maps (portería o centro del conjunto) | Sí |
-| Torres de los conjuntos nuevos (norte, occidente y sur) | Generadas en `ciudad.js` alrededor de su ubicación | **No**: la imagen de Microsoft es anterior a esos conjuntos. Son torres típicas de Guabinas (30 × 14 m, ~12 pisos), paralelas a la calle más cercana y sin pisar calles ni casas |
-| Piscinas, parqueaderos, parques infantiles, árboles, carros | Inventados con semilla fija | No (siempre salen en el mismo sitio) |
+| Piscinas, parqueaderos, parques infantiles, carros | Inventados con semilla fija | No (siempre salen en el mismo sitio) |
+| Árboles sueltos | Semilla fija, con densidad según la cobertura de WorldCover (más en el monte, casi nada en tierra) | El sitio exacto no; la densidad sí |
 
 Antes el mapa era un calco a mano de una imagen satelital y estaba corrido unos 30-40 m y girado ~8° respecto a OSM y a las huellas de Microsoft, que sí coinciden entre sí. Ahora todo usa coordenadas reales; por eso «Cómo llegar» de cada puesto también apunta al sitio correcto.
 
-**Agregar o corregir un conjunto:** en `src/data/conjuntos.json`, una línea por conjunto con `id` (sin tildes ni espacios), `nombre`, `direccion`, `lat` y `lon`. La ubicación se copia de Google Maps (clic derecho sobre la portería → las coordenadas). Si el conjunto ya sale en las huellas de Microsoft (2 o más torres a menos de 85 m), no se generan torres. Si no, se generan hasta 6.
+**Agregar o corregir un conjunto:** en `src/data/conjuntos.json`, una línea por conjunto con `id` (sin tildes ni espacios), `nombre`, `direccion`, `lat` y `lon`. La ubicación se copia de Google Maps (clic derecho sobre la portería → las coordenadas). Si hay torres reales a menos de 130 m (o una obra a menos de 250 m), no se generan torres. Si no, se generan hasta 6. Hoy los 23 conjuntos tienen torres reales.
 
-**Actualizar calles y edificios:** `npm run ciudad`. Baja OSM y Microsoft (se guardan en `scripts/.cache/`; bórrala para bajar datos nuevos) y reescribe `src/data/ciudad.json` (~45 KB comprimido). Conserva los cruces entre calles para que la ruta a pie encuentre camino. Si OSM cambia las vías del separador, el script se detiene y dice qué id buscar.
+**Actualizar calles y edificios:** `npm run ciudad`. Baja OSM, Microsoft, Google Open Buildings y Overture Places (con `duckdb`, ver el README) y el suelo de ESA WorldCover; lo guarda en `scripts/.cache/` (bórrala para bajar datos nuevos) y reescribe `src/data/ciudad.json` (~100 KB comprimido). Conserva los cruces entre calles para que la ruta a pie encuentre camino. Si OSM cambia las vías del separador, el script se detiene y dice qué id buscar.
 
 **Ruta a pie:** Dijkstra sobre las calles públicas (sin las vías internas de los conjuntos), desde la calle más cercana al conjunto hasta la entrada más cercana de la feria (primera o última carpa). Los minutos usan 75 m por minuto (4,5 km/h). El botón abre la misma ruta en Google Maps.
 
-**Créditos:** OpenStreetMap y Microsoft publican con licencia ODbL; el mapa lo indica abajo a la derecha («Mapa: © OpenStreetMap · Microsoft»). No lo quites.
+**Subir el calco a OpenStreetMap (una sola vez, con tu cuenta):**
+1. Abre JOSM → Archivo → Abrir → `scripts/trazado-2025.osm`.
+2. Agrega la capa de imagen «Esri World Imagery» y revisa que cada polígono caiga sobre su torre (Ctrl+A para verlos todos).
+3. Validación (Shift+V): corrige los avisos de edificios cruzados o duplicados antes de subir.
+4. Subir (Ctrl+Shift+↑), con comentario «Torres de Ciudad Guabinas (Yumbo) calcadas de Esri World Imagery 2025» y fuente `Esri World Imagery`. Cada polígono ya trae `source=Esri World Imagery 2025`.
+Después de subir, `npm run ciudad` toma esas torres de OSM y el calco deja de usarse para ellas (OSM tiene prioridad).
+
+**Créditos:** OpenStreetMap y Microsoft (ODbL), Google Open Buildings (CC BY 4.0), ESA WorldCover (CC BY 4.0) y Overture (CDLA Permissive 2.0). El mapa lo indica abajo a la derecha («Mapa: © OpenStreetMap · Microsoft · Google · ESA WorldCover · Overture»; en celulares angostos, abreviado). No lo quites.
 
 ## Mapa 3D realista
 
 La escena imita lo que se ve en fotos de Ciudad Guabinas (Yumbo):
 
-- **Torres** de unos 12 pisos (2,6 m por piso), blancas, con franjas verticales de color, zócalo gris, ventanas con marco blanco, columnas de balcones con baranda negra y cuarto de máquinas en la cubierta. Los bloques muy largos se parten en dos torres pegadas. Los pisos de cada torre salen de la lista `FLOORS` en `escena3d.js`: **son aproximados**, no medidos. Las 62 más cercanas a la feria se desvanecen si la tapan; las demás no (el shader tiene 64 casillas). Lejos de la feria (más de 600 m) van sin franjas ni tanques.
+- **Torres** de unos 12 pisos (2,6 m por piso), blancas, con franjas verticales de color, zócalo gris, ventanas con marco blanco, columnas de balcones con baranda negra y cuarto de máquinas en la cubierta. Los bloques muy largos se parten en dos torres pegadas. Los pisos de cada torre salen de `src/data/pisos.json` (por zona) y, si no cae en ninguna, de la lista `FLOORS` en `escena3d.js`: **son aproximados**, no medidos. Las 62 más cercanas a la feria se desvanecen si la tapan; las demás no (el shader tiene 64 casillas). Lejos de la feria (más de 600 m) van sin franjas ni tanques.
 - **Casas y bodegas** con su huella real: paredes y terraza (algunas casas con teja de barro), de 2 o 3 pisos; las bodegas de 9-11 m con techo metálico. Las zonas industriales de OSM llevan piso de concreto.
 - **Rejas negras con seto** detrás del andén, en las calles que pasan junto a las torres, con un portón cada ~60 m. No siguen los linderos reales de cada conjunto.
 - **Vías** de asfalto con pintura (bordes blancos; en la 20B carril blanco discontinuo y en las demás doble eje amarillo), sardinel y andén de losas. La pintura se corta en los cruces.
 - **Separador de la 20B** con pasto, palmas y árboles en hilera, el paseo en adoquín y la feria.
 - **Locales en el primer piso** de las torres que dan a la Carrera 20B, la Calle 8 y la Calle 9, a menos de ~420 m de la feria: vitrinas (de noche se iluminan), avisos de colores, toldos y cortinas metálicas, con andén ancho al frente. No se conectan con el interior de la torre (`SHOP_STREETS` en `escena3d.js`).
 - **Patios de los conjuntos:** piscinas con asoleadoras, parqueaderos con carros y parques infantiles en los espacios libres junto a las torres. Su ubicación es inventada.
+- **Suelo real** de ESA WorldCover: monte oscuro con copas grandes, potrero, tierra y agua, en una malla de 20 m que se funde en el borde.
+- **Granja solar** con sus filas de paneles inclinados, **subestación** (pórticos, transformadores y cerca) y **líneas de alta tensión** con torres y cables que cuelgan.
+- **Obras:** losas, columnas y una grúa donde OSM o el calco marcan construcción (Filandia).
+- **Avisos con el nombre real** de 17 comercios (Overture), en la fachada que da a la calle; color según el tipo (comida, tienda, salud y belleza, otros). De noche se iluminan.
 - **Lotes sin construir** con árboles sueltos (Yumbo es verde). Lejos de la feria los árboles son más simples y sin sombra, y hay menos carros y rejas de 5 m.
 - **Ruta a pie** del conjunto elegido hasta la feria: cinta del color de la app sobre la calle (2D y 3D).
 - **Postes de luz** cada 26-32 m, **carros parqueados** en las calles de los conjuntos y árboles en parques, andenes y zonas verdes (ubicados con una semilla fija: siempre salen en el mismo sitio).
@@ -95,11 +113,11 @@ La escena imita lo que se ve en fotos de Ciudad Guabinas (Yumbo):
 |---|---|---|
 | Draw calls por cuadro, moviendo el mapa | 646 | ~35 |
 | Draw calls con el mapa quieto | 646 cada cuadro | 0 (no redibuja) |
-| `map3d` comprimido (gzip) | ~5 KB | 20,6 KB |
+| `map3d` comprimido (gzip) | ~5 KB | 23 KB |
 | Imágenes descargadas para el 3D | 0 | 0 |
-| Armar la escena | — | ~500 ms en el computador / ~270 ms en modo celular, con toda Ciudad Guabinas (4-dic-2026) |
-| Triángulos por cuadro | — | ~400-420 mil con toda la ciudad (computador y celular) |
-| `ciudad.json` comprimido (gzip) | — | ~45 KB |
+| Armar la escena | — | ~635 ms en el computador / ~440 ms en modo celular, con suelo, granja solar y avisos (4-dic-2026, Linux) |
+| Triángulos por cuadro | — | ~570 mil en el computador / ~510 mil en el celular (vista general) |
+| `ciudad.json` comprimido (gzip) | — | ~100 KB |
 
 Cómo se logra:
 - Todo lo que no se mueve (torres, vías, carpas, tarima) se une en pocas mallas con colores por vértice; lo repetido (rejas, setos, postes, árboles, carros) usa `InstancedMesh`.

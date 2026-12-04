@@ -21,3 +21,4 @@ REVISAR-INSCRITOS.md
 
 # Descargas de scripts/importar-ciudad.py (OSM y Microsoft): se vuelven a bajar solas
 scripts/.cache/
+scripts/.venv/

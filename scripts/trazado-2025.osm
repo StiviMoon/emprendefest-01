@@ -1,0 +1,1761 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="feria-guabinas" upload="true">
+  <node id="-1" action="modify" visible="true" lat="3.5664542" lon="-76.5030242" />
+  <node id="-2" action="modify" visible="true" lat="3.5664440" lon="-76.5026347" />
+  <node id="-3" action="modify" visible="true" lat="3.5663237" lon="-76.5026378" />
+  <node id="-4" action="modify" visible="true" lat="3.5663339" lon="-76.5030274" />
+  <node id="-5" action="modify" visible="true" lat="3.5664433" lon="-76.5026345" />
+  <node id="-6" action="modify" visible="true" lat="3.5664331" lon="-76.5022449" />
+  <node id="-7" action="modify" visible="true" lat="3.5663129" lon="-76.5022481" />
+  <node id="-8" action="modify" visible="true" lat="3.5663231" lon="-76.5026376" />
+  <node id="-9" action="modify" visible="true" lat="3.5662460" lon="-76.5030697" />
+  <node id="-10" action="modify" visible="true" lat="3.5662380" lon="-76.5026728" />
+  <node id="-11" action="modify" visible="true" lat="3.5661195" lon="-76.5026752" />
+  <node id="-12" action="modify" visible="true" lat="3.5661275" lon="-76.5030720" />
+  <node id="-13" action="modify" visible="true" lat="3.5662378" lon="-76.5026727" />
+  <node id="-14" action="modify" visible="true" lat="3.5662298" lon="-76.5022759" />
+  <node id="-15" action="modify" visible="true" lat="3.5661114" lon="-76.5022783" />
+  <node id="-16" action="modify" visible="true" lat="3.5661194" lon="-76.5026751" />
+  <node id="-17" action="modify" visible="true" lat="3.5660468" lon="-76.5030243" />
+  <node id="-18" action="modify" visible="true" lat="3.5660338" lon="-76.5026267" />
+  <node id="-19" action="modify" visible="true" lat="3.5659172" lon="-76.5026305" />
+  <node id="-20" action="modify" visible="true" lat="3.5659302" lon="-76.5030281" />
+  <node id="-21" action="modify" visible="true" lat="3.5660332" lon="-76.5026265" />
+  <node id="-22" action="modify" visible="true" lat="3.5660202" lon="-76.5022289" />
+  <node id="-23" action="modify" visible="true" lat="3.5659036" lon="-76.5022327" />
+  <node id="-24" action="modify" visible="true" lat="3.5659166" lon="-76.5026303" />
+  <node id="-25" action="modify" visible="true" lat="3.5656008" lon="-76.5017815" />
+  <node id="-26" action="modify" visible="true" lat="3.5656117" lon="-76.5021701" />
+  <node id="-27" action="modify" visible="true" lat="3.5657301" lon="-76.5021669" />
+  <node id="-28" action="modify" visible="true" lat="3.5657192" lon="-76.5017782" />
+  <node id="-29" action="modify" visible="true" lat="3.5656117" lon="-76.5021694" />
+  <node id="-30" action="modify" visible="true" lat="3.5656225" lon="-76.5025581" />
+  <node id="-31" action="modify" visible="true" lat="3.5657409" lon="-76.5025548" />
+  <node id="-32" action="modify" visible="true" lat="3.5657301" lon="-76.5021661" />
+  <node id="-33" action="modify" visible="true" lat="3.5656225" lon="-76.5025582" />
+  <node id="-34" action="modify" visible="true" lat="3.5656334" lon="-76.5029469" />
+  <node id="-35" action="modify" visible="true" lat="3.5657518" lon="-76.5029436" />
+  <node id="-36" action="modify" visible="true" lat="3.5657409" lon="-76.5025549" />
+  <node id="-37" action="modify" visible="true" lat="3.5654231" lon="-76.5020986" />
+  <node id="-38" action="modify" visible="true" lat="3.5654339" lon="-76.5024828" />
+  <node id="-39" action="modify" visible="true" lat="3.5655406" lon="-76.5024798" />
+  <node id="-40" action="modify" visible="true" lat="3.5655298" lon="-76.5020956" />
+  <node id="-41" action="modify" visible="true" lat="3.5654340" lon="-76.5024820" />
+  <node id="-42" action="modify" visible="true" lat="3.5654448" lon="-76.5028662" />
+  <node id="-43" action="modify" visible="true" lat="3.5655515" lon="-76.5028632" />
+  <node id="-44" action="modify" visible="true" lat="3.5655406" lon="-76.5024790" />
+  <node id="-45" action="modify" visible="true" lat="3.5665487" lon="-76.5021355" />
+  <node id="-46" action="modify" visible="true" lat="3.5665191" lon="-76.5017595" />
+  <node id="-47" action="modify" visible="true" lat="3.5664118" lon="-76.5017679" />
+  <node id="-48" action="modify" visible="true" lat="3.5664415" lon="-76.5021438" />
+  <node id="-49" action="modify" visible="true" lat="3.5663951" lon="-76.5009073" />
+  <node id="-50" action="modify" visible="true" lat="3.5664046" lon="-76.5013014" />
+  <node id="-51" action="modify" visible="true" lat="3.5665257" lon="-76.5012985" />
+  <node id="-52" action="modify" visible="true" lat="3.5665162" lon="-76.5009044" />
+  <node id="-53" action="modify" visible="true" lat="3.5664041" lon="-76.5013015" />
+  <node id="-54" action="modify" visible="true" lat="3.5664136" lon="-76.5016956" />
+  <node id="-55" action="modify" visible="true" lat="3.5665348" lon="-76.5016928" />
+  <node id="-56" action="modify" visible="true" lat="3.5665253" lon="-76.5012986" />
+  <node id="-57" action="modify" visible="true" lat="3.5663423" lon="-76.5016432" />
+  <node id="-58" action="modify" visible="true" lat="3.5663388" lon="-76.5013066" />
+  <node id="-59" action="modify" visible="true" lat="3.5662203" lon="-76.5013079" />
+  <node id="-60" action="modify" visible="true" lat="3.5662239" lon="-76.5016445" />
+  <node id="-61" action="modify" visible="true" lat="3.5663387" lon="-76.5013075" />
+  <node id="-62" action="modify" visible="true" lat="3.5663351" lon="-76.5009709" />
+  <node id="-63" action="modify" visible="true" lat="3.5662167" lon="-76.5009722" />
+  <node id="-64" action="modify" visible="true" lat="3.5662203" lon="-76.5013088" />
+  <node id="-65" action="modify" visible="true" lat="3.5663351" lon="-76.5009709" />
+  <node id="-66" action="modify" visible="true" lat="3.5663315" lon="-76.5006343" />
+  <node id="-67" action="modify" visible="true" lat="3.5662131" lon="-76.5006355" />
+  <node id="-68" action="modify" visible="true" lat="3.5662166" lon="-76.5009721" />
+  <node id="-69" action="modify" visible="true" lat="3.5659942" lon="-76.5016162" />
+  <node id="-70" action="modify" visible="true" lat="3.5659906" lon="-76.5012778" />
+  <node id="-71" action="modify" visible="true" lat="3.5658721" lon="-76.5012791" />
+  <node id="-72" action="modify" visible="true" lat="3.5658757" lon="-76.5016175" />
+  <node id="-73" action="modify" visible="true" lat="3.5659905" lon="-76.5012787" />
+  <node id="-74" action="modify" visible="true" lat="3.5659870" lon="-76.5009403" />
+  <node id="-75" action="modify" visible="true" lat="3.5658685" lon="-76.5009415" />
+  <node id="-76" action="modify" visible="true" lat="3.5658721" lon="-76.5012799" />
+  <node id="-77" action="modify" visible="true" lat="3.5659869" lon="-76.5009403" />
+  <node id="-78" action="modify" visible="true" lat="3.5659834" lon="-76.5006019" />
+  <node id="-79" action="modify" visible="true" lat="3.5658649" lon="-76.5006031" />
+  <node id="-80" action="modify" visible="true" lat="3.5658685" lon="-76.5009415" />
+  <node id="-81" action="modify" visible="true" lat="3.5657961" lon="-76.5013918" />
+  <node id="-82" action="modify" visible="true" lat="3.5657961" lon="-76.5009922" />
+  <node id="-83" action="modify" visible="true" lat="3.5656777" lon="-76.5009922" />
+  <node id="-84" action="modify" visible="true" lat="3.5656777" lon="-76.5013918" />
+  <node id="-85" action="modify" visible="true" lat="3.5657961" lon="-76.5009922" />
+  <node id="-86" action="modify" visible="true" lat="3.5657961" lon="-76.5005926" />
+  <node id="-87" action="modify" visible="true" lat="3.5656777" lon="-76.5005926" />
+  <node id="-88" action="modify" visible="true" lat="3.5656777" lon="-76.5009922" />
+  <node id="-89" action="modify" visible="true" lat="3.5655121" lon="-76.5015688" />
+  <node id="-90" action="modify" visible="true" lat="3.5655104" lon="-76.5012322" />
+  <node id="-91" action="modify" visible="true" lat="3.5653919" lon="-76.5012328" />
+  <node id="-92" action="modify" visible="true" lat="3.5653937" lon="-76.5015695" />
+  <node id="-93" action="modify" visible="true" lat="3.5655103" lon="-76.5012322" />
+  <node id="-94" action="modify" visible="true" lat="3.5655085" lon="-76.5008956" />
+  <node id="-95" action="modify" visible="true" lat="3.5653901" lon="-76.5008962" />
+  <node id="-96" action="modify" visible="true" lat="3.5653919" lon="-76.5012328" />
+  <node id="-97" action="modify" visible="true" lat="3.5655085" lon="-76.5008965" />
+  <node id="-98" action="modify" visible="true" lat="3.5655067" lon="-76.5005599" />
+  <node id="-99" action="modify" visible="true" lat="3.5653883" lon="-76.5005605" />
+  <node id="-100" action="modify" visible="true" lat="3.5653901" lon="-76.5008971" />
+  <node id="-101" action="modify" visible="true" lat="3.5651802" lon="-76.5025606" />
+  <node id="-102" action="modify" visible="true" lat="3.5651802" lon="-76.5021636" />
+  <node id="-103" action="modify" visible="true" lat="3.5650618" lon="-76.5021636" />
+  <node id="-104" action="modify" visible="true" lat="3.5650618" lon="-76.5025606" />
+  <node id="-105" action="modify" visible="true" lat="3.5651802" lon="-76.5021636" />
+  <node id="-106" action="modify" visible="true" lat="3.5651802" lon="-76.5017667" />
+  <node id="-107" action="modify" visible="true" lat="3.5650618" lon="-76.5017667" />
+  <node id="-108" action="modify" visible="true" lat="3.5650618" lon="-76.5021636" />
+  <node id="-109" action="modify" visible="true" lat="3.5651585" lon="-76.5017298" />
+  <node id="-110" action="modify" visible="true" lat="3.5651585" lon="-76.5013329" />
+  <node id="-111" action="modify" visible="true" lat="3.5650401" lon="-76.5013329" />
+  <node id="-112" action="modify" visible="true" lat="3.5650401" lon="-76.5017298" />
+  <node id="-113" action="modify" visible="true" lat="3.5651585" lon="-76.5013329" />
+  <node id="-114" action="modify" visible="true" lat="3.5651585" lon="-76.5009360" />
+  <node id="-115" action="modify" visible="true" lat="3.5650401" lon="-76.5009360" />
+  <node id="-116" action="modify" visible="true" lat="3.5650401" lon="-76.5013329" />
+  <node id="-117" action="modify" visible="true" lat="3.5652020" lon="-76.5026308" />
+  <node id="-118" action="modify" visible="true" lat="3.5648429" lon="-76.5026308" />
+  <node id="-119" action="modify" visible="true" lat="3.5648429" lon="-76.5028135" />
+  <node id="-120" action="modify" visible="true" lat="3.5652020" lon="-76.5028135" />
+  <node id="-121" action="modify" visible="true" lat="3.5649071" lon="-76.5024912" />
+  <node id="-122" action="modify" visible="true" lat="3.5649071" lon="-76.5021159" />
+  <node id="-123" action="modify" visible="true" lat="3.5647887" lon="-76.5021159" />
+  <node id="-124" action="modify" visible="true" lat="3.5647887" lon="-76.5024912" />
+  <node id="-125" action="modify" visible="true" lat="3.5649605" lon="-76.5019170" />
+  <node id="-126" action="modify" visible="true" lat="3.5646123" lon="-76.5019170" />
+  <node id="-127" action="modify" visible="true" lat="3.5646123" lon="-76.5020997" />
+  <node id="-128" action="modify" visible="true" lat="3.5649605" lon="-76.5020997" />
+  <node id="-129" action="modify" visible="true" lat="3.5647995" lon="-76.5024809" />
+  <node id="-130" action="modify" visible="true" lat="3.5644513" lon="-76.5024809" />
+  <node id="-131" action="modify" visible="true" lat="3.5644513" lon="-76.5026951" />
+  <node id="-132" action="modify" visible="true" lat="3.5647995" lon="-76.5026951" />
+  <node id="-133" action="modify" visible="true" lat="3.5647353" lon="-76.5022599" />
+  <node id="-134" action="modify" visible="true" lat="3.5643980" lon="-76.5022599" />
+  <node id="-135" action="modify" visible="true" lat="3.5643980" lon="-76.5024534" />
+  <node id="-136" action="modify" visible="true" lat="3.5647353" lon="-76.5024534" />
+  <node id="-137" action="modify" visible="true" lat="3.5647353" lon="-76.5020673" />
+  <node id="-138" action="modify" visible="true" lat="3.5643871" lon="-76.5020673" />
+  <node id="-139" action="modify" visible="true" lat="3.5643871" lon="-76.5022500" />
+  <node id="-140" action="modify" visible="true" lat="3.5647353" lon="-76.5022500" />
+  <node id="-141" action="modify" visible="true" lat="3.5630602" lon="-76.5049838" />
+  <node id="-142" action="modify" visible="true" lat="3.5633858" lon="-76.5048207" />
+  <node id="-143" action="modify" visible="true" lat="3.5633382" lon="-76.5047266" />
+  <node id="-144" action="modify" visible="true" lat="3.5630127" lon="-76.5048897" />
+  <node id="-145" action="modify" visible="true" lat="3.5630040" lon="-76.5048109" />
+  <node id="-146" action="modify" visible="true" lat="3.5632608" lon="-76.5045536" />
+  <node id="-147" action="modify" visible="true" lat="3.5631883" lon="-76.5044819" />
+  <node id="-148" action="modify" visible="true" lat="3.5629315" lon="-76.5047392" />
+  <node id="-149" action="modify" visible="true" lat="3.5629910" lon="-76.5041971" />
+  <node id="-150" action="modify" visible="true" lat="3.5627727" lon="-76.5044853" />
+  <node id="-151" action="modify" visible="true" lat="3.5628594" lon="-76.5045503" />
+  <node id="-152" action="modify" visible="true" lat="3.5630777" lon="-76.5042621" />
+  <node id="-153" action="modify" visible="true" lat="3.5617393" lon="-76.5048332" />
+  <node id="-154" action="modify" visible="true" lat="3.5618388" lon="-76.5052009" />
+  <node id="-155" action="modify" visible="true" lat="3.5619785" lon="-76.5051634" />
+  <node id="-156" action="modify" visible="true" lat="3.5618791" lon="-76.5047958" />
+  <node id="-157" action="modify" visible="true" lat="3.5618388" lon="-76.5052005" />
+  <node id="-158" action="modify" visible="true" lat="3.5619383" lon="-76.5055681" />
+  <node id="-159" action="modify" visible="true" lat="3.5620780" lon="-76.5055306" />
+  <node id="-160" action="modify" visible="true" lat="3.5619785" lon="-76.5051630" />
+  <node id="-161" action="modify" visible="true" lat="3.5619810" lon="-76.5051439" />
+  <node id="-162" action="modify" visible="true" lat="3.5618408" lon="-76.5048198" />
+  <node id="-163" action="modify" visible="true" lat="3.5617387" lon="-76.5048636" />
+  <node id="-164" action="modify" visible="true" lat="3.5618788" lon="-76.5051876" />
+  <node id="-165" action="modify" visible="true" lat="3.5621192" lon="-76.5044789" />
+  <node id="-166" action="modify" visible="true" lat="3.5624489" lon="-76.5044081" />
+  <node id="-167" action="modify" visible="true" lat="3.5624253" lon="-76.5042990" />
+  <node id="-168" action="modify" visible="true" lat="3.5620955" lon="-76.5043698" />
+  <node id="-169" action="modify" visible="true" lat="3.5634936" lon="-76.5047337" />
+  <node id="-170" action="modify" visible="true" lat="3.5634936" lon="-76.5044763" />
+  <node id="-171" action="modify" visible="true" lat="3.5633968" lon="-76.5044763" />
+  <node id="-172" action="modify" visible="true" lat="3.5633968" lon="-76.5047337" />
+  <node id="-173" action="modify" visible="true" lat="3.5634773" lon="-76.5042774" />
+  <node id="-174" action="modify" visible="true" lat="3.5634773" lon="-76.5040632" />
+  <node id="-175" action="modify" visible="true" lat="3.5633806" lon="-76.5040632" />
+  <node id="-176" action="modify" visible="true" lat="3.5633806" lon="-76.5042774" />
+  <node id="-177" action="modify" visible="true" lat="3.5634773" lon="-76.5040632" />
+  <node id="-178" action="modify" visible="true" lat="3.5634773" lon="-76.5038490" />
+  <node id="-179" action="modify" visible="true" lat="3.5633806" lon="-76.5038490" />
+  <node id="-180" action="modify" visible="true" lat="3.5633806" lon="-76.5040632" />
+  <node id="-181" action="modify" visible="true" lat="3.5634827" lon="-76.5036978" />
+  <node id="-182" action="modify" visible="true" lat="3.5634827" lon="-76.5034835" />
+  <node id="-183" action="modify" visible="true" lat="3.5633860" lon="-76.5034835" />
+  <node id="-184" action="modify" visible="true" lat="3.5633860" lon="-76.5036978" />
+  <node id="-185" action="modify" visible="true" lat="3.5632847" lon="-76.5036339" />
+  <node id="-186" action="modify" visible="true" lat="3.5632847" lon="-76.5034196" />
+  <node id="-187" action="modify" visible="true" lat="3.5631879" lon="-76.5034196" />
+  <node id="-188" action="modify" visible="true" lat="3.5631879" lon="-76.5036339" />
+  <node id="-189" action="modify" visible="true" lat="3.5631083" lon="-76.5040362" />
+  <node id="-190" action="modify" visible="true" lat="3.5631083" lon="-76.5038220" />
+  <node id="-191" action="modify" visible="true" lat="3.5630116" lon="-76.5038220" />
+  <node id="-192" action="modify" visible="true" lat="3.5630116" lon="-76.5040362" />
+  <node id="-193" action="modify" visible="true" lat="3.5631083" lon="-76.5038211" />
+  <node id="-194" action="modify" visible="true" lat="3.5631083" lon="-76.5036069" />
+  <node id="-195" action="modify" visible="true" lat="3.5630116" lon="-76.5036069" />
+  <node id="-196" action="modify" visible="true" lat="3.5630116" lon="-76.5038211" />
+  <node id="-197" action="modify" visible="true" lat="3.5630278" lon="-76.5035907" />
+  <node id="-198" action="modify" visible="true" lat="3.5630278" lon="-76.5033656" />
+  <node id="-199" action="modify" visible="true" lat="3.5629311" lon="-76.5033656" />
+  <node id="-200" action="modify" visible="true" lat="3.5629311" lon="-76.5035907" />
+  <node id="-201" action="modify" visible="true" lat="3.5628298" lon="-76.5040740" />
+  <node id="-202" action="modify" visible="true" lat="3.5628298" lon="-76.5038544" />
+  <node id="-203" action="modify" visible="true" lat="3.5627330" lon="-76.5038544" />
+  <node id="-204" action="modify" visible="true" lat="3.5627330" lon="-76.5040740" />
+  <node id="-205" action="modify" visible="true" lat="3.5628298" lon="-76.5038535" />
+  <node id="-206" action="modify" visible="true" lat="3.5628298" lon="-76.5036339" />
+  <node id="-207" action="modify" visible="true" lat="3.5627330" lon="-76.5036339" />
+  <node id="-208" action="modify" visible="true" lat="3.5627330" lon="-76.5038535" />
+  <node id="-209" action="modify" visible="true" lat="3.5630751" lon="-76.5050109" />
+  <node id="-210" action="modify" visible="true" lat="3.5632464" lon="-76.5048768" />
+  <node id="-211" action="modify" visible="true" lat="3.5631732" lon="-76.5047841" />
+  <node id="-212" action="modify" visible="true" lat="3.5630019" lon="-76.5049182" />
+  <node id="-213" action="modify" visible="true" lat="3.5628831" lon="-76.5050663" />
+  <node id="-214" action="modify" visible="true" lat="3.5627122" lon="-76.5050663" />
+  <node id="-215" action="modify" visible="true" lat="3.5627122" lon="-76.5052274" />
+  <node id="-216" action="modify" visible="true" lat="3.5628831" lon="-76.5052274" />
+  <node id="-217" action="modify" visible="true" lat="3.5626693" lon="-76.5051464" />
+  <node id="-218" action="modify" visible="true" lat="3.5625029" lon="-76.5051464" />
+  <node id="-219" action="modify" visible="true" lat="3.5625029" lon="-76.5053075" />
+  <node id="-220" action="modify" visible="true" lat="3.5626693" lon="-76.5053075" />
+  <node id="-221" action="modify" visible="true" lat="3.5625029" lon="-76.5051464" />
+  <node id="-222" action="modify" visible="true" lat="3.5623365" lon="-76.5051464" />
+  <node id="-223" action="modify" visible="true" lat="3.5623365" lon="-76.5053075" />
+  <node id="-224" action="modify" visible="true" lat="3.5625029" lon="-76.5053075" />
+  <node id="-225" action="modify" visible="true" lat="3.5627384" lon="-76.5047981" />
+  <node id="-226" action="modify" visible="true" lat="3.5625512" lon="-76.5047981" />
+  <node id="-227" action="modify" visible="true" lat="3.5625512" lon="-76.5049592" />
+  <node id="-228" action="modify" visible="true" lat="3.5627384" lon="-76.5049592" />
+  <node id="-229" action="modify" visible="true" lat="3.5625246" lon="-76.5048512" />
+  <node id="-230" action="modify" visible="true" lat="3.5623455" lon="-76.5048512" />
+  <node id="-231" action="modify" visible="true" lat="3.5623455" lon="-76.5050123" />
+  <node id="-232" action="modify" visible="true" lat="3.5625246" lon="-76.5050123" />
+  <node id="-233" action="modify" visible="true" lat="3.5623446" lon="-76.5048512" />
+  <node id="-234" action="modify" visible="true" lat="3.5621655" lon="-76.5048512" />
+  <node id="-235" action="modify" visible="true" lat="3.5621655" lon="-76.5050123" />
+  <node id="-236" action="modify" visible="true" lat="3.5623446" lon="-76.5050123" />
+  <node id="-237" action="modify" visible="true" lat="3.5625937" lon="-76.5045136" />
+  <node id="-238" action="modify" visible="true" lat="3.5624174" lon="-76.5045136" />
+  <node id="-239" action="modify" visible="true" lat="3.5624174" lon="-76.5046748" />
+  <node id="-240" action="modify" visible="true" lat="3.5625937" lon="-76.5046748" />
+  <node id="-241" action="modify" visible="true" lat="3.5620686" lon="-76.5044767" />
+  <node id="-242" action="modify" visible="true" lat="3.5617579" lon="-76.5045142" />
+  <node id="-243" action="modify" visible="true" lat="3.5617814" lon="-76.5047063" />
+  <node id="-244" action="modify" visible="true" lat="3.5620920" lon="-76.5046688" />
+  <node id="-245" action="modify" visible="true" lat="3.5548682" lon="-76.5049803" />
+  <node id="-246" action="modify" visible="true" lat="3.5546999" lon="-76.5049803" />
+  <node id="-247" action="modify" visible="true" lat="3.5546999" lon="-76.5051945" />
+  <node id="-248" action="modify" visible="true" lat="3.5548682" lon="-76.5051945" />
+  <node id="-249" action="modify" visible="true" lat="3.5546990" lon="-76.5049803" />
+  <node id="-250" action="modify" visible="true" lat="3.5545308" lon="-76.5049803" />
+  <node id="-251" action="modify" visible="true" lat="3.5545308" lon="-76.5051945" />
+  <node id="-252" action="modify" visible="true" lat="3.5546990" lon="-76.5051945" />
+  <node id="-253" action="modify" visible="true" lat="3.5553389" lon="-76.5045303" />
+  <node id="-254" action="modify" visible="true" lat="3.5551571" lon="-76.5045303" />
+  <node id="-255" action="modify" visible="true" lat="3.5551571" lon="-76.5047445" />
+  <node id="-256" action="modify" visible="true" lat="3.5553389" lon="-76.5047445" />
+  <node id="-257" action="modify" visible="true" lat="3.5551571" lon="-76.5045303" />
+  <node id="-258" action="modify" visible="true" lat="3.5549753" lon="-76.5045303" />
+  <node id="-259" action="modify" visible="true" lat="3.5549753" lon="-76.5047445" />
+  <node id="-260" action="modify" visible="true" lat="3.5551571" lon="-76.5047445" />
+  <node id="-261" action="modify" visible="true" lat="3.5544132" lon="-76.5051508" />
+  <node id="-262" action="modify" visible="true" lat="3.5544266" lon="-76.5049298" />
+  <node id="-263" action="modify" visible="true" lat="3.5542867" lon="-76.5049214" />
+  <node id="-264" action="modify" visible="true" lat="3.5542733" lon="-76.5051424" />
+  <node id="-265" action="modify" visible="true" lat="3.5544268" lon="-76.5049294" />
+  <node id="-266" action="modify" visible="true" lat="3.5544402" lon="-76.5047084" />
+  <node id="-267" action="modify" visible="true" lat="3.5543002" lon="-76.5047000" />
+  <node id="-268" action="modify" visible="true" lat="3.5542869" lon="-76.5049210" />
+  <node id="-269" action="modify" visible="true" lat="3.5544404" lon="-76.5047080" />
+  <node id="-270" action="modify" visible="true" lat="3.5544537" lon="-76.5044870" />
+  <node id="-271" action="modify" visible="true" lat="3.5543138" lon="-76.5044786" />
+  <node id="-272" action="modify" visible="true" lat="3.5543004" lon="-76.5046996" />
+  <node id="-273" action="modify" visible="true" lat="3.5544530" lon="-76.5044866" />
+  <node id="-274" action="modify" visible="true" lat="3.5544664" lon="-76.5042656" />
+  <node id="-275" action="modify" visible="true" lat="3.5543265" lon="-76.5042572" />
+  <node id="-276" action="modify" visible="true" lat="3.5543131" lon="-76.5044782" />
+  <node id="-277" action="modify" visible="true" lat="3.5545990" lon="-76.5042272" />
+  <node id="-278" action="modify" visible="true" lat="3.5546579" lon="-76.5039858" />
+  <node id="-279" action="modify" visible="true" lat="3.5545006" lon="-76.5039478" />
+  <node id="-280" action="modify" visible="true" lat="3.5544417" lon="-76.5041892" />
+  <node id="-281" action="modify" visible="true" lat="3.5546578" lon="-76.5039851" />
+  <node id="-282" action="modify" visible="true" lat="3.5547167" lon="-76.5037437" />
+  <node id="-283" action="modify" visible="true" lat="3.5545594" lon="-76.5037057" />
+  <node id="-284" action="modify" visible="true" lat="3.5545005" lon="-76.5039471" />
+  <node id="-285" action="modify" visible="true" lat="3.5543838" lon="-76.5031537" />
+  <node id="-286" action="modify" visible="true" lat="3.5544454" lon="-76.5029391" />
+  <node id="-287" action="modify" visible="true" lat="3.5543106" lon="-76.5029008" />
+  <node id="-288" action="modify" visible="true" lat="3.5542490" lon="-76.5031154" />
+  <node id="-289" action="modify" visible="true" lat="3.5544453" lon="-76.5029395" />
+  <node id="-290" action="modify" visible="true" lat="3.5545069" lon="-76.5027249" />
+  <node id="-291" action="modify" visible="true" lat="3.5543721" lon="-76.5026865" />
+  <node id="-292" action="modify" visible="true" lat="3.5543105" lon="-76.5029012" />
+  <node id="-293" action="modify" visible="true" lat="3.5545068" lon="-76.5027244" />
+  <node id="-294" action="modify" visible="true" lat="3.5545684" lon="-76.5025097" />
+  <node id="-295" action="modify" visible="true" lat="3.5544336" lon="-76.5024714" />
+  <node id="-296" action="modify" visible="true" lat="3.5543720" lon="-76.5026861" />
+  <node id="-297" action="modify" visible="true" lat="3.5545683" lon="-76.5025102" />
+  <node id="-298" action="modify" visible="true" lat="3.5546299" lon="-76.5022955" />
+  <node id="-299" action="modify" visible="true" lat="3.5544951" lon="-76.5022572" />
+  <node id="-300" action="modify" visible="true" lat="3.5544335" lon="-76.5024719" />
+  <node id="-301" action="modify" visible="true" lat="3.5543594" lon="-76.5022230" />
+  <node id="-302" action="modify" visible="true" lat="3.5541722" lon="-76.5022230" />
+  <node id="-303" action="modify" visible="true" lat="3.5541722" lon="-76.5023841" />
+  <node id="-304" action="modify" visible="true" lat="3.5543594" lon="-76.5023841" />
+  <node id="-305" action="modify" visible="true" lat="3.5541722" lon="-76.5022230" />
+  <node id="-306" action="modify" visible="true" lat="3.5539850" lon="-76.5022230" />
+  <node id="-307" action="modify" visible="true" lat="3.5539850" lon="-76.5023841" />
+  <node id="-308" action="modify" visible="true" lat="3.5541722" lon="-76.5023841" />
+  <node id="-309" action="modify" visible="true" lat="3.5540725" lon="-76.5031931" />
+  <node id="-310" action="modify" visible="true" lat="3.5539360" lon="-76.5030429" />
+  <node id="-311" action="modify" visible="true" lat="3.5537918" lon="-76.5031728" />
+  <node id="-312" action="modify" visible="true" lat="3.5539283" lon="-76.5033229" />
+  <node id="-313" action="modify" visible="true" lat="3.5539359" lon="-76.5030428" />
+  <node id="-314" action="modify" visible="true" lat="3.5537994" lon="-76.5028926" />
+  <node id="-315" action="modify" visible="true" lat="3.5536552" lon="-76.5030224" />
+  <node id="-316" action="modify" visible="true" lat="3.5537917" lon="-76.5031726" />
+  <node id="-317" action="modify" visible="true" lat="3.5536411" lon="-76.5025874" />
+  <node id="-318" action="modify" visible="true" lat="3.5537751" lon="-76.5025069" />
+  <node id="-319" action="modify" visible="true" lat="3.5536914" lon="-76.5023690" />
+  <node id="-320" action="modify" visible="true" lat="3.5535574" lon="-76.5024495" />
+  <node id="-321" action="modify" visible="true" lat="3.5537750" lon="-76.5025064" />
+  <node id="-322" action="modify" visible="true" lat="3.5539089" lon="-76.5024259" />
+  <node id="-323" action="modify" visible="true" lat="3.5538252" lon="-76.5022880" />
+  <node id="-324" action="modify" visible="true" lat="3.5536913" lon="-76.5023685" />
+  <node id="-325" action="modify" visible="true" lat="3.5536784" lon="-76.5052847" />
+  <node id="-326" action="modify" visible="true" lat="3.5536382" lon="-76.5050633" />
+  <node id="-327" action="modify" visible="true" lat="3.5535003" lon="-76.5050881" />
+  <node id="-328" action="modify" visible="true" lat="3.5535405" lon="-76.5053095" />
+  <node id="-329" action="modify" visible="true" lat="3.5536386" lon="-76.5050633" />
+  <node id="-330" action="modify" visible="true" lat="3.5535985" lon="-76.5048419" />
+  <node id="-331" action="modify" visible="true" lat="3.5534605" lon="-76.5048667" />
+  <node id="-332" action="modify" visible="true" lat="3.5535007" lon="-76.5050881" />
+  <node id="-333" action="modify" visible="true" lat="3.5535989" lon="-76.5048419" />
+  <node id="-334" action="modify" visible="true" lat="3.5535587" lon="-76.5046205" />
+  <node id="-335" action="modify" visible="true" lat="3.5534207" lon="-76.5046453" />
+  <node id="-336" action="modify" visible="true" lat="3.5534609" lon="-76.5048667" />
+  <node id="-337" action="modify" visible="true" lat="3.5535582" lon="-76.5046205" />
+  <node id="-338" action="modify" visible="true" lat="3.5535180" lon="-76.5043991" />
+  <node id="-339" action="modify" visible="true" lat="3.5533800" lon="-76.5044239" />
+  <node id="-340" action="modify" visible="true" lat="3.5534202" lon="-76.5046453" />
+  <node id="-341" action="modify" visible="true" lat="3.5533150" lon="-76.5053149" />
+  <node id="-342" action="modify" visible="true" lat="3.5532829" lon="-76.5050604" />
+  <node id="-343" action="modify" visible="true" lat="3.5531438" lon="-76.5050778" />
+  <node id="-344" action="modify" visible="true" lat="3.5531759" lon="-76.5053323" />
+  <node id="-345" action="modify" visible="true" lat="3.5532834" lon="-76.5050602" />
+  <node id="-346" action="modify" visible="true" lat="3.5532513" lon="-76.5048057" />
+  <node id="-347" action="modify" visible="true" lat="3.5531122" lon="-76.5048230" />
+  <node id="-348" action="modify" visible="true" lat="3.5531443" lon="-76.5050776" />
+  <node id="-349" action="modify" visible="true" lat="3.5531044" lon="-76.5045687" />
+  <node id="-350" action="modify" visible="true" lat="3.5532248" lon="-76.5043677" />
+  <node id="-351" action="modify" visible="true" lat="3.5530578" lon="-76.5042686" />
+  <node id="-352" action="modify" visible="true" lat="3.5529374" lon="-76.5044697" />
+  <node id="-353" action="modify" visible="true" lat="3.5532247" lon="-76.5043671" />
+  <node id="-354" action="modify" visible="true" lat="3.5533451" lon="-76.5041661" />
+  <node id="-355" action="modify" visible="true" lat="3.5531781" lon="-76.5040670" />
+  <node id="-356" action="modify" visible="true" lat="3.5530577" lon="-76.5042681" />
+  <node id="-357" action="modify" visible="true" lat="3.5538826" lon="-76.5043308" />
+  <node id="-358" action="modify" visible="true" lat="3.5538451" lon="-76.5041025" />
+  <node id="-359" action="modify" visible="true" lat="3.5537067" lon="-76.5041250" />
+  <node id="-360" action="modify" visible="true" lat="3.5537443" lon="-76.5043533" />
+  <node id="-361" action="modify" visible="true" lat="3.5538446" lon="-76.5041030" />
+  <node id="-362" action="modify" visible="true" lat="3.5538071" lon="-76.5038748" />
+  <node id="-363" action="modify" visible="true" lat="3.5536687" lon="-76.5038973" />
+  <node id="-364" action="modify" visible="true" lat="3.5537063" lon="-76.5041256" />
+  <node id="-365" action="modify" visible="true" lat="3.5538075" lon="-76.5038744" />
+  <node id="-366" action="modify" visible="true" lat="3.5537700" lon="-76.5036462" />
+  <node id="-367" action="modify" visible="true" lat="3.5536317" lon="-76.5036687" />
+  <node id="-368" action="modify" visible="true" lat="3.5536692" lon="-76.5038970" />
+  <node id="-369" action="modify" visible="true" lat="3.5537705" lon="-76.5036467" />
+  <node id="-370" action="modify" visible="true" lat="3.5537329" lon="-76.5034184" />
+  <node id="-371" action="modify" visible="true" lat="3.5535946" lon="-76.5034410" />
+  <node id="-372" action="modify" visible="true" lat="3.5536321" lon="-76.5036693" />
+  <node id="-373" action="modify" visible="true" lat="3.5535008" lon="-76.5039786" />
+  <node id="-374" action="modify" visible="true" lat="3.5533748" lon="-76.5038094" />
+  <node id="-375" action="modify" visible="true" lat="3.5532186" lon="-76.5039246" />
+  <node id="-376" action="modify" visible="true" lat="3.5533445" lon="-76.5040938" />
+  <node id="-377" action="modify" visible="true" lat="3.5533751" lon="-76.5038094" />
+  <node id="-378" action="modify" visible="true" lat="3.5532491" lon="-76.5036401" />
+  <node id="-379" action="modify" visible="true" lat="3.5530928" lon="-76.5037554" />
+  <node id="-380" action="modify" visible="true" lat="3.5532188" lon="-76.5039246" />
+  <node id="-381" action="modify" visible="true" lat="3.5531368" lon="-76.5035401" />
+  <node id="-382" action="modify" visible="true" lat="3.5530216" lon="-76.5032986" />
+  <node id="-383" action="modify" visible="true" lat="3.5528753" lon="-76.5033676" />
+  <node id="-384" action="modify" visible="true" lat="3.5529905" lon="-76.5036091" />
+  <node id="-385" action="modify" visible="true" lat="3.5530219" lon="-76.5032988" />
+  <node id="-386" action="modify" visible="true" lat="3.5529067" lon="-76.5030573" />
+  <node id="-387" action="modify" visible="true" lat="3.5527605" lon="-76.5031264" />
+  <node id="-388" action="modify" visible="true" lat="3.5528756" lon="-76.5033679" />
+  <node id="-389" action="modify" visible="true" lat="3.5533910" lon="-76.5029422" />
+  <node id="-390" action="modify" visible="true" lat="3.5533722" lon="-76.5026873" />
+  <node id="-391" action="modify" visible="true" lat="3.5532216" lon="-76.5026982" />
+  <node id="-392" action="modify" visible="true" lat="3.5532404" lon="-76.5029532" />
+  <node id="-393" action="modify" visible="true" lat="3.5533720" lon="-76.5026866" />
+  <node id="-394" action="modify" visible="true" lat="3.5533532" lon="-76.5024316" />
+  <node id="-395" action="modify" visible="true" lat="3.5532026" lon="-76.5024426" />
+  <node id="-396" action="modify" visible="true" lat="3.5532214" lon="-76.5026976" />
+  <node id="-397" action="modify" visible="true" lat="3.5530636" lon="-76.5029957" />
+  <node id="-398" action="modify" visible="true" lat="3.5530449" lon="-76.5027408" />
+  <node id="-399" action="modify" visible="true" lat="3.5529051" lon="-76.5027509" />
+  <node id="-400" action="modify" visible="true" lat="3.5529238" lon="-76.5030059" />
+  <node id="-401" action="modify" visible="true" lat="3.5530455" lon="-76.5027410" />
+  <node id="-402" action="modify" visible="true" lat="3.5530268" lon="-76.5024860" />
+  <node id="-403" action="modify" visible="true" lat="3.5528870" lon="-76.5024962" />
+  <node id="-404" action="modify" visible="true" lat="3.5529057" lon="-76.5027512" />
+  <node id="-405" action="modify" visible="true" lat="3.5529672" lon="-76.5055383" />
+  <node id="-406" action="modify" visible="true" lat="3.5529672" lon="-76.5047976" />
+  <node id="-407" action="modify" visible="true" lat="3.5526732" lon="-76.5047976" />
+  <node id="-408" action="modify" visible="true" lat="3.5526732" lon="-76.5055383" />
+  <node id="-409" action="modify" visible="true" lat="3.5527528" lon="-76.5045294" />
+  <node id="-410" action="modify" visible="true" lat="3.5527528" lon="-76.5037248" />
+  <node id="-411" action="modify" visible="true" lat="3.5522717" lon="-76.5037248" />
+  <node id="-412" action="modify" visible="true" lat="3.5522717" lon="-76.5045294" />
+  <node id="-413" action="modify" visible="true" lat="3.5529563" lon="-76.5043791" />
+  <node id="-414" action="modify" visible="true" lat="3.5529563" lon="-76.5037248" />
+  <node id="-415" action="modify" visible="true" lat="3.5527637" lon="-76.5037248" />
+  <node id="-416" action="modify" visible="true" lat="3.5527637" lon="-76.5043791" />
+  <node id="-417" action="modify" visible="true" lat="3.5591829" lon="-76.5056081" />
+  <node id="-418" action="modify" visible="true" lat="3.5589930" lon="-76.5056081" />
+  <node id="-419" action="modify" visible="true" lat="3.5589930" lon="-76.5058016" />
+  <node id="-420" action="modify" visible="true" lat="3.5591829" lon="-76.5058016" />
+  <node id="-421" action="modify" visible="true" lat="3.5589930" lon="-76.5056081" />
+  <node id="-422" action="modify" visible="true" lat="3.5588031" lon="-76.5056081" />
+  <node id="-423" action="modify" visible="true" lat="3.5588031" lon="-76.5058016" />
+  <node id="-424" action="modify" visible="true" lat="3.5589930" lon="-76.5058016" />
+  <node id="-425" action="modify" visible="true" lat="3.5594615" lon="-76.5050987" />
+  <node id="-426" action="modify" visible="true" lat="3.5592715" lon="-76.5050987" />
+  <node id="-427" action="modify" visible="true" lat="3.5592715" lon="-76.5052598" />
+  <node id="-428" action="modify" visible="true" lat="3.5594615" lon="-76.5052598" />
+  <node id="-429" action="modify" visible="true" lat="3.5592715" lon="-76.5050987" />
+  <node id="-430" action="modify" visible="true" lat="3.5590816" lon="-76.5050987" />
+  <node id="-431" action="modify" visible="true" lat="3.5590816" lon="-76.5052598" />
+  <node id="-432" action="modify" visible="true" lat="3.5592715" lon="-76.5052598" />
+  <node id="-433" action="modify" visible="true" lat="3.5590278" lon="-76.5050771" />
+  <node id="-434" action="modify" visible="true" lat="3.5588352" lon="-76.5050771" />
+  <node id="-435" action="modify" visible="true" lat="3.5588352" lon="-76.5052382" />
+  <node id="-436" action="modify" visible="true" lat="3.5590278" lon="-76.5052382" />
+  <node id="-437" action="modify" visible="true" lat="3.5588352" lon="-76.5050771" />
+  <node id="-438" action="modify" visible="true" lat="3.5586425" lon="-76.5050771" />
+  <node id="-439" action="modify" visible="true" lat="3.5586425" lon="-76.5052382" />
+  <node id="-440" action="modify" visible="true" lat="3.5588352" lon="-76.5052382" />
+  <node id="-441" action="modify" visible="true" lat="3.5586078" lon="-76.5049484" />
+  <node id="-442" action="modify" visible="true" lat="3.5584261" lon="-76.5049430" />
+  <node id="-443" action="modify" visible="true" lat="3.5584213" lon="-76.5051041" />
+  <node id="-444" action="modify" visible="true" lat="3.5586030" lon="-76.5051094" />
+  <node id="-445" action="modify" visible="true" lat="3.5584251" lon="-76.5049430" />
+  <node id="-446" action="modify" visible="true" lat="3.5582434" lon="-76.5049376" />
+  <node id="-447" action="modify" visible="true" lat="3.5582387" lon="-76.5050987" />
+  <node id="-448" action="modify" visible="true" lat="3.5584203" lon="-76.5051040" />
+  <node id="-449" action="modify" visible="true" lat="3.5581768" lon="-76.5048143" />
+  <node id="-450" action="modify" visible="true" lat="3.5579733" lon="-76.5048143" />
+  <node id="-451" action="modify" visible="true" lat="3.5579733" lon="-76.5049754" />
+  <node id="-452" action="modify" visible="true" lat="3.5581768" lon="-76.5049754" />
+  <node id="-453" action="modify" visible="true" lat="3.5579733" lon="-76.5048143" />
+  <node id="-454" action="modify" visible="true" lat="3.5577698" lon="-76.5048143" />
+  <node id="-455" action="modify" visible="true" lat="3.5577698" lon="-76.5049754" />
+  <node id="-456" action="modify" visible="true" lat="3.5579733" lon="-76.5049754" />
+  <node id="-457" action="modify" visible="true" lat="3.5585489" lon="-76.5056136" />
+  <node id="-458" action="modify" visible="true" lat="3.5583537" lon="-76.5056189" />
+  <node id="-459" action="modify" visible="true" lat="3.5583590" lon="-76.5058124" />
+  <node id="-460" action="modify" visible="true" lat="3.5585543" lon="-76.5058070" />
+  <node id="-461" action="modify" visible="true" lat="3.5583536" lon="-76.5056190" />
+  <node id="-462" action="modify" visible="true" lat="3.5581583" lon="-76.5056243" />
+  <node id="-463" action="modify" visible="true" lat="3.5581637" lon="-76.5058178" />
+  <node id="-464" action="modify" visible="true" lat="3.5583590" lon="-76.5058124" />
+  <node id="-465" action="modify" visible="true" lat="3.5581072" lon="-76.5057314" />
+  <node id="-466" action="modify" visible="true" lat="3.5579145" lon="-76.5057314" />
+  <node id="-467" action="modify" visible="true" lat="3.5579145" lon="-76.5059033" />
+  <node id="-468" action="modify" visible="true" lat="3.5581072" lon="-76.5059033" />
+  <node id="-469" action="modify" visible="true" lat="3.5579145" lon="-76.5057314" />
+  <node id="-470" action="modify" visible="true" lat="3.5577219" lon="-76.5057314" />
+  <node id="-471" action="modify" visible="true" lat="3.5577219" lon="-76.5059033" />
+  <node id="-472" action="modify" visible="true" lat="3.5579145" lon="-76.5059033" />
+  <node id="-473" action="modify" visible="true" lat="3.5582203" lon="-76.5056654" />
+  <node id="-474" action="modify" visible="true" lat="3.5582391" lon="-76.5054773" />
+  <node id="-475" action="modify" visible="true" lat="3.5580456" lon="-76.5054581" />
+  <node id="-476" action="modify" visible="true" lat="3.5580268" lon="-76.5056462" />
+  <node id="-477" action="modify" visible="true" lat="3.5582384" lon="-76.5054781" />
+  <node id="-478" action="modify" visible="true" lat="3.5582571" lon="-76.5052901" />
+  <node id="-479" action="modify" visible="true" lat="3.5580637" lon="-76.5052709" />
+  <node id="-480" action="modify" visible="true" lat="3.5580449" lon="-76.5054590" />
+  <node id="-481" action="modify" visible="true" lat="3.5576888" lon="-76.5058119" />
+  <node id="-482" action="modify" visible="true" lat="3.5575227" lon="-76.5056965" />
+  <node id="-483" action="modify" visible="true" lat="3.5574176" lon="-76.5058463" />
+  <node id="-484" action="modify" visible="true" lat="3.5575837" lon="-76.5059617" />
+  <node id="-485" action="modify" visible="true" lat="3.5575224" lon="-76.5056967" />
+  <node id="-486" action="modify" visible="true" lat="3.5573563" lon="-76.5055812" />
+  <node id="-487" action="modify" visible="true" lat="3.5572512" lon="-76.5057311" />
+  <node id="-488" action="modify" visible="true" lat="3.5574173" lon="-76.5058465" />
+  <node id="-489" action="modify" visible="true" lat="3.5666214" lon="-76.5073618" />
+  <node id="-490" action="modify" visible="true" lat="3.5666214" lon="-76.5070774" />
+  <node id="-491" action="modify" visible="true" lat="3.5663519" lon="-76.5070774" />
+  <node id="-492" action="modify" visible="true" lat="3.5663519" lon="-76.5073618" />
+  <node id="-493" action="modify" visible="true" lat="3.5659918" lon="-76.5076750" />
+  <node id="-494" action="modify" visible="true" lat="3.5663127" lon="-76.5073963" />
+  <node id="-495" action="modify" visible="true" lat="3.5661784" lon="-76.5072431" />
+  <node id="-496" action="modify" visible="true" lat="3.5658574" lon="-76.5075218" />
+  <node id="-497" action="modify" visible="true" lat="3.5661384" lon="-76.5070509" />
+  <node id="-498" action="modify" visible="true" lat="3.5657369" lon="-76.5070509" />
+  <node id="-499" action="modify" visible="true" lat="3.5657369" lon="-76.5072120" />
+  <node id="-500" action="modify" visible="true" lat="3.5661384" lon="-76.5072120" />
+  <node id="-501" action="modify" visible="true" lat="3.5569351" lon="-76.5053291" />
+  <node id="-502" action="modify" visible="true" lat="3.5569351" lon="-76.5051356" />
+  <node id="-503" action="modify" visible="true" lat="3.5567624" lon="-76.5051356" />
+  <node id="-504" action="modify" visible="true" lat="3.5567624" lon="-76.5053291" />
+  <node id="-505" action="modify" visible="true" lat="3.5567479" lon="-76.5052112" />
+  <node id="-506" action="modify" visible="true" lat="3.5567479" lon="-76.5050177" />
+  <node id="-507" action="modify" visible="true" lat="3.5565752" lon="-76.5050177" />
+  <node id="-508" action="modify" visible="true" lat="3.5565752" lon="-76.5052112" />
+  <node id="-509" action="modify" visible="true" lat="3.5572516" lon="-76.5046910" />
+  <node id="-510" action="modify" visible="true" lat="3.5572516" lon="-76.5044974" />
+  <node id="-511" action="modify" visible="true" lat="3.5570789" lon="-76.5044974" />
+  <node id="-512" action="modify" visible="true" lat="3.5570789" lon="-76.5046910" />
+  <node id="-513" action="modify" visible="true" lat="3.5571232" lon="-76.5046208" />
+  <node id="-514" action="modify" visible="true" lat="3.5571232" lon="-76.5044272" />
+  <node id="-515" action="modify" visible="true" lat="3.5569505" lon="-76.5044272" />
+  <node id="-516" action="modify" visible="true" lat="3.5569505" lon="-76.5046208" />
+  <node id="-517" action="modify" visible="true" lat="3.5569459" lon="-76.5044974" />
+  <node id="-518" action="modify" visible="true" lat="3.5569459" lon="-76.5043039" />
+  <node id="-519" action="modify" visible="true" lat="3.5567732" lon="-76.5043039" />
+  <node id="-520" action="modify" visible="true" lat="3.5567732" lon="-76.5044974" />
+  <node id="-521" action="modify" visible="true" lat="3.5567859" lon="-76.5044119" />
+  <node id="-522" action="modify" visible="true" lat="3.5567859" lon="-76.5042184" />
+  <node id="-523" action="modify" visible="true" lat="3.5566131" lon="-76.5042184" />
+  <node id="-524" action="modify" visible="true" lat="3.5566131" lon="-76.5044119" />
+  <node id="-525" action="modify" visible="true" lat="3.5564910" lon="-76.5048782" />
+  <node id="-526" action="modify" visible="true" lat="3.5564910" lon="-76.5046847" />
+  <node id="-527" action="modify" visible="true" lat="3.5563183" lon="-76.5046847" />
+  <node id="-528" action="modify" visible="true" lat="3.5563183" lon="-76.5048782" />
+  <node id="-529" action="modify" visible="true" lat="3.5565878" lon="-76.5047018" />
+  <node id="-530" action="modify" visible="true" lat="3.5565878" lon="-76.5045082" />
+  <node id="-531" action="modify" visible="true" lat="3.5564151" lon="-76.5045082" />
+  <node id="-532" action="modify" visible="true" lat="3.5564151" lon="-76.5047018" />
+  <node id="-533" action="modify" visible="true" lat="3.5566303" lon="-76.5042778" />
+  <node id="-534" action="modify" visible="true" lat="3.5566303" lon="-76.5040843" />
+  <node id="-535" action="modify" visible="true" lat="3.5564576" lon="-76.5040843" />
+  <node id="-536" action="modify" visible="true" lat="3.5564576" lon="-76.5042778" />
+  <node id="-537" action="modify" visible="true" lat="3.5564802" lon="-76.5041707" />
+  <node id="-538" action="modify" visible="true" lat="3.5564802" lon="-76.5039772" />
+  <node id="-539" action="modify" visible="true" lat="3.5563075" lon="-76.5039772" />
+  <node id="-540" action="modify" visible="true" lat="3.5563075" lon="-76.5041707" />
+  <way id="-100000" action="modify" visible="true">
+    <nd ref="-1" />
+    <nd ref="-2" />
+    <nd ref="-3" />
+    <nd ref="-4" />
+    <nd ref="-1" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100001" action="modify" visible="true">
+    <nd ref="-5" />
+    <nd ref="-6" />
+    <nd ref="-7" />
+    <nd ref="-8" />
+    <nd ref="-5" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100002" action="modify" visible="true">
+    <nd ref="-9" />
+    <nd ref="-10" />
+    <nd ref="-11" />
+    <nd ref="-12" />
+    <nd ref="-9" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100003" action="modify" visible="true">
+    <nd ref="-13" />
+    <nd ref="-14" />
+    <nd ref="-15" />
+    <nd ref="-16" />
+    <nd ref="-13" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100004" action="modify" visible="true">
+    <nd ref="-17" />
+    <nd ref="-18" />
+    <nd ref="-19" />
+    <nd ref="-20" />
+    <nd ref="-17" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100005" action="modify" visible="true">
+    <nd ref="-21" />
+    <nd ref="-22" />
+    <nd ref="-23" />
+    <nd ref="-24" />
+    <nd ref="-21" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100006" action="modify" visible="true">
+    <nd ref="-25" />
+    <nd ref="-26" />
+    <nd ref="-27" />
+    <nd ref="-28" />
+    <nd ref="-25" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100007" action="modify" visible="true">
+    <nd ref="-29" />
+    <nd ref="-30" />
+    <nd ref="-31" />
+    <nd ref="-32" />
+    <nd ref="-29" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100008" action="modify" visible="true">
+    <nd ref="-33" />
+    <nd ref="-34" />
+    <nd ref="-35" />
+    <nd ref="-36" />
+    <nd ref="-33" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100009" action="modify" visible="true">
+    <nd ref="-37" />
+    <nd ref="-38" />
+    <nd ref="-39" />
+    <nd ref="-40" />
+    <nd ref="-37" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100010" action="modify" visible="true">
+    <nd ref="-41" />
+    <nd ref="-42" />
+    <nd ref="-43" />
+    <nd ref="-44" />
+    <nd ref="-41" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100011" action="modify" visible="true">
+    <nd ref="-45" />
+    <nd ref="-46" />
+    <nd ref="-47" />
+    <nd ref="-48" />
+    <nd ref="-45" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100012" action="modify" visible="true">
+    <nd ref="-49" />
+    <nd ref="-50" />
+    <nd ref="-51" />
+    <nd ref="-52" />
+    <nd ref="-49" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100013" action="modify" visible="true">
+    <nd ref="-53" />
+    <nd ref="-54" />
+    <nd ref="-55" />
+    <nd ref="-56" />
+    <nd ref="-53" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100014" action="modify" visible="true">
+    <nd ref="-57" />
+    <nd ref="-58" />
+    <nd ref="-59" />
+    <nd ref="-60" />
+    <nd ref="-57" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100015" action="modify" visible="true">
+    <nd ref="-61" />
+    <nd ref="-62" />
+    <nd ref="-63" />
+    <nd ref="-64" />
+    <nd ref="-61" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100016" action="modify" visible="true">
+    <nd ref="-65" />
+    <nd ref="-66" />
+    <nd ref="-67" />
+    <nd ref="-68" />
+    <nd ref="-65" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100017" action="modify" visible="true">
+    <nd ref="-69" />
+    <nd ref="-70" />
+    <nd ref="-71" />
+    <nd ref="-72" />
+    <nd ref="-69" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100018" action="modify" visible="true">
+    <nd ref="-73" />
+    <nd ref="-74" />
+    <nd ref="-75" />
+    <nd ref="-76" />
+    <nd ref="-73" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100019" action="modify" visible="true">
+    <nd ref="-77" />
+    <nd ref="-78" />
+    <nd ref="-79" />
+    <nd ref="-80" />
+    <nd ref="-77" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100020" action="modify" visible="true">
+    <nd ref="-81" />
+    <nd ref="-82" />
+    <nd ref="-83" />
+    <nd ref="-84" />
+    <nd ref="-81" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100021" action="modify" visible="true">
+    <nd ref="-85" />
+    <nd ref="-86" />
+    <nd ref="-87" />
+    <nd ref="-88" />
+    <nd ref="-85" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100022" action="modify" visible="true">
+    <nd ref="-89" />
+    <nd ref="-90" />
+    <nd ref="-91" />
+    <nd ref="-92" />
+    <nd ref="-89" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100023" action="modify" visible="true">
+    <nd ref="-93" />
+    <nd ref="-94" />
+    <nd ref="-95" />
+    <nd ref="-96" />
+    <nd ref="-93" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100024" action="modify" visible="true">
+    <nd ref="-97" />
+    <nd ref="-98" />
+    <nd ref="-99" />
+    <nd ref="-100" />
+    <nd ref="-97" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100025" action="modify" visible="true">
+    <nd ref="-101" />
+    <nd ref="-102" />
+    <nd ref="-103" />
+    <nd ref="-104" />
+    <nd ref="-101" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100026" action="modify" visible="true">
+    <nd ref="-105" />
+    <nd ref="-106" />
+    <nd ref="-107" />
+    <nd ref="-108" />
+    <nd ref="-105" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100027" action="modify" visible="true">
+    <nd ref="-109" />
+    <nd ref="-110" />
+    <nd ref="-111" />
+    <nd ref="-112" />
+    <nd ref="-109" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100028" action="modify" visible="true">
+    <nd ref="-113" />
+    <nd ref="-114" />
+    <nd ref="-115" />
+    <nd ref="-116" />
+    <nd ref="-113" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100029" action="modify" visible="true">
+    <nd ref="-117" />
+    <nd ref="-118" />
+    <nd ref="-119" />
+    <nd ref="-120" />
+    <nd ref="-117" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100030" action="modify" visible="true">
+    <nd ref="-121" />
+    <nd ref="-122" />
+    <nd ref="-123" />
+    <nd ref="-124" />
+    <nd ref="-121" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100031" action="modify" visible="true">
+    <nd ref="-125" />
+    <nd ref="-126" />
+    <nd ref="-127" />
+    <nd ref="-128" />
+    <nd ref="-125" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100032" action="modify" visible="true">
+    <nd ref="-129" />
+    <nd ref="-130" />
+    <nd ref="-131" />
+    <nd ref="-132" />
+    <nd ref="-129" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100033" action="modify" visible="true">
+    <nd ref="-133" />
+    <nd ref="-134" />
+    <nd ref="-135" />
+    <nd ref="-136" />
+    <nd ref="-133" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100034" action="modify" visible="true">
+    <nd ref="-137" />
+    <nd ref="-138" />
+    <nd ref="-139" />
+    <nd ref="-140" />
+    <nd ref="-137" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100035" action="modify" visible="true">
+    <nd ref="-141" />
+    <nd ref="-142" />
+    <nd ref="-143" />
+    <nd ref="-144" />
+    <nd ref="-141" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100036" action="modify" visible="true">
+    <nd ref="-145" />
+    <nd ref="-146" />
+    <nd ref="-147" />
+    <nd ref="-148" />
+    <nd ref="-145" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100037" action="modify" visible="true">
+    <nd ref="-149" />
+    <nd ref="-150" />
+    <nd ref="-151" />
+    <nd ref="-152" />
+    <nd ref="-149" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100038" action="modify" visible="true">
+    <nd ref="-153" />
+    <nd ref="-154" />
+    <nd ref="-155" />
+    <nd ref="-156" />
+    <nd ref="-153" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100039" action="modify" visible="true">
+    <nd ref="-157" />
+    <nd ref="-158" />
+    <nd ref="-159" />
+    <nd ref="-160" />
+    <nd ref="-157" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100040" action="modify" visible="true">
+    <nd ref="-161" />
+    <nd ref="-162" />
+    <nd ref="-163" />
+    <nd ref="-164" />
+    <nd ref="-161" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100041" action="modify" visible="true">
+    <nd ref="-165" />
+    <nd ref="-166" />
+    <nd ref="-167" />
+    <nd ref="-168" />
+    <nd ref="-165" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100042" action="modify" visible="true">
+    <nd ref="-169" />
+    <nd ref="-170" />
+    <nd ref="-171" />
+    <nd ref="-172" />
+    <nd ref="-169" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100043" action="modify" visible="true">
+    <nd ref="-173" />
+    <nd ref="-174" />
+    <nd ref="-175" />
+    <nd ref="-176" />
+    <nd ref="-173" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100044" action="modify" visible="true">
+    <nd ref="-177" />
+    <nd ref="-178" />
+    <nd ref="-179" />
+    <nd ref="-180" />
+    <nd ref="-177" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100045" action="modify" visible="true">
+    <nd ref="-181" />
+    <nd ref="-182" />
+    <nd ref="-183" />
+    <nd ref="-184" />
+    <nd ref="-181" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100046" action="modify" visible="true">
+    <nd ref="-185" />
+    <nd ref="-186" />
+    <nd ref="-187" />
+    <nd ref="-188" />
+    <nd ref="-185" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100047" action="modify" visible="true">
+    <nd ref="-189" />
+    <nd ref="-190" />
+    <nd ref="-191" />
+    <nd ref="-192" />
+    <nd ref="-189" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100048" action="modify" visible="true">
+    <nd ref="-193" />
+    <nd ref="-194" />
+    <nd ref="-195" />
+    <nd ref="-196" />
+    <nd ref="-193" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100049" action="modify" visible="true">
+    <nd ref="-197" />
+    <nd ref="-198" />
+    <nd ref="-199" />
+    <nd ref="-200" />
+    <nd ref="-197" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100050" action="modify" visible="true">
+    <nd ref="-201" />
+    <nd ref="-202" />
+    <nd ref="-203" />
+    <nd ref="-204" />
+    <nd ref="-201" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100051" action="modify" visible="true">
+    <nd ref="-205" />
+    <nd ref="-206" />
+    <nd ref="-207" />
+    <nd ref="-208" />
+    <nd ref="-205" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100052" action="modify" visible="true">
+    <nd ref="-209" />
+    <nd ref="-210" />
+    <nd ref="-211" />
+    <nd ref="-212" />
+    <nd ref="-209" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100053" action="modify" visible="true">
+    <nd ref="-213" />
+    <nd ref="-214" />
+    <nd ref="-215" />
+    <nd ref="-216" />
+    <nd ref="-213" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100054" action="modify" visible="true">
+    <nd ref="-217" />
+    <nd ref="-218" />
+    <nd ref="-219" />
+    <nd ref="-220" />
+    <nd ref="-217" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100055" action="modify" visible="true">
+    <nd ref="-221" />
+    <nd ref="-222" />
+    <nd ref="-223" />
+    <nd ref="-224" />
+    <nd ref="-221" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100056" action="modify" visible="true">
+    <nd ref="-225" />
+    <nd ref="-226" />
+    <nd ref="-227" />
+    <nd ref="-228" />
+    <nd ref="-225" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100057" action="modify" visible="true">
+    <nd ref="-229" />
+    <nd ref="-230" />
+    <nd ref="-231" />
+    <nd ref="-232" />
+    <nd ref="-229" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100058" action="modify" visible="true">
+    <nd ref="-233" />
+    <nd ref="-234" />
+    <nd ref="-235" />
+    <nd ref="-236" />
+    <nd ref="-233" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100059" action="modify" visible="true">
+    <nd ref="-237" />
+    <nd ref="-238" />
+    <nd ref="-239" />
+    <nd ref="-240" />
+    <nd ref="-237" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100060" action="modify" visible="true">
+    <nd ref="-241" />
+    <nd ref="-242" />
+    <nd ref="-243" />
+    <nd ref="-244" />
+    <nd ref="-241" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100061" action="modify" visible="true">
+    <nd ref="-245" />
+    <nd ref="-246" />
+    <nd ref="-247" />
+    <nd ref="-248" />
+    <nd ref="-245" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100062" action="modify" visible="true">
+    <nd ref="-249" />
+    <nd ref="-250" />
+    <nd ref="-251" />
+    <nd ref="-252" />
+    <nd ref="-249" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100063" action="modify" visible="true">
+    <nd ref="-253" />
+    <nd ref="-254" />
+    <nd ref="-255" />
+    <nd ref="-256" />
+    <nd ref="-253" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100064" action="modify" visible="true">
+    <nd ref="-257" />
+    <nd ref="-258" />
+    <nd ref="-259" />
+    <nd ref="-260" />
+    <nd ref="-257" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100065" action="modify" visible="true">
+    <nd ref="-261" />
+    <nd ref="-262" />
+    <nd ref="-263" />
+    <nd ref="-264" />
+    <nd ref="-261" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100066" action="modify" visible="true">
+    <nd ref="-265" />
+    <nd ref="-266" />
+    <nd ref="-267" />
+    <nd ref="-268" />
+    <nd ref="-265" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100067" action="modify" visible="true">
+    <nd ref="-269" />
+    <nd ref="-270" />
+    <nd ref="-271" />
+    <nd ref="-272" />
+    <nd ref="-269" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100068" action="modify" visible="true">
+    <nd ref="-273" />
+    <nd ref="-274" />
+    <nd ref="-275" />
+    <nd ref="-276" />
+    <nd ref="-273" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100069" action="modify" visible="true">
+    <nd ref="-277" />
+    <nd ref="-278" />
+    <nd ref="-279" />
+    <nd ref="-280" />
+    <nd ref="-277" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100070" action="modify" visible="true">
+    <nd ref="-281" />
+    <nd ref="-282" />
+    <nd ref="-283" />
+    <nd ref="-284" />
+    <nd ref="-281" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100071" action="modify" visible="true">
+    <nd ref="-285" />
+    <nd ref="-286" />
+    <nd ref="-287" />
+    <nd ref="-288" />
+    <nd ref="-285" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100072" action="modify" visible="true">
+    <nd ref="-289" />
+    <nd ref="-290" />
+    <nd ref="-291" />
+    <nd ref="-292" />
+    <nd ref="-289" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100073" action="modify" visible="true">
+    <nd ref="-293" />
+    <nd ref="-294" />
+    <nd ref="-295" />
+    <nd ref="-296" />
+    <nd ref="-293" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100074" action="modify" visible="true">
+    <nd ref="-297" />
+    <nd ref="-298" />
+    <nd ref="-299" />
+    <nd ref="-300" />
+    <nd ref="-297" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100075" action="modify" visible="true">
+    <nd ref="-301" />
+    <nd ref="-302" />
+    <nd ref="-303" />
+    <nd ref="-304" />
+    <nd ref="-301" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100076" action="modify" visible="true">
+    <nd ref="-305" />
+    <nd ref="-306" />
+    <nd ref="-307" />
+    <nd ref="-308" />
+    <nd ref="-305" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100077" action="modify" visible="true">
+    <nd ref="-309" />
+    <nd ref="-310" />
+    <nd ref="-311" />
+    <nd ref="-312" />
+    <nd ref="-309" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100078" action="modify" visible="true">
+    <nd ref="-313" />
+    <nd ref="-314" />
+    <nd ref="-315" />
+    <nd ref="-316" />
+    <nd ref="-313" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100079" action="modify" visible="true">
+    <nd ref="-317" />
+    <nd ref="-318" />
+    <nd ref="-319" />
+    <nd ref="-320" />
+    <nd ref="-317" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100080" action="modify" visible="true">
+    <nd ref="-321" />
+    <nd ref="-322" />
+    <nd ref="-323" />
+    <nd ref="-324" />
+    <nd ref="-321" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100081" action="modify" visible="true">
+    <nd ref="-325" />
+    <nd ref="-326" />
+    <nd ref="-327" />
+    <nd ref="-328" />
+    <nd ref="-325" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100082" action="modify" visible="true">
+    <nd ref="-329" />
+    <nd ref="-330" />
+    <nd ref="-331" />
+    <nd ref="-332" />
+    <nd ref="-329" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100083" action="modify" visible="true">
+    <nd ref="-333" />
+    <nd ref="-334" />
+    <nd ref="-335" />
+    <nd ref="-336" />
+    <nd ref="-333" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100084" action="modify" visible="true">
+    <nd ref="-337" />
+    <nd ref="-338" />
+    <nd ref="-339" />
+    <nd ref="-340" />
+    <nd ref="-337" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100085" action="modify" visible="true">
+    <nd ref="-341" />
+    <nd ref="-342" />
+    <nd ref="-343" />
+    <nd ref="-344" />
+    <nd ref="-341" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100086" action="modify" visible="true">
+    <nd ref="-345" />
+    <nd ref="-346" />
+    <nd ref="-347" />
+    <nd ref="-348" />
+    <nd ref="-345" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100087" action="modify" visible="true">
+    <nd ref="-349" />
+    <nd ref="-350" />
+    <nd ref="-351" />
+    <nd ref="-352" />
+    <nd ref="-349" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100088" action="modify" visible="true">
+    <nd ref="-353" />
+    <nd ref="-354" />
+    <nd ref="-355" />
+    <nd ref="-356" />
+    <nd ref="-353" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100089" action="modify" visible="true">
+    <nd ref="-357" />
+    <nd ref="-358" />
+    <nd ref="-359" />
+    <nd ref="-360" />
+    <nd ref="-357" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100090" action="modify" visible="true">
+    <nd ref="-361" />
+    <nd ref="-362" />
+    <nd ref="-363" />
+    <nd ref="-364" />
+    <nd ref="-361" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100091" action="modify" visible="true">
+    <nd ref="-365" />
+    <nd ref="-366" />
+    <nd ref="-367" />
+    <nd ref="-368" />
+    <nd ref="-365" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100092" action="modify" visible="true">
+    <nd ref="-369" />
+    <nd ref="-370" />
+    <nd ref="-371" />
+    <nd ref="-372" />
+    <nd ref="-369" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100093" action="modify" visible="true">
+    <nd ref="-373" />
+    <nd ref="-374" />
+    <nd ref="-375" />
+    <nd ref="-376" />
+    <nd ref="-373" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100094" action="modify" visible="true">
+    <nd ref="-377" />
+    <nd ref="-378" />
+    <nd ref="-379" />
+    <nd ref="-380" />
+    <nd ref="-377" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100095" action="modify" visible="true">
+    <nd ref="-381" />
+    <nd ref="-382" />
+    <nd ref="-383" />
+    <nd ref="-384" />
+    <nd ref="-381" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100096" action="modify" visible="true">
+    <nd ref="-385" />
+    <nd ref="-386" />
+    <nd ref="-387" />
+    <nd ref="-388" />
+    <nd ref="-385" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100097" action="modify" visible="true">
+    <nd ref="-389" />
+    <nd ref="-390" />
+    <nd ref="-391" />
+    <nd ref="-392" />
+    <nd ref="-389" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100098" action="modify" visible="true">
+    <nd ref="-393" />
+    <nd ref="-394" />
+    <nd ref="-395" />
+    <nd ref="-396" />
+    <nd ref="-393" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100099" action="modify" visible="true">
+    <nd ref="-397" />
+    <nd ref="-398" />
+    <nd ref="-399" />
+    <nd ref="-400" />
+    <nd ref="-397" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100100" action="modify" visible="true">
+    <nd ref="-401" />
+    <nd ref="-402" />
+    <nd ref="-403" />
+    <nd ref="-404" />
+    <nd ref="-401" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100101" action="modify" visible="true">
+    <nd ref="-405" />
+    <nd ref="-406" />
+    <nd ref="-407" />
+    <nd ref="-408" />
+    <nd ref="-405" />
+    <tag k="building" v="industrial" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100102" action="modify" visible="true">
+    <nd ref="-409" />
+    <nd ref="-410" />
+    <nd ref="-411" />
+    <nd ref="-412" />
+    <nd ref="-409" />
+    <tag k="building" v="industrial" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100103" action="modify" visible="true">
+    <nd ref="-413" />
+    <nd ref="-414" />
+    <nd ref="-415" />
+    <nd ref="-416" />
+    <nd ref="-413" />
+    <tag k="building" v="industrial" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100104" action="modify" visible="true">
+    <nd ref="-417" />
+    <nd ref="-418" />
+    <nd ref="-419" />
+    <nd ref="-420" />
+    <nd ref="-417" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100105" action="modify" visible="true">
+    <nd ref="-421" />
+    <nd ref="-422" />
+    <nd ref="-423" />
+    <nd ref="-424" />
+    <nd ref="-421" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100106" action="modify" visible="true">
+    <nd ref="-425" />
+    <nd ref="-426" />
+    <nd ref="-427" />
+    <nd ref="-428" />
+    <nd ref="-425" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100107" action="modify" visible="true">
+    <nd ref="-429" />
+    <nd ref="-430" />
+    <nd ref="-431" />
+    <nd ref="-432" />
+    <nd ref="-429" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100108" action="modify" visible="true">
+    <nd ref="-433" />
+    <nd ref="-434" />
+    <nd ref="-435" />
+    <nd ref="-436" />
+    <nd ref="-433" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100109" action="modify" visible="true">
+    <nd ref="-437" />
+    <nd ref="-438" />
+    <nd ref="-439" />
+    <nd ref="-440" />
+    <nd ref="-437" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100110" action="modify" visible="true">
+    <nd ref="-441" />
+    <nd ref="-442" />
+    <nd ref="-443" />
+    <nd ref="-444" />
+    <nd ref="-441" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100111" action="modify" visible="true">
+    <nd ref="-445" />
+    <nd ref="-446" />
+    <nd ref="-447" />
+    <nd ref="-448" />
+    <nd ref="-445" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100112" action="modify" visible="true">
+    <nd ref="-449" />
+    <nd ref="-450" />
+    <nd ref="-451" />
+    <nd ref="-452" />
+    <nd ref="-449" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100113" action="modify" visible="true">
+    <nd ref="-453" />
+    <nd ref="-454" />
+    <nd ref="-455" />
+    <nd ref="-456" />
+    <nd ref="-453" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100114" action="modify" visible="true">
+    <nd ref="-457" />
+    <nd ref="-458" />
+    <nd ref="-459" />
+    <nd ref="-460" />
+    <nd ref="-457" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100115" action="modify" visible="true">
+    <nd ref="-461" />
+    <nd ref="-462" />
+    <nd ref="-463" />
+    <nd ref="-464" />
+    <nd ref="-461" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100116" action="modify" visible="true">
+    <nd ref="-465" />
+    <nd ref="-466" />
+    <nd ref="-467" />
+    <nd ref="-468" />
+    <nd ref="-465" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100117" action="modify" visible="true">
+    <nd ref="-469" />
+    <nd ref="-470" />
+    <nd ref="-471" />
+    <nd ref="-472" />
+    <nd ref="-469" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100118" action="modify" visible="true">
+    <nd ref="-473" />
+    <nd ref="-474" />
+    <nd ref="-475" />
+    <nd ref="-476" />
+    <nd ref="-473" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100119" action="modify" visible="true">
+    <nd ref="-477" />
+    <nd ref="-478" />
+    <nd ref="-479" />
+    <nd ref="-480" />
+    <nd ref="-477" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100120" action="modify" visible="true">
+    <nd ref="-481" />
+    <nd ref="-482" />
+    <nd ref="-483" />
+    <nd ref="-484" />
+    <nd ref="-481" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100121" action="modify" visible="true">
+    <nd ref="-485" />
+    <nd ref="-486" />
+    <nd ref="-487" />
+    <nd ref="-488" />
+    <nd ref="-485" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100122" action="modify" visible="true">
+    <nd ref="-489" />
+    <nd ref="-490" />
+    <nd ref="-491" />
+    <nd ref="-492" />
+    <nd ref="-489" />
+    <tag k="building" v="construction" />
+    <tag k="construction" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100123" action="modify" visible="true">
+    <nd ref="-493" />
+    <nd ref="-494" />
+    <nd ref="-495" />
+    <nd ref="-496" />
+    <nd ref="-493" />
+    <tag k="building" v="construction" />
+    <tag k="construction" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100124" action="modify" visible="true">
+    <nd ref="-497" />
+    <nd ref="-498" />
+    <nd ref="-499" />
+    <nd ref="-500" />
+    <nd ref="-497" />
+    <tag k="building" v="construction" />
+    <tag k="construction" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100125" action="modify" visible="true">
+    <nd ref="-501" />
+    <nd ref="-502" />
+    <nd ref="-503" />
+    <nd ref="-504" />
+    <nd ref="-501" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100126" action="modify" visible="true">
+    <nd ref="-505" />
+    <nd ref="-506" />
+    <nd ref="-507" />
+    <nd ref="-508" />
+    <nd ref="-505" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100127" action="modify" visible="true">
+    <nd ref="-509" />
+    <nd ref="-510" />
+    <nd ref="-511" />
+    <nd ref="-512" />
+    <nd ref="-509" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100128" action="modify" visible="true">
+    <nd ref="-513" />
+    <nd ref="-514" />
+    <nd ref="-515" />
+    <nd ref="-516" />
+    <nd ref="-513" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100129" action="modify" visible="true">
+    <nd ref="-517" />
+    <nd ref="-518" />
+    <nd ref="-519" />
+    <nd ref="-520" />
+    <nd ref="-517" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100130" action="modify" visible="true">
+    <nd ref="-521" />
+    <nd ref="-522" />
+    <nd ref="-523" />
+    <nd ref="-524" />
+    <nd ref="-521" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100131" action="modify" visible="true">
+    <nd ref="-525" />
+    <nd ref="-526" />
+    <nd ref="-527" />
+    <nd ref="-528" />
+    <nd ref="-525" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100132" action="modify" visible="true">
+    <nd ref="-529" />
+    <nd ref="-530" />
+    <nd ref="-531" />
+    <nd ref="-532" />
+    <nd ref="-529" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100133" action="modify" visible="true">
+    <nd ref="-533" />
+    <nd ref="-534" />
+    <nd ref="-535" />
+    <nd ref="-536" />
+    <nd ref="-533" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+  <way id="-100134" action="modify" visible="true">
+    <nd ref="-537" />
+    <nd ref="-538" />
+    <nd ref="-539" />
+    <nd ref="-540" />
+    <nd ref="-537" />
+    <tag k="building" v="apartments" />
+    <tag k="source" v="Esri World Imagery 2025" />
+  </way>
+</osm>

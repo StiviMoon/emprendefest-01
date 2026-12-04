@@ -1,7 +1,7 @@
 // Mapa 3D con three.js. interfaz.js lo carga aparte (import dinámico) para que la página abra rápido.
 // La escena (torres, vías, rejas, árboles, carpas…) se arma en escena3d.js; aquí van la cámara,
 // la luz del sol, los nombres de calles y el bucle de dibujo.
-import { LIMITES } from './ciudad.js';
+import { LIMITES, SUELO } from './ciudad.js';
 import { SHOPS } from './datos.js';
 import { css, onTheme } from './tema.js';
 import { horaLocal, luz } from './cielo.js';
@@ -154,7 +154,10 @@ export function create3D(THREE, MapControls, ctx) {
     if (tween) tween.done = () => { if (view === 'plano') controls.maxPolarAngle = .0001; };
     else if (v === 'plano') controls.maxPolarAngle = .0001;
   }
-  const BOUND = { minX:LIMITES.minX - 80, maxX:LIMITES.maxX + 80, minZ:LIMITES.minZ - 80, maxZ:LIMITES.maxZ + 80 };   // toda Ciudad Guabinas
+  // Toda la zona importada (con suelo real), menos el borde donde el suelo se desvanece; si no hay suelo, los conjuntos
+  const IN = 150, BOUND = SUELO
+    ? { minX:Math.min(LIMITES.minX, SUELO.x0 + IN), maxX:Math.max(LIMITES.maxX, SUELO.maxX - IN), minZ:Math.min(LIMITES.minZ, SUELO.z0 + IN), maxZ:Math.max(LIMITES.maxZ, SUELO.maxZ - IN) }
+    : { minX:LIMITES.minX - 80, maxX:LIMITES.maxX + 80, minZ:LIMITES.minZ - 80, maxZ:LIMITES.maxZ + 80 };
   controls.addEventListener('change', () => {
     redraw();
     const t = controls.target, cx = clamp(t.x, BOUND.minX, BOUND.maxX), cz = clamp(t.z, BOUND.minZ, BOUND.maxZ);
