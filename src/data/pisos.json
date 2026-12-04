@@ -1,0 +1,44 @@
+[
+ {
+  "zona": "Múcura y columna central (torres altas del occidente)",
+  "lat": 3.558482,
+  "lon": -76.505603,
+  "radio": 170,
+  "pisos": 15
+ },
+ {
+  "zona": "Nuquí",
+  "lat": 3.554145,
+  "lon": -76.502813,
+  "radio": 90,
+  "pisos": 14
+ },
+ {
+  "zona": "Pijao y Providencia (torres en H)",
+  "lat": 3.556769,
+  "lon": -76.504798,
+  "radio": 110,
+  "pisos": 12
+ },
+ {
+  "zona": "Peñol y Paipa",
+  "lat": 3.562658,
+  "lon": -76.504476,
+  "radio": 210,
+  "pisos": 6
+ },
+ {
+  "zona": "Palomino, Málaga, Tairona y Cereté",
+  "lat": 3.564532,
+  "lon": -76.501848,
+  "radio": 340,
+  "pisos": 6
+ },
+ {
+  "zona": "Guatapé y conjuntos del sur",
+  "lat": 3.553824,
+  "lon": -76.504261,
+  "radio": 240,
+  "pisos": 6
+ }
+]

@@ -1,14 +1,16 @@
 // Ciudad Guabinas con datos reales, común al plano 2D y al mapa 3D (sin librerías):
-// - calles, parques y zonas industriales de OpenStreetMap, y edificios de Microsoft (data/ciudad.json,
-//   generado por scripts/importar-ciudad.py);
-// - los conjuntos residenciales con su ubicación de Google Maps (data/conjuntos.json, editable a mano).
-// Los conjuntos que no salen en las huellas de Microsoft (su imagen satelital es anterior) reciben torres
-// representativas alrededor de su ubicación, sin pisar calles ni otros edificios. No son un calco.
+// - data/ciudad.json (lo genera scripts/importar-ciudad.py): calles, parques y zonas de OpenStreetMap; edificios
+//   de OSM, Microsoft, Google Open Buildings y el calco de 2025 (scripts/trazado-2025.osm); suelo de ESA WorldCover;
+//   comercios de Overture;
+// - data/conjuntos.json: los conjuntos con su ubicación de Google Maps (editable a mano);
+// - data/pisos.json: pisos aproximados de las torres por zona (estimados por la fachada en la imagen; editable).
+// Un conjunto sin huellas cerca (ninguno hoy, pero puede pasar con uno nuevo) recibe torres representativas.
 import CIUDAD from './data/ciudad.json';
 import LISTA from './data/conjuntos.json';
+import PISOS from './data/pisos.json';
 import { latLonToM } from './data/zona.js';
 
-export const CREDITO = '© OpenStreetMap · Microsoft';
+export const CREDITO = '© OpenStreetMap · Microsoft · Google · ESA WorldCover · Overture';
 
 /* ---------- Ayudas de geometría (propias: geo.js importa este módulo) ---------- */
 const segDist = (p, a, b) => {
@@ -47,11 +49,41 @@ export const CALLES = CIUDAD.calles.map(c => ({
 export const SEPARADOR = { oeste:CIUDAD.separador.oeste, este:CIUDAD.separador.este };
 export const VERDES = CIUDAD.verdes;
 export const INDUSTRIA = CIUDAD.industria;
-// Casas y bodegas con su huella real (polígono); las torres van aparte como rectángulos
-export const EDIFICIOS = CIUDAD.edificios.filter(e => e.k !== 'torre').map(e => ({ kind:e.k, pts:e.p }));
+// Casas, bodegas y filas de paneles solares con su huella real (polígono); torres y obras van como rectángulos
+export const EDIFICIOS = CIUDAD.edificios.filter(e => e.p && e.k !== 'torre' && e.k !== 'obra').map(e => ({ kind:e.k, pts:e.p }));
+// Pisos por zona (data/pisos.json): la primera zona que contiene la torre manda; fuera de todas, null (el 3D
+// usa su lista de pisos aproximados)
+const ZONAS_PISOS = PISOS.map(z => { const [x, zz] = latLonToM(z.lat, z.lon); return { x, z:zz, r:z.radio, pisos:z.pisos }; });
+const pisosEn = (x, z) => (ZONAS_PISOS.find(q => Math.hypot(q.x - x, q.z - z) < q.r) || {}).pisos || null;
 // Torre: centro (x, z), giro (rot: el largo va por (cos rot, −sin rot)), largo y ancho en metros
-const torre = ([x, z, ang, len, wid], extra = {}) => ({ x, z, rot:-ang, len, wid, ...extra });
+const torre = ([x, z, ang, len, wid], extra = {}) => ({ x, z, rot:-ang, len, wid, floors:pisosEn(x, z), ...extra });
 export const TORRES_REALES = CIUDAD.edificios.filter(e => e.k === 'torre').map(e => torre(e.r, { real:true }));
+// Edificios en obra negra (Filandia en marzo de 2025): estructura de concreto sin terminar y una grúa
+export const OBRAS = CIUDAD.edificios.filter(e => e.k === 'obra').map(e => torre(e.r, { floors:7 }));
+export const SOLAR = CIUDAD.solar || [];
+// Áreas cubiertas de filas de paneles sin huella propia (power=generator en OSM): el 3D las llena de filas
+export const PANELES = CIUDAD.paneles || [];
+// Filas de paneles mapeadas en OSM: rectángulos como las torres
+export const FILAS_PANELES = (CIUDAD.filas_paneles || []).map(r => torre(r));
+export const SUBESTACION = CIUDAD.subestacion || [];
+// Líneas de alta tensión de OSM: cada punto es una torre metálica
+export const LINEAS = CIUDAD.lineas || [];
+// Comercios con nombre (Overture): solo los que tienen tienda a la calle
+const TIENDA = /restaurant|coffee|food|eatery|bakery|bar$|store|shop|salon|barber|beauty|clinic|pharmacy|gym|service/;
+export const COMERCIOS = (CIUDAD.comercios || []).filter(c => TIENDA.test(c.c) && !/conjunto|apartamento|yumbo valle|cali yum/i.test(c.n));
+
+/* ---------- Suelo (ESA WorldCover, celdas de 10 m) ---------- */
+// b bosque, m matorral, p potrero, c cultivo, u urbano, t tierra o cantera, a agua, h humedal
+export const SUELO = (() => {
+  const s = CIUDAD.suelo; if (!s) return null;
+  const g = new Uint8Array(s.ancho * s.alto); let k = 0;
+  for (const [, l, n] of s.d.matchAll(/([a-z])(\d*)/g)) { const c = l.charCodeAt(0), m = n ? +n : 1; g.fill(c, k, k + m); k += m; }
+  const at = (x, z) => {
+    const i = Math.floor((x - s.x0) / s.paso), j = Math.floor((z - s.z0) / s.paso);
+    return i < 0 || j < 0 || i >= s.ancho || j >= s.alto ? '' : String.fromCharCode(g[j * s.ancho + i]);
+  };
+  return { ...s, grid:g, at, maxX:s.x0 + s.ancho * s.paso, maxZ:s.z0 + s.alto * s.paso };
+})();
 
 const roadIdx = cellIndex();
 for (const c of CALLES) for (let i = 0; i < c.m.length - 1; i++) roadIdx.add({ c, a:c.m[i], b:c.m[i + 1] }, c.m[i], c.m[i + 1], c.w / 2 + 30);
@@ -82,8 +114,9 @@ export const CONJUNTOS = LISTA.map(c => {
 });
 for (const c of CONJUNTOS) {
   const p = [c.x, c.z];
-  const reales = TORRES_REALES.filter(t => Math.hypot(t.x - c.x, t.z - c.z) < 85).length;
-  c.real = reales >= 2;                     // sus torres ya salen en las huellas de Microsoft
+  // Sus torres ya salen en las huellas o en el calco de 2025 (el pin de Google a veces cae en la portería o en la
+  // sala de ventas, a 100-150 m de las torres; una obra cuenta aunque esté más lejos)
+  c.real = TORRES_REALES.some(t => Math.hypot(t.x - c.x, t.z - c.z) < 130) || OBRAS.some(t => Math.hypot(t.x - c.x, t.z - c.z) < 250);
   if (c.real) continue;
   // Ejes de la cuadrícula: los de la calle (no privada) más cercana, para que las torres queden paralelas a ella
   let best = null, bd = 1e9;

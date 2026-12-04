@@ -5,8 +5,9 @@
 // Rendimiento: todo lo que no se mueve se une en pocas mallas (cada malla = 1 "draw call"), lo que
 // se repite usa InstancedMesh y las texturas se dibujan con canvas (0 KB de descarga).
 // Antes eran ~650 draw calls por cuadro; ahora son ~50.
-// Calles y edificios reales: OpenStreetMap y Microsoft (ciudad.js). Las casas y bodegas usan su huella real.
-import { EDIFICIOS, INDUSTRIA, LIMITES, cellIndex } from './ciudad.js';
+// Calles y edificios reales (ciudad.js): OSM, Microsoft, Google y el calco de 2025. Las casas, bodegas y paneles
+// solares usan su huella real; el color del suelo y el monte salen de ESA WorldCover (bosque, potrero, tierra).
+import { COMERCIOS, EDIFICIOS, FILAS_PANELES, INDUSTRIA, LIMITES, LINEAS, OBRAS, PANELES, SOLAR, SUBESTACION, SUELO, cellIndex } from './ciudad.js';
 import { FERIA_END, FERIA_MID, FERIA_START, PATH_W, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W,
   feriaPts, inPoly, lineDist, medianM, segDist, paseoPts, parkM, roadM, towerRects } from './geo.js';
 import { makeTextures, seeded } from './texturas3d.js';
@@ -98,6 +99,9 @@ export function buildCity(THREE, scene, { hi }) {
     water:M({ color:0x3fa9d6, roughness:.12, metalness:.1, emissive:0x0d5f86, emissiveIntensity:0 }),
     shop:M({ vertexColors:true, roughness:.25, metalness:.2, emissive:0xffd49a, emissiveIntensity:0 }),
     mountain:M({ vertexColors:true }),
+    panel:M({ color:0x2b3f5c, roughness:.3, metalness:.55, side:THREE.DoubleSide }),
+    steel:M({ vertexColors:true, roughness:.55, metalness:.6 }),
+    concrete:M({ vertexColors:true, roughness:.95 }),
     sky:new THREE.MeshBasicMaterial({ vertexColors:true, side:THREE.BackSide, depthWrite:false, fog:false }),
   };
   mats.median.map = T.grass;                 // misma textura (y repetición) que los parques
@@ -207,7 +211,30 @@ export function buildCity(THREE, scene, { hi }) {
       t.copy(near).lerp(far, Math.min(1, Math.max(0, (d - LIMITES.r) / 500)));
       B.vert(x, 0, z, 0, 1, 0, x, -z, t);
     }
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + n + 1; B.tri(a, b, a + 1); B.tri(a + 1, b, b + 1); }
+    // Debajo de la malla de WorldCover no hay suelo base: dos planos casi juntos titilan de lejos (z-fighting)
+    const cell = 2 * L / n, under = (i, j) => {
+      if (!SUELO) return false;
+      const x0 = CC[0] - L + i * cell, z0 = CC[1] - L + j * cell;
+      return x0 > SUELO.x0 + 140 && x0 + cell < SUELO.maxX - 140 && z0 > SUELO.z0 + 140 && z0 + cell < SUELO.maxZ - 140;
+    };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (under(i, j)) continue; const a = j * (n + 1) + i, b = a + n + 1; B.tri(a, b, a + 1); B.tri(a + 1, b, b + 1); }
+    add(B.build(), mats.ground);
+  }
+  // Suelo real (ESA WorldCover): malla de 20 m con el color de cada cobertura, que se funde en el borde
+  if (SUELO) {
+    const B = builder(), S = 20, cols = Math.floor((SUELO.maxX - SUELO.x0) / S), rows = Math.floor((SUELO.maxZ - SUELO.z0) / S);
+    const TONO = { b:col('#43693a'), m:col('#a3ad6c'), p:col('#c3d197'), c:col('#c9cf92'), u:col('#e4ddca'), t:col('#d9be94'), a:col('#8db4c4'), h:col('#9db88a') };
+    const base = col('#ffffff'), acc = new THREE.Color(), tmp = new THREE.Color();
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+      const x = SUELO.x0 + i * S, z = SUELO.z0 + j * S;
+      acc.setRGB(0, 0, 0); let n = 0;                     // promedio de las celdas de 10 m alrededor (bordes suaves)
+      for (const dx of [-12, -4, 4, 12]) for (const dz of [-12, -4, 4, 12]) { const c = TONO[SUELO.at(x + dx, z + dz)]; if (c) { acc.add(c); n++; } }
+      if (n) acc.multiplyScalar(1 / n); else acc.copy(base);
+      const edge = Math.min(i, j, cols - i, rows - j) / 6;   // los últimos ~120 m se mezclan con el suelo de afuera
+      tmp.copy(base).lerp(acc, Math.min(1, edge));
+      B.vert(x, .004, z, 0, 1, 0, x, -z, tmp);
+    }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; B.tri(a, b, a + 1); B.tri(a + 1, b, b + 1); }
     add(B.build(), mats.ground);
   }
   for (const p of parkM) add(flatPoly(p, .01), mats.park);
@@ -247,7 +274,7 @@ export function buildCity(THREE, scene, { hi }) {
   const fadeId = new Array(towerRects.length).fill(OUTER); byFair.slice(0, 62).forEach(([, i], k) => { fadeId[i] = k; });
   const towerVols = [];
   towerRects.forEach((t, k) => {
-    const i = fadeId[k], floors = FLOORS[(k * 7 + 3) % FLOORS.length], ax = Math.cos(t.rot), az = -Math.sin(t.rot);
+    const i = fadeId[k], floors = t.floors || FLOORS[(k * 7 + 3) % FLOORS.length], ax = Math.cos(t.rot), az = -Math.sin(t.rot);
     const parts = t.len > 38 ? [[-1, floors], [1, Math.max(5, floors + (i % 2 ? 1 : -1))]] : [[0, floors]];
     const len = parts.length > 1 ? (t.len - 1.4) / 2 : t.len;
     for (const [side, f] of parts) {
@@ -320,6 +347,7 @@ export function buildCity(THREE, scene, { hi }) {
     const walls = builder(), tops = builder(), HOUSE = ['#efe6d6', '#e6d3b6', '#f4efe6', '#d9b99b', '#e9dcc4', '#cfd6d9', '#f0e2c8', '#c98f6d'].map(col);
     const flat = col('#a9aaa4'), tile = col('#b4633f'), shed = col('#d8dcde'), metal = col('#b3b9bd');
     EDIFICIOS.forEach((e, n) => {
+      if (e.kind === 'panel') return;
       let pts = e.pts; const A = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
       if (A > 0) pts = pts.slice().reverse();            // sentido horario visto desde arriba (x este, z sur): normales hacia afuera
       const bod = e.kind === 'bodega', area = Math.abs(A), hgt = bod ? 9 + (n % 3) : area > 140 ? 8.4 : (n % 3 ? 5.8 : 8.4);
@@ -334,6 +362,155 @@ export function buildCity(THREE, scene, { hi }) {
     });
     if (!walls.empty) { add(walls.build(), mats.house, { cast:true }); add(tops.build(), mats.house); }
     for (const z of INDUSTRIA) add(flatPoly(z, .011), mats.lot);
+  }
+  // Comercios con nombre (Overture): aviso con su nombre en la casa o bodega más cercana a su ubicación,
+  // en la fachada que da a la calle. La ubicación de Overture es aproximada (a veces cae en el vecino).
+  {
+    const pick = [], usados = new Set(), seen = new Set();
+    for (const c of COMERCIOS) {
+      if (seen.has(c.n)) continue; seen.add(c.n);
+      const p = [c.x, c.z]; let best = null, bd = 30;
+      for (const dx of [-32, 0, 32]) for (const dz of [-32, 0, 32]) for (const { e } of buildIdx.at([p[0] + dx, p[1] + dz])) {
+        if (e.kind === 'panel' || usados.has(e)) continue;
+        const d = inPoly(p, e.pts) ? 0 : lineDist(p, [...e.pts, e.pts[0]]);
+        if (d < bd) { bd = d; best = e; }
+      }
+      if (!best) continue;
+      usados.add(best);
+      // La pared cuyo frente queda más cerca de una calle pública
+      const pts = best.pts, cx = pts.reduce((s, q) => s + q[0], 0) / pts.length, cz = pts.reduce((s, q) => s + q[1], 0) / pts.length;
+      let wall = null, wd = 1e9;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 4) continue;
+        let nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+        if (nx * (mx - cx) + nz * (mz - cz) < 0) { nx = -nx; nz = -nz; }
+        const q = [mx + nx * 6, mz + nz * 6], d = publicRoads.reduce((m, o) => (q[0] > o.bb[0] && q[0] < o.bb[2] && q[1] > o.bb[1] && q[1] < o.bb[3]) ? Math.min(m, lineDist(q, o.r.m) - o.hw) : m, 60);
+        if (d < wd) { wd = d; wall = { a, b, L, nx, nz }; }
+      }
+      if (wall) pick.push({ c, wall, bod:best.kind === 'bodega' });
+    }
+    if (pick.length) {
+      // Atlas: una fila de 64 px por aviso, color según el tipo de negocio
+      const RW = hi ? 512 : 256, RH = hi ? 64 : 32, cv = document.createElement('canvas'); cv.width = RW; cv.height = RH * pick.length;
+      const g = cv.getContext('2d'), BG = (c) => /restaurant|food|eatery|bakery|coffee|bar$/.test(c) ? '#c0392b' : /store|shop/.test(c) ? '#1f5fa8' : /clinic|pharmacy|beauty|salon|barber|gym/.test(c) ? '#2e8b57' : '#30363b';
+      pick.forEach(({ c }, k) => {
+        g.fillStyle = BG(c.c); g.fillRect(0, k * RH, RW, RH);
+        g.fillStyle = '#fff'; g.font = `700 ${RH * .5}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const txt = c.n.length > 30 ? c.n.slice(0, 29) + '…' : c.n, w = g.measureText(txt).width, s = Math.min(1, (RW - RH * .4) / w);
+        g.save(); g.translate(RW / 2, k * RH + RH / 2); g.scale(s, 1); g.fillText(txt, 0, 0); g.restore();
+      });
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+      mats.sign = M({ map:tx, emissiveMap:tx, emissive:0xffffff, emissiveIntensity:0, roughness:.6, side:THREE.DoubleSide });
+      const S = builder(), N = pick.length;
+      pick.forEach(({ wall: w, bod }, k) => {
+        const ux = (w.b[0] - w.a[0]) / w.L, uz = (w.b[1] - w.a[1]) / w.L, sw = Math.min(w.L - 1, bod ? 9 : 5.5), sh = sw / 8 * (bod ? 1.2 : 1.1);
+        const mx = (w.a[0] + w.b[0]) / 2 + w.nx * .25, mz = (w.a[1] + w.b[1]) / 2 + w.nz * .25, y = bod ? 6.2 : 3.1;
+        const L = [mx - ux * sw / 2, mz - uz * sw / 2], R = [mx + ux * sw / 2, mz + uz * sw / 2];
+        // Que el texto se lea de izquierda a derecha mirando la pared desde la calle
+        const flip = (ux * w.nz - uz * w.nx) < 0, [P0, P1] = flip ? [R, L] : [L, R], v0 = 1 - (k + 1) / N, v1 = 1 - k / N;
+        S.quad([[P0[0], y, P0[1]], [P1[0], y, P1[1]], [P1[0], y + sh, P1[1]], [P0[0], y + sh, P0[1]]], [[0, v0], [1, v0], [1, v1], [0, v1]], WHITE);
+      });
+      add(S.build(), mats.sign);
+    }
+  }
+  // Parque solar: filas de paneles con su huella real, inclinadas hacia el cielo, sobre patas bajas
+  {
+    const P = builder(), steel = builder(), gray = col('#8e959a');
+    for (const e of EDIFICIOS) if (e.kind === 'panel') {
+      let pts = e.pts; const A = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+      if (A > 0) pts = pts.slice().reverse();
+      const base = pts.map(([x, z]) => P.vert(x, 1.5 + ((x * 0.37 + z * 0.11) % 1 + 1) % 1 * .5, z, 0, 1, 0, x, z, WHITE));
+      for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), [])) P.tri(base[a], base[c], base[b]);
+      for (const [x, z] of pts) steel.geo(unitBox, mat4(x, .75, z, .15, 1.5, .15), gray);
+    }
+    // Filas mapeadas en OSM: rectángulo inclinado (borde bajo a 0,8 m, alto a 2,2 m)
+    for (const r of FILAS_PANELES) {
+      const ax = Math.cos(r.rot), az = -Math.sin(r.rot), bx = Math.sin(r.rot), bz = Math.cos(r.rot), a = r.len / 2, b = r.wid / 2;
+      const q = (u, v, y) => [r.x + ax * u + bx * v, y, r.z + az * u + bz * v];
+      P.quad([q(-a, -b, .8), q(a, -b, .8), q(a, b, 2.2), q(-a, b, 2.2)], [[0, 0], [1, 0], [1, 1], [0, 1]], WHITE);
+    }
+    // Áreas de paneles sin huella: filas de 3,6 m cada 6 m, a lo largo del lado más largo del área
+    for (const poly of PANELES) {
+      let ang = 0, best = 0;
+      for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > best) { best = L; ang = Math.atan2(b[1] - a[1], b[0] - a[0]); } }
+      const U = [Math.cos(ang), Math.sin(ang)], V = [-U[1], U[0]], c = poly[0];
+      const us = poly.map(p => (p[0] - c[0]) * U[0] + (p[1] - c[1]) * U[1]), vs = poly.map(p => (p[0] - c[0]) * V[0] + (p[1] - c[1]) * V[1]);
+      const at = (u, v) => [c[0] + U[0] * u + V[0] * v, c[1] + U[1] * u + V[1] * v];
+      for (let v = Math.min(...vs) + 3; v < Math.max(...vs); v += 6) {
+        let s = null;
+        for (let u = Math.min(...us); u <= Math.max(...us) + 2; u += 2) {
+          const inside = inPoly(at(u, v), poly) && SUELO?.at(...at(u, v)) !== 'b';
+          if (inside && s === null) s = u;
+          if ((!inside || u > Math.max(...us)) && s !== null) {
+            if (u - s > 6) {                                   // fila: borde bajo a 0,8 m y alto a 2,2 m (inclinada)
+              const a0 = at(s, v - 1.8), a1 = at(u - 2, v - 1.8), b1 = at(u - 2, v + 1.8), b0 = at(s, v + 1.8);
+              P.quad([[a0[0], .8, a0[1]], [a1[0], .8, a1[1]], [b1[0], 2.2, b1[1]], [b0[0], 2.2, b0[1]]], [[0, 0], [1, 0], [1, 1], [0, 1]], WHITE);
+            }
+            s = null;
+          }
+        }
+      }
+    }
+    if (!P.empty) { add(P.build(), mats.panel); add(steel.build(), mats.steel); }
+  }
+  // Líneas de alta tensión: torres de celosía (tronco que se adelgaza y crucetas) y cables con catenaria
+  if (LINEAS.length) {
+    const S = builder(), steel = col('#9aa1a6'), wire = [], seen = new Set();
+    for (const ln of LINEAS) {
+      for (let i = 0; i < ln.length; i++) {
+        const [x, z] = ln[i], k = Math.round(x) + ',' + Math.round(z);
+        const nx = ln[Math.min(i + 1, ln.length - 1)], pv = ln[Math.max(i - 1, 0)], ang = Math.atan2(nx[1] - pv[1], nx[0] - pv[0]);
+        if (!seen.has(k)) {
+          seen.add(k);
+          S.geo(unitBox, mat4(x, 7, z, 2.2, 14, 2.2, -ang), steel); S.geo(unitBox, mat4(x, 20, z, 1.2, 12, 1.2, -ang), steel);
+          S.geo(unitBox, mat4(x, 22, z, .5, .5, 9, -ang), steel); S.geo(unitBox, mat4(x, 26, z, .5, .5, 6, -ang), steel);
+        }
+        if (i < ln.length - 1) {                           // 3 cables por tramo, colgando en el medio
+          const [x2, z2] = ln[i + 1], L = Math.hypot(x2 - x, z2 - z), sx = -Math.sin(ang), sz = Math.cos(ang);
+          for (const [off, y] of [[-4.3, 22], [4.3, 22], [0, 26]]) for (let s = 0; s < 8; s++) {
+            const t0 = s / 8, t1 = (s + 1) / 8, sag = (t) => y - 4 * Math.min(6, L / 60) * t * (1 - t);
+            wire.push(x + (x2 - x) * t0 + sx * off, sag(t0), z + (z2 - z) * t0 + sz * off, x + (x2 - x) * t1 + sx * off, sag(t1), z + (z2 - z) * t1 + sz * off);
+          }
+        }
+      }
+    }
+    add(S.build(), mats.steel, { cast:true });
+    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
+    const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color:0x4a5156 })); wl.matrixAutoUpdate = false; scene.add(wl);
+  }
+  // Subestación eléctrica: patio de grava, pórticos de acero, transformadores y cerca
+  for (const poly of SUBESTACION) {
+    const S = builder(), C = builder(), b = bbox(poly, 0), steel = col('#aeb4b8'), trafo = col('#6d7a6f'), wall = col('#c9c6bd');
+    add(flatPoly(poly, .012), mats.lot);
+    for (let x = b[0] + 8; x < b[2]; x += 14) for (let z = b[1] + 8; z < b[3]; z += 18) {
+      if (!inPoly([x, z], poly) || !inPoly([x + 6, z + 6], poly) || rnd() < .25) continue;
+      const h = 8 + rnd() * 5;                           // pórtico: dos columnas y una viga
+      S.geo(unitBox, mat4(x - 3, h / 2, z, .35, h, .35), steel); S.geo(unitBox, mat4(x + 3, h / 2, z, .35, h, .35), steel);
+      S.geo(unitBox, mat4(x, h, z, 6.6, .4, .4), steel);
+      if (rnd() < .35) C.geo(unitBox, mat4(x + 5, 1.6, z + 7, 4, 3.2, 3), trafo);
+    }
+    for (let i = 0; i < poly.length; i++) {               // cerca de malla de 2,5 m
+      const a = poly[i], q = poly[(i + 1) % poly.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]), ang = Math.atan2(q[1] - a[1], q[0] - a[0]);
+      C.geo(unitBox, mat4((a[0] + q[0]) / 2, 1.25, (a[1] + q[1]) / 2, L, 2.5, .12, -ang), wall);
+    }
+    add(S.build(), mats.steel, { cast:true }); add(C.build(), mats.concrete, { cast:true });
+  }
+  // Edificios en obra negra (Filandia): losas y columnas de concreto, sin fachada, y una grúa torre
+  if (OBRAS.length) {
+    const C = builder(), G = builder(), conc = col('#b9b6ad'), yel = col('#e3b23c');
+    for (const o of OBRAS) {
+      const ax = Math.cos(o.rot), az = -Math.sin(o.rot), bx = Math.sin(o.rot), bz = Math.cos(o.rot), fl = o.floors;
+      for (let f = 0; f <= fl; f++) C.geo(unitBox, mat4(o.x, f * FLOOR_H + .12, o.z, o.len, .25, o.wid, o.rot), conc);
+      for (let u = -1; u <= 1; u += 2 / Math.max(1, Math.round(o.len / 6))) for (const v of [-1, 0, 1]) {
+        const x = o.x + ax * u * (o.len / 2 - .3) + bx * v * (o.wid / 2 - .3), z = o.z + az * u * (o.len / 2 - .3) + bz * v * (o.wid / 2 - .3);
+        C.geo(unitBox, mat4(x, fl * FLOOR_H / 2, z, .45, fl * FLOOR_H, .45), conc);
+      }
+    }
+    const o = OBRAS[0], H = 42;                           // grúa: mástil, pluma y contrapeso
+    G.geo(unitBox, mat4(o.x, H / 2, o.z, 1.6, H, 1.6), yel);
+    G.geo(unitBox, mat4(o.x + 14, H, o.z, 40, 1.2, 1.2, .6), yel);
+    G.geo(unitBox, mat4(o.x - 6, H - 1, o.z, 4, 2, 2, .6), col('#5a5f63'));
+    add(C.build(), mats.concrete, { cast:true }); add(G.build(), mats.steel, { cast:true });
   }
   // Locales en el primer piso: las fachadas que dan a la 20B, la Calle 8 y la Calle 9 (la zona baja)
   // tienen tienditas hacia la calle, sin conexión con el interior de la torre (así es en Ciudad Guabinas).
@@ -515,7 +692,8 @@ export function buildCity(THREE, scene, { hi }) {
 
   /* ---------- Árboles: palmas y árboles de copa en el separador, parques, andenes y conjuntos ---------- */
   {
-    const broad = [], palm = [], free = (p, d = 3) => !onRoad(p, d) && !inTowerVol(p) && !inYard(p, 1.5) && !inBuilding(p) && !nearFair(p, 9) && (fairDist(p) > 320 || (!nearTent(p, 6) && lineDist(p, paseoPts) > 3.5));
+    const energia = [...SOLAR, ...SUBESTACION].map(z => ({ z, b:bbox(z, 0) })), inEnergia = (p) => energia.some(({ z, b }) => inBB(p, b) && inPoly(p, z));
+    const broad = [], palm = [], free = (p, d = 3) => !onRoad(p, d) && !inEnergia(p) && !inTowerVol(p) && !inYard(p, 1.5) && !inBuilding(p) && !nearFair(p, 9) && (fairDist(p) > 320 || (!nearTent(p, 6) && lineDist(p, paseoPts) > 3.5));
     // Hileras en los bordes del separador, alternando palma y árbol
     for (const o of roads.filter(o => o.sep)) for (const sd of [1, -1]) {
       let k = 0;
@@ -531,11 +709,22 @@ export function buildCity(THREE, scene, { hi }) {
       if (rnd() < (o.far ? .12 : .5) && !onRoad(p, .9, o) && !inTowerVol(p) && lineDist(p, o.r.m) > o.hw + 1) broad.push(p);
     });
     // Parques, separador, jardines de los conjuntos y potreros con árboles sueltos (Yumbo es verde)
-    const O = LIMITES, cap = (hi ? 1400 : 800) + broad.length + palm.length;
-    for (let tries = 0; tries < 26000 && broad.length + palm.length < cap; tries++) {
-      const p = [O.minX + rnd() * (O.maxX - O.minX), O.minZ + rnd() * (O.maxZ - O.minZ)];
-      const prob = inPark(p) ? .45 : inMedian(p) ? .22 : nearTower(p, 20) ? .2 : onRoad(p, 20) ? .02 : .05;
-      if (rnd() < prob && free(p)) (rnd() < .15 ? palm : broad).push(p);
+    // La probabilidad sigue la cobertura real (WorldCover): en el potrero, árboles sueltos; en la tierra, casi nada
+    const O = LIMITES, cap = (hi ? 1600 : 900) + broad.length + palm.length, monte = [];
+    const POR_SUELO = { b:.3, m:.12, p:.035, c:.03, u:.05, t:.004, a:0, h:.05, '':.05 };
+    for (let tries = 0; tries < 30000 && broad.length + palm.length < cap; tries++) {
+      const p = [O.minX + rnd() * (O.maxX - O.minX), O.minZ + rnd() * (O.maxZ - O.minZ)], s = SUELO ? SUELO.at(p[0], p[1]) : '';
+      const prob = inPark(p) ? .45 : inMedian(p) ? .22 : nearTower(p, 20) ? .2 : onRoad(p, 20) ? .02 : POR_SUELO[s] ?? .05;
+      if (rnd() < prob && free(p)) (rnd() < .15 && s !== 'b' ? palm : broad).push(p);
+    }
+    // Monte: copas grandes donde WorldCover dice bosque (cerros y quebradas), en todo el mapa
+    if (SUELO) {
+      const capM = hi ? 7000 : 3200;
+      for (let tries = 0; tries < capM * 6 && monte.length < capM; tries++) {
+        const p = [SUELO.x0 + rnd() * (SUELO.maxX - SUELO.x0), SUELO.z0 + rnd() * (SUELO.maxZ - SUELO.z0)];
+        if (SUELO.at(p[0], p[1]) !== 'b' || fairDist(p) < 260 || inEnergia(p) || onRoad(p, 4) || inTowerVol(p) || inBuilding(p)) continue;
+        monte.push(p);
+      }
     }
     // Geometrías (una malla instanciada por especie, con colores por vértice)
     const BB = builder();
@@ -560,6 +749,18 @@ export function buildCity(THREE, scene, { hi }) {
     FB.geo(new THREE.CylinderGeometry(.13, .2, 2.6, 4, 1, true), mat4(0, 1.3, 0), col('#6b4f35'));
     FB.geo(new THREE.IcosahedronGeometry(1.9, 0), mat4(0, 3.5, 0, 1, .9, 1), col('#5c8c43'));
     const nearArea = (p) => fairDist(p) < 380;
+    // Copa de monte: una sola pieza de 8 triángulos, ancha y achatada (de lejos se ve igual que un árbol)
+    const MB = builder();
+    MB.geo(new THREE.OctahedronGeometry(1, 0), mat4(0, 5, 0, 6.4, 3.4, 6.4), col('#4f7a3a'));
+    if (monte.length) {
+      const im = new THREE.InstancedMesh(MB.build(), mats.tree, monte.length);
+      monte.forEach((p, i) => {
+        const s = .7 + rnd() * .8;
+        im.setMatrixAt(i, mat4(p[0], 0, p[1], s, s * (.8 + rnd() * .5), s, rnd() * Math.PI * 2));
+        im.setColorAt(i, tint.setHSL(.26 + rnd() * .07, .3 + rnd() * .2, .3 + rnd() * .12).multiplyScalar(2.1));
+      });
+      im.receiveShadow = true; scene.add(im);
+    }
     for (const [B, list, shadow] of [[BB, broad.filter(nearArea), true], [PB, palm.filter(p => fairDist(p) < 700), true], [FB, broad.filter(p => !nearArea(p)), false]]) {
       if (!list.length) continue;
       const im = new THREE.InstancedMesh(B.build(), mats.tree, list.length);
@@ -675,7 +876,7 @@ export function buildCity(THREE, scene, { hi }) {
     scene.fog = new THREE.Fog(L.sky, 380, 3000);          // map3d.js corre la niebla según lo lejos que esté la cámara
     const on = L.lights;
     mats.facade.emissiveIntensity = 1.1 * on;
-    mats.shop.emissiveIntensity = .55 * on; mats.water.emissiveIntensity = .8 * on;   // vitrinas y piscinas iluminadas
+    mats.shop.emissiveIntensity = .55 * on; if (mats.sign) mats.sign.emissiveIntensity = .7 * on; mats.water.emissiveIntensity = .8 * on;   // vitrinas y piscinas iluminadas
     mats.lampHead.emissiveIntensity = on > .25 ? 2.2 * Math.min(1, on * 1.3) : 0;
     glowMesh.visible = on > .25; mats.glow.opacity = .75 * Math.min(1, on * 1.3);
     mats.tent.emissive.setRGB(.353 * on, .29 * on, .22 * on);       // de noche la feria tiene luz propia

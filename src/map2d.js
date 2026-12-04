@@ -1,5 +1,5 @@
 // Plano 2D en SVG, sin librerías. Se muestra de inmediato y es el respaldo si el 3D no carga.
-import { EDIFICIOS, INDUSTRIA, CONJUNTOS } from './ciudad.js';
+import { EDIFICIOS, FILAS_PANELES, INDUSTRIA, CONJUNTOS, OBRAS, SOLAR, SUBESTACION, SUELO } from './ciudad.js';
 import { SHOPS } from './datos.js';
 import { E3, FERIA_END, FERIA_MID, FERIA_START, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
 
@@ -17,13 +17,31 @@ export function create2D(ctx) {
   const mat = (beta, p) => `matrix(${Math.cos(beta)} ${-Math.sin(beta)} ${Math.sin(beta)} ${Math.cos(beta)} ${p.x} ${p.z})`;   // eje local z hacia (sin β, cos β)
   const svgEl = el('svg', { class:'plano', 'aria-label':'Plano de la feria' });
   const g = el('g', {}, svgEl);
+  // Suelo real (ESA WorldCover): monte y tierra como manchas suaves. El color sale del tema (CSS), por eso cada
+  // cobertura es una máscara en blanco y negro sobre un rectángulo con su color.
+  if (SUELO) {
+    const defs = el('defs', {}, svgEl), W = SUELO.ancho * SUELO.paso, H = SUELO.alto * SUELO.paso;
+    for (const [letra, cls] of [['b', 'p-forest'], ['t', 'p-bare']]) {
+      const cv = document.createElement('canvas'); cv.width = SUELO.ancho; cv.height = SUELO.alto;
+      const c2 = cv.getContext('2d'), img = c2.createImageData(SUELO.ancho, SUELO.alto), code = letra.charCodeAt(0);
+      for (let i = 0; i < SUELO.grid.length; i++) { const on = SUELO.grid[i] === code ? 255 : 0; img.data.set([on, on, on, 255], i * 4); }
+      c2.putImageData(img, 0, 0);
+      const mask = el('mask', { id:'m-' + cls, maskUnits:'userSpaceOnUse', x:SUELO.x0, y:SUELO.z0, width:W, height:H }, defs);
+      el('image', { href:cv.toDataURL(), x:SUELO.x0, y:SUELO.z0, width:W, height:H, preserveAspectRatio:'none' }, mask);
+      el('rect', { x:SUELO.x0, y:SUELO.z0, width:W, height:H, class:cls, mask:`url(#m-${cls})` }, g);
+    }
+  }
+  for (const p of SOLAR) el('polygon', { points:pts(p), class:'p-solar' }, g);
+  for (const p of SUBESTACION) el('polygon', { points:pts(p), class:'p-substation' }, g);
   for (const p of INDUSTRIA) el('polygon', { points:pts(p), class:'p-industry' }, g);
   for (const p of parkM) el('polygon', { points:pts(p), class:'p-park' }, g);
   el('polygon', { points:pts(medianM), class:'p-median' }, g);
   // Calles: las vías internas de los conjuntos (privadas) más delgadas y sin borde
   for (const r of roadM) if (!r.priv) el('polyline', { points:pts(r.pts), class:'p-curb', 'stroke-width':r.w + 4 }, g);
   for (const r of roadM) el('polyline', { points:pts(r.pts), class:r.priv ? 'p-road p-priv' : 'p-road', 'stroke-width':r.w }, g);
-  for (const e of EDIFICIOS) el('polygon', { points:pts(e.pts), class:e.kind === 'bodega' ? 'p-shed' : 'p-house' }, g);
+  for (const e of EDIFICIOS) el('polygon', { points:pts(e.pts), class:e.kind === 'bodega' ? 'p-shed' : e.kind === 'panel' ? 'p-panel' : 'p-house' }, g);
+  for (const t of FILAS_PANELES) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, class:'p-panel', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
+  for (const t of OBRAS) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, class:'p-works', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
   for (const t of towerRects) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, rx:1, class:'p-block', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
   const routeEl = el('polyline', { class:'p-route', visibility:'hidden' }, g);
   el('polyline', { points:pts(paseoPts), class:'p-paseo', 'stroke-width':PATH_W }, g);
