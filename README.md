@@ -133,14 +133,14 @@ feria-guabinas/
 │  ├─ map2d.js                plano 2D (SVG)
 │  ├─ map3d.js                mapa 3D (three.js, se carga aparte)
 │  ├─ escena3d.js             torres, locales, piscinas, vías, rejas, árboles, carpas del 3D
-│  ├─ alrededores.js          barrio decorativo alrededor del trazado (calles y manzanas)
+│  ├─ ciudad.js               Ciudad Guabinas real: calles, edificios, conjuntos y ruta a pie
 │  ├─ texturas3d.js           texturas del 3D dibujadas con canvas
 │  ├─ cielo.js                luz del 3D según la hora real (sol, atardecer, noche)
 │  ├─ tema.js                 modo claro y oscuro
 │  ├─ servidor.js             votos compartidos y contadores (habla con api/)
 │  └─ estadisticas.js/.css    página de estadísticas
 ├─ public/                    se copia tal cual a dist/ (ícono, manifest, service worker, img/)
-├─ scripts/                   importar el formulario y optimizar imágenes (Python)
+├─ scripts/                   importar el formulario, optimizar imágenes y bajar el mapa de la ciudad (Python)
 ├─ deploy/                    ejemplos de Nginx y .htaccess
 ├─ docs/                      guías
 └─ dist/                      versión compilada lista para subir (se genera con npm run build)
@@ -157,6 +157,7 @@ feria-guabinas/
 | `npm run importar -- "archivo.xlsx"` | Carga las respuestas del formulario (.xlsx o .html) en el JSON |
 | `npm run emparejar -- fotos "respuestas.xlsx" "fotos.zip"` | Reparte las fotos de la carpeta de Drive del formulario en `imagenes-originales/`. Logos: `npm run emparejar -- logos "respuestas.xlsx" "logos.zip" "fotos.zip"` |
 | `npm run imagenes` | Optimiza logos y fotos de `imagenes-originales/` y los conecta al JSON |
+| `npm run ciudad` | Vuelve a bajar calles (OpenStreetMap) y edificios (Microsoft) de Ciudad Guabinas a `src/data/ciudad.json` |
 
 ## 8. Datos y privacidad
 
