@@ -91,7 +91,9 @@ Después de subir, `npm run ciudad` toma esas torres de OSM y el calco deja de u
 La escena imita lo que se ve en fotos de Ciudad Guabinas (Yumbo):
 
 - **Torres** de unos 12 pisos (2,6 m por piso), blancas, con franjas verticales de color, zócalo gris, ventanas con marco blanco, columnas de balcones con baranda negra y cuarto de máquinas en la cubierta. Los bloques muy largos se parten en dos torres pegadas. Los pisos de cada torre salen de `src/data/pisos.json` (por zona) y, si no cae en ninguna, de la lista `FLOORS` en `escena3d.js`: **son aproximados**, no medidos. Las 62 más cercanas a la feria se desvanecen si la tapan; las demás no (el shader tiene 64 casillas). Lejos de la feria (más de 600 m) van sin franjas ni tanques.
-- **Casas y bodegas** con su huella real: paredes y terraza (algunas casas con teja de barro), de 2 o 3 pisos; las bodegas de 9-11 m con techo metálico. Las zonas industriales de OSM llevan piso de concreto.
+- **Casas** con su huella real y fachada de barrio por piso (2,9 m), dibujada en canvas (`casa` en `texturas3d.js`, un atlas de 18 m = tres lotes distintos). En la cara que da a una calle pública, el primer piso lleva puerta metálica, ventana con reja, garaje o local con cortina; las demás caras y los pisos altos llevan ventanas con marco y balcones con baranda. 1 piso si el lote mide menos de 45 m², 2 la mayoría y 3 algunas. Terraza con pretil de 1 m con espesor, losa de concreto o manto rojizo, tanque de agua negro en la mayoría y cuarto útil en algunas de 2 y 3 pisos. Una de cada cuatro casas rectangulares tiene techo a dos aguas de teja de barro con alero. De noche se encienden algunas ventanas.
+- **Bodegas** de 7 a 9,4 m: muro de bloque abajo, lámina ondulada, columnas, portón enrollable, puerta de servicio y franja de tejas traslúcidas; techo de lámina a dos aguas si son rectangulares. Las zonas industriales de OSM llevan piso de concreto.
+- En el celular, las casas a más de 900 m de la feria llevan la misma fachada pero la terraza va sin pretil ni tanque (se ven chiquitas).
 - **Rejas negras con seto** detrás del andén, en las calles que pasan junto a las torres, con un portón cada ~60 m. No siguen los linderos reales de cada conjunto.
 - **Vías** de asfalto con pintura (bordes blancos; en la 20B carril blanco discontinuo y en las demás doble eje amarillo), sardinel y andén de losas. La pintura se corta en los cruces.
 - **Separador de la 20B** con pasto, palmas y árboles en hilera, el paseo en adoquín y la feria.
@@ -113,10 +115,10 @@ La escena imita lo que se ve en fotos de Ciudad Guabinas (Yumbo):
 |---|---|---|
 | Draw calls por cuadro, moviendo el mapa | 646 | ~35 |
 | Draw calls con el mapa quieto | 646 cada cuadro | 0 (no redibuja) |
-| `map3d` comprimido (gzip) | ~5 KB | 23 KB |
+| `map3d` comprimido (gzip) | ~5 KB | 27 KB |
 | Imágenes descargadas para el 3D | 0 | 0 |
-| Armar la escena | — | ~635 ms en el computador / ~440 ms en modo celular, con suelo, granja solar y avisos (4-dic-2026, Linux) |
-| Triángulos por cuadro | — | ~570 mil en el computador / ~510 mil en el celular (vista general) |
+| Armar la escena | — | ~700-850 ms en el computador / ~470 ms en modo celular, con fachadas de casas y bodegas (4-dic-2026, Linux) |
+| Triángulos por cuadro | — | ~715 mil en el computador (vista general a 1280 px) / ~560 mil en el celular |
 | `ciudad.json` comprimido (gzip) | — | ~100 KB |
 
 Cómo se logra:
