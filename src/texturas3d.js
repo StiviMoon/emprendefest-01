@@ -155,6 +155,98 @@ export function makeTextures(THREE, { hi }) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
 
-  return { asphalt, markMain:markings(true), markSec:markings(false), sidewalk, pavers, grass, ground, roof, facade, fence, glow,
+  // Casas y bodegas del barrio: un atlas de fachadas en blanco (el color de cada casa lo pone el vértice).
+  // A lo ancho cubre 18 m = tres lotes de 6 m, cada uno distinto; a lo alto, franjas que el 3D elige por piso:
+  //   piso1  primer piso de casa (2,9 m): puerta metálica, ventana con reja, garaje o local con cortina
+  //   piso   pisos altos (2,9 m): ventanas con marco, balcón con baranda, viga de placa abajo
+  //   pretil remate de la terraza (1 m) con su borde
+  //   bod1   bodega abajo (4,5 m): muro de bloque, lámina y portón enrollable
+  //   bod2   bodega arriba (4,5 m): lámina, columnas y franja de tejas traslúcidas
+  // La versión "noche" enciende algunas ventanas.
+  const CASA_W = 18, casa = (() => {
+    const W = hi ? 1024 : 512, pm = W / CASA_W, PAD = 6;
+    const ROWS = [['piso1', 2.9], ['piso', 2.9], ['pretil', 1], ['bod1', 4.5], ['bod2', 4.5]];
+    let y = 0; const at = {};
+    for (const [k, h] of ROWS) { at[k] = { y0:y, h:h * pm }; y += Math.round(h * pm) + PAD * 2; }
+    const H = y, [c, g] = canvas(W, H), [cn, gn] = canvas(W, H);
+    g.fillStyle = '#f2efe9'; g.fillRect(0, 0, W, H); gn.fillStyle = '#000'; gn.fillRect(0, 0, W, H);
+    const n = makeNoise(rnd, 48);
+    for (let i = 0; i < W * H / 60; i++) { const x = rnd() * W, yy = rnd() * H, k = n(x / W, yy / H); g.fillStyle = `rgba(110,100,90,${.02 + k * .05})`; g.fillRect(x, yy, 2, 2); }
+    // r(x, y, w, h) en metros desde la esquina de abajo de la franja
+    let R = null; const rect = (fill, x, yb, w, h, ctx = g) => { ctx.fillStyle = fill; ctx.fillRect(x * pm, R.y0 + R.h - (yb + h) * pm, w * pm, h * pm); };
+    const glass = (x, yb, w, h) => {
+      const top = R.y0 + R.h - (yb + h) * pm, gr = g.createLinearGradient(0, top, 0, top + h * pm);
+      gr.addColorStop(0, '#9fb3c2'); gr.addColorStop(.5, '#5f717d'); gr.addColorStop(1, '#4b5a64'); g.fillStyle = gr; g.fillRect(x * pm, top, w * pm, h * pm);
+      if (rnd() < .5) rect(rnd() < .5 ? 'rgba(236,226,204,.6)' : 'rgba(205,214,222,.5)', x, yb, w * (.35 + rnd() * .3), h);
+      if (rnd() < .35) rect(`rgba(255,${205 + rnd() * 30 | 0},${140 + rnd() * 50 | 0},${.6 + rnd() * .4})`, x, yb, w, h, gn);
+    };
+    const window_ = (x, yb, w, h, reja) => {
+      rect('#fbfbf9', x - .08, yb - .08, w + .16, h + .16); glass(x, yb, w, h); rect('#fbfbf9', x + w / 2 - .03, yb, .06, h);
+      rect('#d6d1c6', x - .14, yb - .14, w + .28, .07);                                    // alféizar
+      if (reja) { for (let k = .12; k < w; k += .14) rect('#22272b', x + k, yb, .025, h); rect('#22272b', x, yb + h * .5, w, .03); rect('#22272b', x, yb + h - .03, w, .03); }
+    };
+    const shutter = (x, yb, w, h, tone) => { rect(tone, x, yb, w, h); for (let k = .05; k < h; k += .09) rect('rgba(0,0,0,.13)', x, yb + k, w, .025); rect('#4a5056', x - .05, yb + h, w + .1, .12); };
+    const door = (x, w, tone) => { rect(tone, x, 0, w, 2.15); rect('rgba(0,0,0,.18)', x + .1, .15, w - .2, .05); rect('rgba(0,0,0,.18)', x + .1, 1.05, w - .2, .05); rect('rgba(0,0,0,.18)', x + .1, 1.95, w - .2, .05); rect('#c9c2b4', x + w - .2, 1, .06, .06); };
+    const joints = () => { for (const x of [0, 6, 12]) rect('rgba(70,62,55,.35)', x, 0, .05, R.h / pm); };
+    // Primer piso
+    R = at.piso1;
+    rect('#b9b2a6', 0, 0, CASA_W, .35);                                                     // zócalo
+    door(.7, 1, '#5d6369'); window_(2.4, .95, 1.8, 1.2, true); window_(4.6, 1.2, .8, .9, true);
+    shutter(6.5, 0, 2.7, 2.35, '#8d9398'); door(9.8, .95, '#6b4d3a'); window_(11.1, 1.2, .6, .8, true);
+    shutter(12.4, 0, 3.6, 2.5, '#a6adb3'); rect('#d84c38', 12.3, 2.55, 3.8, .3); window_(16.6, .95, 1, 1.2, true);   // local con aviso
+    joints();
+    // Pisos altos
+    R = at.piso;
+    rect('#d9d4c9', 0, 0, CASA_W, .2);                                                      // viga de placa
+    window_(.9, .95, 1.5, 1.25, false); window_(3.5, .95, 1.5, 1.25, false);
+    rect('#e3ded3', 6.6, .2, 2.6, 2.2); glass(6.9, .25, 2, 2.05); rect('#fbfbf9', 7.88, .25, .06, 2.05);  // balcón
+    rect('#1d2226', 6.5, 1.05, 2.9, .05); for (let k = 6.55; k < 9.4; k += .12) rect('#1d2226', k, .2, .025, .9);
+    window_(10.2, 1.0, 1.2, 1.2, false); window_(12.9, .95, 2.4, 1.25, false); window_(16.4, 1.6, .6, .5, false);
+    joints();
+    // Pretil
+    R = at.pretil;
+    rect('#fbfaf6', 0, .9, CASA_W, .1); rect('rgba(0,0,0,.1)', 0, .84, CASA_W, .06); rect('#d9d4c9', 0, 0, CASA_W, .12);
+    for (let x = 0; x < CASA_W; x += .9 + rnd()) rect('rgba(70,70,60,.08)', x, 0, .06 + rnd() * .1, .85);   // chorreado
+    // Bodega abajo: muro de bloque hasta 1,2 m, lámina arriba, portón enrollable y puerta de servicio
+    R = at.bod1;
+    const ribs = (yb, h) => { for (let x = 0; x < CASA_W; x += .2) { rect('rgba(255,255,255,.35)', x, yb, .07, h); rect('rgba(0,0,0,.09)', x + .1, yb, .06, h); } };
+    ribs(1.2, 3.3);
+    rect('#c7c2b8', 0, 0, CASA_W, 1.2); for (let yb = .2; yb < 1.2; yb += .2) rect('rgba(0,0,0,.08)', 0, yb, CASA_W, .02);
+    for (const x of [0, 6, 12]) rect('#9aa0a4', x, 0, .25, 4.5);                           // columnas
+    shutter(1.4, 0, 4.4, 3.9, '#9aa2a8'); rect('#5f676d', 8.2, 0, 1, 2.2); rect('#e3b23c', 13, 3.3, 3.5, .5);   // portón, puerta, franja
+    // Bodega arriba: lámina, columnas y tejas traslúcidas
+    R = at.bod2;
+    ribs(0, 4.5); for (const x of [0, 6, 12]) rect('#9aa0a4', x, 0, .25, 4.5);
+    rect('#d4dde2', .3, 1.4, 17.4, .8); for (let x = .3; x < 17.7; x += 1.1) rect('rgba(0,0,0,.12)', x, 1.4, .04, .8);
+    // v de cada franja (la textura se voltea al subir: v = 1 arriba)
+    const rows = {};
+    for (const [k, h] of ROWS) rows[k] = { v0:1 - (at[k].y0 + at[k].h) / H, v1:1 - at[k].y0 / H, h };
+    const t = tex(c), tn = tex(cn); for (const q of [t, tn]) q.wrapT = THREE.ClampToEdgeWrapping;
+    return { map:t, night:tn, rows, w:CASA_W };
+  })();
+
+  // Teja de barro (2 × 2 m: filas de 33 cm, canales de 20 cm) y lámina ondulada (2 × 2 m, ondas de 18 cm)
+  const teja = (() => {
+    const s = hi ? 256 : 128, [c, g] = canvas(s), px = s / 2;
+    g.fillStyle = '#b4633f'; g.fillRect(0, 0, s, s);
+    for (let r = 0; r < 6; r++) for (let k = 0; k < 10; k++) {
+      const x = (k + (r % 2) * .5) * .2 * px, y = r * s / 6, gr = g.createLinearGradient(x, 0, x + .2 * px, 0), d = .85 + rnd() * .3;
+      gr.addColorStop(0, `rgba(90,40,22,${.5 * d})`); gr.addColorStop(.45, `rgba(225,140,95,${.35 * d})`); gr.addColorStop(1, `rgba(90,40,22,${.5 * d})`);
+      g.fillStyle = gr; g.fillRect(x, y, .2 * px, s / 6); g.fillRect(x - s, y, .2 * px, s / 6);
+      g.fillStyle = 'rgba(50,25,15,.35)'; g.fillRect(0, y + s / 6 - 2, s, 2);
+      if (rnd() < .2) { g.fillStyle = `rgba(60,60,50,${.15 + rnd() * .2})`; g.fillRect(x, y, .2 * px, s / 6); }   // moho
+    }
+    return tex(c);
+  })();
+  const lamina = (() => {
+    const s = hi ? 256 : 128, [c, g] = canvas(s), px = s / 2;
+    g.fillStyle = '#c3c9cc'; g.fillRect(0, 0, s, s);
+    for (let x = 0; x < s; x += .18 * px) { const gr = g.createLinearGradient(x, 0, x + .18 * px, 0); gr.addColorStop(0, 'rgba(0,0,0,.18)'); gr.addColorStop(.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(0,0,0,.18)'); g.fillStyle = gr; g.fillRect(x, 0, .18 * px, s); }
+    const n = fbm([[4, .6], [16, .4]]);
+    for (let i = 0; i < 900; i++) { const x = rnd() * s, y = rnd() * s; g.fillStyle = `rgba(120,95,70,${n(x / s, y / s) * .12})`; g.fillRect(x, y, 3, 3); }   // óxido
+    return tex(c);
+  })();
+
+  return { asphalt, markMain:markings(true), markSec:markings(false), sidewalk, pavers, grass, ground, roof, facade, fence, glow, casa, teja, lamina,
     FACADE_M:{ w:25.6, h:20.8 } };
 }

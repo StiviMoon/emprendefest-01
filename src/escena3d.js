@@ -63,6 +63,7 @@ export function buildCity(THREE, scene, { hi }) {
     };
   }
   const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  const tankGeo = new THREE.CylinderGeometry(.55, .5, 1.1, 8), tankLid = new THREE.CylinderGeometry(.3, .45, .14, 8);
   const _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const mat4 = (x, y, z, sx = 1, sy = 1, sz = 1, ry = 0, parent = null) => {
     const m = new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, ry), _s.set(sx, sy, sz));
@@ -94,7 +95,11 @@ export function buildCity(THREE, scene, { hi }) {
     tent:M({ vertexColors:true, roughness:.85, side:THREE.DoubleSide }),
     stage:M({ vertexColors:true, roughness:.6 }),
     yard:M({ vertexColors:true, roughness:.85 }),
-    house:M({ vertexColors:true, roughness:.9 }),
+    house:M({ map:T.casa.map, emissiveMap:T.casa.night, emissive:0xffffff, emissiveIntensity:0, vertexColors:true, roughness:.9 }),
+    techo:M({ map:(() => { const t = T.roof.clone(); t.repeat.set(1, 1); t.needsUpdate = true; return t; })(), vertexColors:true }),
+    teja:M({ map:T.teja, vertexColors:true, roughness:.85 }),
+    lamina:M({ map:T.lamina, vertexColors:true, roughness:.45, metalness:.35 }),
+    casaDet:M({ vertexColors:true, roughness:.75 }),
     lot:M({ roughness:1, polygonOffset:true, polygonOffsetFactor:-1 }),
     water:M({ color:0x3fa9d6, roughness:.12, metalness:.1, emissive:0x0d5f86, emissiveIntensity:0 }),
     shop:M({ vertexColors:true, roughness:.25, metalness:.2, emissive:0xffd49a, emissiveIntensity:0 }),
@@ -342,25 +347,135 @@ export function buildCity(THREE, scene, { hi }) {
       for (const [a, b] of cands) { const c = local([v.x, v.z], v.rot, a, b); if (fits(c, v.rot, L, W)) { addYard({ kind, c, rot:v.rot, L, W }); break; } }
     }
   });
-  // Casas y bodegas con su huella real (Microsoft): paredes y terraza; las casas de 2 o 3 pisos y las bodegas de 9 m
+  // Casas y bodegas con su huella real: fachada de barrio por piso (puertas, rejas, garajes, locales y ventanas
+  // en la cara que da a la calle; ventanas atrás), terraza con pretil, tanque y cuarto útil, o techo a dos aguas
+  // de teja; las bodegas con lámina, portón y techo de lámina. Pisos según el tamaño del lote (2,9 m cada uno).
   {
-    const walls = builder(), tops = builder(), HOUSE = ['#efe6d6', '#e6d3b6', '#f4efe6', '#d9b99b', '#e9dcc4', '#cfd6d9', '#f0e2c8', '#c98f6d'].map(col);
-    const flat = col('#a9aaa4'), tile = col('#b4633f'), shed = col('#d8dcde'), metal = col('#b3b9bd');
+    const CA = T.casa, RW = CA.rows, FH = 2.9, PRETIL = 1, FAR = hi ? 1e9 : 900;   // lejos (celular): terraza sin pretil ni tanque
+    const walls = builder(), losas = builder(), tejas = builder(), laminas = builder(), extra = builder();
+    const HOUSE = ['#f4efe6', '#efe3cf', '#e8d6bb', '#f3e6cf', '#dfe5e6', '#efd9c7', '#e4c9a8', '#f2ece0', '#d9c3a0', '#e9dfd0', '#cfdbd5', '#f1d4bd'].map(col);
+    const SHED = ['#eef1f2', '#e3e8ea', '#f1efe9'].map(col), LOSA = ['#dcd8cf', '#cfcac0', '#c98e7a', '#e2ded6', '#b9a08f', '#d4d0c7'].map(col);   // concreto y manto impermeable rojizo
+    const TEJA = ['#ffffff', '#f1e4dc', '#e4d8d0'].map(col), LAM = ['#ffffff', '#e6ebee', '#d9dfe3'].map(col);
+    const TANK = col('#1f2427'), TANK_LID = col('#30363a');
+    const vAt = (row, f) => row.v0 + (row.v1 - row.v0) * Math.min(1, Math.max(0, f));
+    // Muro a→b entre y0 e y1 con la franja `row` desde f0 hasta f1 (fracción de la franja)
+    const wall = (a, b, L, u0, y0, y1, row, f0, f1, c) => walls.quad([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]],
+      [[u0, vAt(row, f0)], [u0 + L / CA.w, vAt(row, f0)], [u0 + L / CA.w, vAt(row, f1)], [u0, vAt(row, f1)]], c);
+    // Cara convexa (3 o 4 puntos) que mira hacia `want`: si el orden la deja al revés, se voltea
+    const face = (B, P, UV, c, want) => {
+      const e1 = [P[1][0] - P[0][0], P[1][1] - P[0][1], P[1][2] - P[0][2]], e2 = [P[2][0] - P[0][0], P[2][1] - P[0][1], P[2][2] - P[0][2]];
+      let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0]; const l = Math.hypot(nx, ny, nz) || 1;
+      nx /= l; ny /= l; nz /= l;
+      if (nx * want[0] + ny * want[1] + nz * want[2] < 0) { P = P.slice().reverse(); UV = UV.slice().reverse(); nx = -nx; ny = -ny; nz = -nz; }
+      const ix = P.map((q, k) => B.vert(q[0], q[1], q[2], nx, ny, nz, UV[k][0], UV[k][1], c));
+      for (let k = 1; k < ix.length - 1; k++) B.tri(ix[0], ix[k], ix[k + 1]);
+    };
+    // Tapa horizontal de cualquier polígono (también cóncavo), mirando hacia arriba; UV en metros / s
+    const cap = (B, ring, y, s2, c) => {
+      const ix = ring.map(([x, z]) => B.vert(x, y, z, 0, 1, 0, x / s2, z / s2, c));
+      for (const [a, b, d] of THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), [])) {
+        const A = ring[a], Bq = ring[b], D = ring[d], cy = (Bq[1] - A[1]) * (D[0] - A[0]) - (Bq[0] - A[0]) * (D[1] - A[1]);
+        if (cy > 0) B.tri(ix[a], ix[b], ix[d]); else B.tri(ix[a], ix[d], ix[b]);
+      }
+    };
+    const UP3 = [0, 1, 0];
+    // Polígono hacia adentro `d` metros (solo si sigue siendo válido: si no, null)
+    const inset = (pts, d) => {
+      const n = pts.length, out = [];
+      for (let i = 0; i < n; i++) {
+        const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+        const l1 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]); if (l1 < .3 || l2 < .3) return null;
+        // normal de cada lado; si d la saca hacia afuera, insetIn prueba con −d
+        const n1 = [(p1[1] - p0[1]) / l1, -(p1[0] - p0[0]) / l1], n2 = [(p2[1] - p1[1]) / l2, -(p2[0] - p1[0]) / l2];
+        const bx = n1[0] + n2[0], bz = n1[1] + n2[1], bl = Math.hypot(bx, bz); if (bl < .2) return null;
+        const k = d / ((bx * n1[0] + bz * n1[1]) / bl); if (Math.abs(k) > Math.abs(d) * 3) return null;
+        out.push([p1[0] - bx / bl * k, p1[1] - bz / bl * k]);
+      }
+      return out;
+    };
+    const insetIn = (pts, d) => {
+      const a0 = Math.abs(areaOf(pts));
+      for (const k of [d, -d]) { const q = inset(pts, k); if (q && Math.sign(areaOf(q)) === Math.sign(areaOf(pts)) && Math.abs(areaOf(q)) < a0 && Math.abs(areaOf(q)) > a0 * .5) return q; }
+      return null;
+    };
+    const areaOf = (pts) => pts.reduce((s2, p, i) => { const q = pts[(i + 1) % pts.length]; return s2 + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+    // ¿Rectángulo? (4 esquinas casi rectas): sirve para el techo a dos aguas
+    const isRect = (pts) => pts.length === 4 && pts.every((p, i) => {
+      const a = pts[(i + 3) % 4], b = pts[(i + 1) % 4], ux = a[0] - p[0], uz = a[1] - p[1], vx = b[0] - p[0], vz = b[1] - p[1];
+      return Math.abs(ux * vx + uz * vz) / (Math.hypot(ux, uz) * Math.hypot(vx, vz) || 1) < .12;
+    });
+    // Techo a dos aguas sobre un rectángulo: cumbrera a lo largo, culatas en los lados cortos
+    const gable = (pts, y, pitch, B, uvScale, rc, wc, bod) => {
+      const l0 = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]), l1 = Math.hypot(pts[2][0] - pts[1][0], pts[2][1] - pts[1][1]);
+      const P = l0 >= l1 ? pts : [pts[1], pts[2], pts[3], pts[0]], half = Math.min(l0, l1) / 2, rise = half * Math.tan(pitch);
+      const m1 = [(P[1][0] + P[2][0]) / 2, (P[1][1] + P[2][1]) / 2], m3 = [(P[3][0] + P[0][0]) / 2, (P[3][1] + P[0][1]) / 2];
+      const len = Math.max(l0, l1), sl = Math.hypot(half, rise) / uvScale, ul = len / uvScale, top = y + rise;
+      // aleros de 40 cm: la teja sale un poco de la pared
+      const ov = .4, ex = (p, m) => { const dx = p[0] - m[0], dz = p[1] - m[1], l = Math.hypot(dx, dz) || 1; return [p[0] + dx / l * ov, p[1] + dz / l * ov]; };
+      const drop = ov * rise / half, e = [ex(P[0], m3), ex(P[1], m1), ex(P[2], m1), ex(P[3], m3)];
+      face(B, [[e[0][0], y - drop, e[0][1]], [e[1][0], y - drop, e[1][1]], [m1[0], top, m1[1]], [m3[0], top, m3[1]]], [[0, 0], [ul, 0], [ul, sl], [0, sl]], rc, UP3);
+      face(B, [[e[2][0], y - drop, e[2][1]], [e[3][0], y - drop, e[3][1]], [m3[0], top, m3[1]], [m1[0], top, m1[1]]], [[0, 0], [ul, 0], [ul, sl], [0, sl]], rc, UP3);
+      const gx = (m1[0] + m3[0]) / 2, gz = (m1[1] + m3[1]) / 2;
+      // culatas (mismo muro, franja lisa del pretil o de la lámina)
+      const row = bod ? RW.bod2 : RW.pretil;
+      for (const [a, b, m] of [[P[1], P[2], m1], [P[3], P[0], m3]]) {
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]) / CA.w;
+        face(walls, [[a[0], y, a[1]], [b[0], y, b[1]], [m[0], top, m[1]]], [[0, vAt(row, .3)], [L, vAt(row, .3)], [L / 2, vAt(row, .6)]], wc, [m[0] - gx, 0, m[1] - gz]);
+      }
+      return top;
+    };
     EDIFICIOS.forEach((e, n) => {
       if (e.kind === 'panel') return;
-      let pts = e.pts; const A = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+      let pts = e.pts; const A = areaOf(pts);
       if (A > 0) pts = pts.slice().reverse();            // sentido horario visto desde arriba (x este, z sur): normales hacia afuera
-      const bod = e.kind === 'bodega', area = Math.abs(A), hgt = bod ? 9 + (n % 3) : area > 140 ? 8.4 : (n % 3 ? 5.8 : 8.4);
-      const wc = bod ? shed : HOUSE[(n * 7) % HOUSE.length];
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        walls.quad([[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], hgt, b[1]], [a[0], hgt, a[1]]], [[0, 0], [L, 0], [L, hgt], [0, hgt]], wc);
+      const bod = e.kind === 'bodega', area = Math.abs(A), cx = pts.reduce((s2, q) => s2 + q[0], 0) / pts.length, cz = pts.reduce((s2, q) => s2 + q[1], 0) / pts.length;
+      const far = fairDist([cx, cz]) > FAR, h = (n * 2654435761 >>> 0) / 4294967296;   // h: azar fijo por edificio
+      if (bod) {
+        const hgt = 7 + (n % 3) * 1.2, wc = SHED[n % SHED.length];
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u0 = (i * 7 % 3) / 3;
+          wall(a, b, L, u0, 0, 4.5, RW.bod1, 0, 1, wc); wall(a, b, L, u0, 4.5, hgt, RW.bod2, 0, (hgt - 4.5) / 4.5, wc);
+        }
+        if (isRect(pts)) gable(pts, hgt, .2, laminas, 2, LAM[n % LAM.length], wc, true);
+        else cap(laminas, pts, hgt, 2, LAM[n % LAM.length]);
+        return;
       }
-      const v2 = pts.map(([x, z]) => new THREE.Vector2(x, z)), tris = THREE.ShapeUtils.triangulateShape(v2, []);
-      const rc = bod ? metal : (n % 4 === 0 ? tile : flat), base = pts.map(([x, z]) => tops.vert(x, hgt, z, 0, 1, 0, x, z, rc));
-      for (const [a, b, c] of tris) tops.tri(base[a], base[c], base[b]);
+      // Casas: 1 piso las pequeñas (kioscos, garajes, casitas de finca), 2 la mayoría, 3 algunas
+      const floors = area < 45 ? 1 : area < 80 ? (h < .35 ? 1 : 2) : area > 250 ? 2 : (h < .3 ? 3 : 2), hgt = floors * FH;
+      const wc = HOUSE[(n * 7) % HOUSE.length], tile = isRect(pts) && area < 400 && h > .72;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < .05) continue;
+        // ¿Da a una calle pública? Entonces lleva puertas, garajes o local en el primer piso
+        const nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L, q = [(a[0] + b[0]) / 2 + nx * 4, (a[1] + b[1]) / 2 + nz * 4];
+        const front = L > 3 && roadIdx.at(q).some(g => !g.o.priv && segDist(q, g.a, g.b) < g.o.hw + 9);
+        const u0 = Math.floor(h * 3 + i) % 3 / 3;     // empieza en un lote distinto en cada pared
+        wall(a, b, L, u0, 0, FH, front ? RW.piso1 : RW.piso, 0, 1, wc);
+        for (let k = 1; k < floors; k++) wall(a, b, L, u0, k * FH, (k + 1) * FH, RW.piso, 0, 1, wc);
+        if (!tile) wall(a, b, L, u0, hgt, hgt + PRETIL, RW.pretil, 0, 1, wc);
+      }
+      if (tile) { gable(pts, hgt, .42, tejas, 2, TEJA[n % TEJA.length], wc, false); return; }
+      // Terraza: pretil con espesor (cara interior y borde) y losa más abajo; lejos, solo la tapa
+      const lc = LOSA[n % LOSA.length], inn = far ? null : insetIn(pts, .18);
+      if (!inn) { cap(losas, pts, hgt + PRETIL, 6, lc); return; }
+      const top = hgt + PRETIL, floorY = hgt + .12, capV = vAt(RW.pretil, .95);
+      for (let i = 0; i < pts.length; i++) {
+        const j = (i + 1) % pts.length, a = pts[i], b = pts[j], ia = inn[i], ib = inn[j], L = Math.hypot(ib[0] - ia[0], ib[1] - ia[1]);
+        face(walls, [[ib[0], floorY, ib[1]], [ia[0], floorY, ia[1]], [ia[0], top, ia[1]], [ib[0], top, ib[1]]], [[L / CA.w, vAt(RW.pretil, .12)], [0, vAt(RW.pretil, .12)], [0, vAt(RW.pretil, .9)], [L / CA.w, vAt(RW.pretil, .9)]], wc,
+          [cx - (ia[0] + ib[0]) / 2, 0, cz - (ia[1] + ib[1]) / 2]);
+        face(walls, [[a[0], top, a[1]], [ia[0], top, ia[1]], [ib[0], top, ib[1]], [b[0], top, b[1]]], [[0, capV], [0, capV], [.01, capV], [.01, capV]], wc, UP3);
+      }
+      cap(losas, inn, floorY, 6, lc);
+      // Tanque de agua negro (la mayoría) y cuarto útil con la escalera (casas de 2 y 3 pisos)
+      const tx = cx + (inn[0][0] - cx) * .55, tz = cz + (inn[0][1] - cz) * .55;
+      if (h > .2) { extra.geo(tankGeo, mat4(tx, floorY + .55, tz, 1, 1, 1), TANK); extra.geo(tankLid, mat4(tx, floorY + 1.12, tz), TANK_LID); }
+      if (floors > 1 && area > 70 && h < .55) {
+        const sx = cx + (inn[2][0] - cx) * .5, sz = cz + (inn[2][1] - cz) * .5, ang = Math.atan2(-(inn[1][1] - inn[0][1]), inn[1][0] - inn[0][0]);
+        box(extra, sx, floorY + 1.2, sz, 2.6, 2.4, 2.4, wc, ang); box(extra, sx, floorY + 2.45, sz, 2.8, .1, 2.6, lc, ang);
+      }
     });
-    if (!walls.empty) { add(walls.build(), mats.house, { cast:true }); add(tops.build(), mats.house); }
+    if (!walls.empty) add(walls.build(), mats.house, { cast:true });
+    for (const [B, m] of [[losas, mats.techo], [tejas, mats.teja], [laminas, mats.lamina]]) if (!B.empty) add(B.build(), m, { cast:B !== losas });
+    if (!extra.empty) add(extra.build(), mats.casaDet, { cast:true });
     for (const z of INDUSTRIA) add(flatPoly(z, .011), mats.lot);
   }
   // Comercios con nombre (Overture): aviso con su nombre en la casa o bodega más cercana a su ubicación,
@@ -868,14 +983,15 @@ export function buildCity(THREE, scene, { hi }) {
     set(mats.ground, 'ground'); set(mats.park, 'grass'); set(mats.median, 'grass2');
     set(mats.sidewalk, 'sidewalk'); set(mats.curb, 'curb'); set(mats.road, 'asphalt'); set(mats.paseo, 'paseo');
     set(mats.facade, 'facade'); set(mats.roof, 'roof'); set(mats.hedge, 'hedge'); set(mats.mountain, 'mountain');
-    for (const k of ['detail', 'tree', 'car', 'lamp', 'stage', 'yard', 'house']) set(mats[k], 'shade');
+    for (const k of ['detail', 'tree', 'car', 'lamp', 'stage', 'yard', 'house', 'teja', 'lamina', 'casaDet']) set(mats[k], 'shade');
+    set(mats.techo, 'shade');
     mats.lot.color.set(c.sidewalk);
     set(mats.tent, 'tent'); mats.markMain.color.set(c.marks); mats.markSec.color.set(c.marks);
     paintSky(L.top, L.sky);
     scene.background = new THREE.Color(L.sky);
     scene.fog = new THREE.Fog(L.sky, 380, 3000);          // map3d.js corre la niebla según lo lejos que esté la cámara
     const on = L.lights;
-    mats.facade.emissiveIntensity = 1.1 * on;
+    mats.facade.emissiveIntensity = 1.1 * on; mats.house.emissiveIntensity = .9 * on;
     mats.shop.emissiveIntensity = .55 * on; if (mats.sign) mats.sign.emissiveIntensity = .7 * on; mats.water.emissiveIntensity = .8 * on;   // vitrinas y piscinas iluminadas
     mats.lampHead.emissiveIntensity = on > .25 ? 2.2 * Math.min(1, on * 1.3) : 0;
     glowMesh.visible = on > .25; mats.glow.opacity = .75 * Math.min(1, on * 1.3);
