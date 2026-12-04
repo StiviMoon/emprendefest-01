@@ -14,7 +14,11 @@
     "socialNote": "",
     "color": "#c2410c",
     "logo": "img/emprendimientos/humodelbarrio-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/humodelbarrio-1.jpg",
+      "img/emprendimientos/humodelbarrio-2.jpg",
+      "img/emprendimientos/humodelbarrio-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -32,8 +36,12 @@
     },
     "socialNote": "",
     "color": "#b45309",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/productomitierra-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/productomitierra-1.jpg",
+      "img/emprendimientos/productomitierra-2.jpg",
+      "img/emprendimientos/productomitierra-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -51,7 +59,12 @@
     "socialNote": "",
     "color": "#0f766e",
     "logo": "img/emprendimientos/evorafit-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/evorafit-1.jpg",
+      "img/emprendimientos/evorafit-2.jpg",
+      "img/emprendimientos/evorafit-3.jpg",
+      "img/emprendimientos/evorafit-4.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -69,7 +82,11 @@
     "socialNote": "",
     "color": "#155e75",
     "logo": "img/emprendimientos/lauuaccesorioss-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/lauuaccesorioss-1.jpg",
+      "img/emprendimientos/lauuaccesorioss-2.jpg",
+      "img/emprendimientos/lauuaccesorioss-3.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -104,7 +121,11 @@
     "socialNote": "",
     "color": "#1e3a8a",
     "logo": "img/emprendimientos/prietodorecasadelujo-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/prietodorecasadelujo-1.jpg",
+      "img/emprendimientos/prietodorecasadelujo-2.jpg",
+      "img/emprendimientos/prietodorecasadelujo-3.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -123,7 +144,11 @@
     "socialNote": "",
     "color": "#a16207",
     "logo": "img/emprendimientos/cafevalu-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/cafevalu-1.jpg",
+      "img/emprendimientos/cafevalu-2.jpg",
+      "img/emprendimientos/cafevalu-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -139,7 +164,12 @@
     "socialNote": "@Camilo Ceron",
     "color": "#0e7490",
     "logo": "img/emprendimientos/sandyvariedades-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/sandyvariedades-1.jpg",
+      "img/emprendimientos/sandyvariedades-2.jpg",
+      "img/emprendimientos/sandyvariedades-3.jpg",
+      "img/emprendimientos/sandyvariedades-4.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -157,7 +187,13 @@
     "socialNote": "",
     "color": "#334155",
     "logo": "img/emprendimientos/boutiquekatherinefajardo-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/boutiquekatherinefajardo-1.jpg",
+      "img/emprendimientos/boutiquekatherinefajardo-2.jpg",
+      "img/emprendimientos/boutiquekatherinefajardo-3.jpg",
+      "img/emprendimientos/boutiquekatherinefajardo-4.jpg",
+      "img/emprendimientos/boutiquekatherinefajardo-5.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -191,7 +227,11 @@
     "socialNote": "",
     "color": "#7c2d12",
     "logo": "img/emprendimientos/frozenblue-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/frozenblue-1.jpg",
+      "img/emprendimientos/frozenblue-2.jpg",
+      "img/emprendimientos/frozenblue-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -209,7 +249,12 @@
     "socialNote": "",
     "color": "#115e59",
     "logo": "img/emprendimientos/artbijoujoyeriaartesanal-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/artbijoujoyeriaartesanal-1.jpg",
+      "img/emprendimientos/artbijoujoyeriaartesanal-2.jpg",
+      "img/emprendimientos/artbijoujoyeriaartesanal-3.jpg",
+      "img/emprendimientos/artbijoujoyeriaartesanal-4.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -227,7 +272,10 @@
     "socialNote": "",
     "color": "#047857",
     "logo": "img/emprendimientos/juguteriasagalu-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/juguteriasagalu-1.jpg",
+      "img/emprendimientos/juguteriasagalu-2.jpg"
+    ],
     "catForm": "Juguetes"
   },
   {
@@ -246,7 +294,11 @@
     "socialNote": "",
     "color": "#ca8a04",
     "logo": "img/emprendimientos/chorizasoparrillero-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/chorizasoparrillero-1.jpg",
+      "img/emprendimientos/chorizasoparrillero-2.jpg",
+      "img/emprendimientos/chorizasoparrillero-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -265,7 +317,12 @@
     "socialNote": "",
     "color": "#1d4ed8",
     "logo": "img/emprendimientos/cracksstore-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/cracksstore-1.jpg",
+      "img/emprendimientos/cracksstore-2.jpg",
+      "img/emprendimientos/cracksstore-3.jpg",
+      "img/emprendimientos/cracksstore-4.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -283,7 +340,12 @@
     "socialNote": "",
     "color": "#6d28d9",
     "logo": "img/emprendimientos/creacionesnana-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/creacionesnana-1.jpg",
+      "img/emprendimientos/creacionesnana-2.jpg",
+      "img/emprendimientos/creacionesnana-3.jpg",
+      "img/emprendimientos/creacionesnana-4.jpg"
+    ],
     "catForm": "Artesanías - velas - cuero - chrochet"
   },
   {
@@ -301,7 +363,13 @@
     "socialNote": "",
     "color": "#7c3aed",
     "logo": "img/emprendimientos/velasvibras-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/velasvibras-1.jpg",
+      "img/emprendimientos/velasvibras-2.jpg",
+      "img/emprendimientos/velasvibras-3.jpg",
+      "img/emprendimientos/velasvibras-4.jpg",
+      "img/emprendimientos/velasvibras-5.jpg"
+    ],
     "catForm": "Velas"
   },
   {
@@ -319,7 +387,12 @@
     "socialNote": "",
     "color": "#3f3f46",
     "logo": "img/emprendimientos/agata-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/agata-1.jpg",
+      "img/emprendimientos/agata-2.jpg",
+      "img/emprendimientos/agata-3.jpg",
+      "img/emprendimientos/agata-4.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -336,8 +409,14 @@
     },
     "socialNote": "",
     "color": "#0f766e",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/aranasaswimsuits-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/aranasaswimsuits-1.jpg",
+      "img/emprendimientos/aranasaswimsuits-2.jpg",
+      "img/emprendimientos/aranasaswimsuits-3.jpg",
+      "img/emprendimientos/aranasaswimsuits-4.jpg",
+      "img/emprendimientos/aranasaswimsuits-5.jpg"
+    ],
     "catForm": ""
   },
   {
@@ -354,8 +433,12 @@
     },
     "socialNote": "",
     "color": "#b91c1c",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/auradrink-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/auradrink-1.jpg",
+      "img/emprendimientos/auradrink-2.jpg",
+      "img/emprendimientos/auradrink-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -374,7 +457,11 @@
     "socialNote": "",
     "color": "#155e75",
     "logo": "img/emprendimientos/sagacaccesorios-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/sagacaccesorios-1.jpg",
+      "img/emprendimientos/sagacaccesorios-2.jpg",
+      "img/emprendimientos/sagacaccesorios-3.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -392,7 +479,12 @@
     "socialNote": "",
     "color": "#be185d",
     "logo": "img/emprendimientos/infinitybikeyumbo-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/infinitybikeyumbo-1.jpg",
+      "img/emprendimientos/infinitybikeyumbo-2.jpg",
+      "img/emprendimientos/infinitybikeyumbo-3.jpg",
+      "img/emprendimientos/infinitybikeyumbo-4.jpg"
+    ],
     "catForm": "BELLEZA Y CUIDADO PERSONAL"
   },
   {
@@ -408,7 +500,11 @@
     "socialNote": "",
     "color": "#1e3a8a",
     "logo": "img/emprendimientos/encantoboutique-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/encantoboutique-1.jpg",
+      "img/emprendimientos/encantoboutique-2.jpg",
+      "img/emprendimientos/encantoboutique-3.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -426,7 +522,11 @@
     "socialNote": "",
     "color": "#065f46",
     "logo": "img/emprendimientos/colchonesplumoon-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/colchonesplumoon-1.jpg",
+      "img/emprendimientos/colchonesplumoon-2.jpg",
+      "img/emprendimientos/colchonesplumoon-3.jpg"
+    ],
     "catForm": "Colchones"
   },
   {
@@ -444,7 +544,11 @@
     "socialNote": "",
     "color": "#c2410c",
     "logo": "img/emprendimientos/laartistabakery-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/laartistabakery-1.jpg",
+      "img/emprendimientos/laartistabakery-2.jpg",
+      "img/emprendimientos/laartistabakery-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -462,7 +566,11 @@
     "socialNote": "",
     "color": "#0e7490",
     "logo": "img/emprendimientos/pijamamarinaclothing-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/pijamamarinaclothing-1.jpg",
+      "img/emprendimientos/pijamamarinaclothing-2.jpg",
+      "img/emprendimientos/pijamamarinaclothing-3.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -480,7 +588,10 @@
     "socialNote": "",
     "color": "#b45309",
     "logo": "img/emprendimientos/dtitaalnatural-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/dtitaalnatural-1.jpg",
+      "img/emprendimientos/dtitaalnatural-2.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -498,7 +609,11 @@
     "socialNote": "",
     "color": "#9a3412",
     "logo": "img/emprendimientos/castanacosecha-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/castanacosecha-1.jpg",
+      "img/emprendimientos/castanacosecha-2.jpg",
+      "img/emprendimientos/castanacosecha-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -517,7 +632,8 @@
     "color": "#334155",
     "logo": "img/emprendimientos/koapo-logo.jpg",
     "fotos": [
-      "img/emprendimientos/koapo-1.jpg"
+      "img/emprendimientos/koapo-1.jpg",
+      "img/emprendimientos/koapo-2.jpg"
     ],
     "catForm": "MODA Y ACCESORIOS"
   },
@@ -536,7 +652,11 @@
     "socialNote": "",
     "color": "#9d174d",
     "logo": "img/emprendimientos/445tienda-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/445tienda-1.jpg",
+      "img/emprendimientos/445tienda-2.jpg",
+      "img/emprendimientos/445tienda-3.jpg"
+    ],
     "catForm": "BELLEZA Y CUIDADO PERSONAL"
   },
   {
@@ -555,7 +675,11 @@
     "socialNote": "",
     "color": "#115e59",
     "logo": "img/emprendimientos/vgaccesorios-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/vgaccesorios-1.jpg",
+      "img/emprendimientos/vgaccesorios-2.jpg",
+      "img/emprendimientos/vgaccesorios-3.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -572,8 +696,12 @@
     },
     "socialNote": "",
     "color": "#5b21b6",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/anliss-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/anliss-1.jpg",
+      "img/emprendimientos/anliss-2.jpg",
+      "img/emprendimientos/anliss-3.jpg"
+    ],
     "catForm": "REGALOS Y DETALLES"
   },
   {
@@ -592,7 +720,11 @@
     "socialNote": "",
     "color": "#9333ea",
     "logo": "img/emprendimientos/detallesamoresyalgomas-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/detallesamoresyalgomas-1.jpg",
+      "img/emprendimientos/detallesamoresyalgomas-2.jpg",
+      "img/emprendimientos/detallesamoresyalgomas-3.jpg"
+    ],
     "catForm": "REGALOS Y DETALLES"
   },
   {
@@ -610,7 +742,13 @@
     "socialNote": "",
     "color": "#a16207",
     "logo": "img/emprendimientos/vineriasegundadejuan-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/vineriasegundadejuan-1.jpg",
+      "img/emprendimientos/vineriasegundadejuan-2.jpg",
+      "img/emprendimientos/vineriasegundadejuan-3.jpg",
+      "img/emprendimientos/vineriasegundadejuan-4.jpg",
+      "img/emprendimientos/vineriasegundadejuan-5.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -628,7 +766,13 @@
     "socialNote": "",
     "color": "#be123c",
     "logo": "img/emprendimientos/vinosluluymas-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/vinosluluymas-1.jpg",
+      "img/emprendimientos/vinosluluymas-2.jpg",
+      "img/emprendimientos/vinosluluymas-3.jpg",
+      "img/emprendimientos/vinosluluymas-4.jpg",
+      "img/emprendimientos/vinosluluymas-5.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -646,8 +790,12 @@
     },
     "socialNote": "",
     "color": "#a21caf",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/vivantacoleccion-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/vivantacoleccion-1.jpg",
+      "img/emprendimientos/vivantacoleccion-2.jpg",
+      "img/emprendimientos/vivantacoleccion-3.jpg"
+    ],
     "catForm": "BELLEZA Y CUIDADO PERSONAL"
   },
   {
@@ -665,7 +813,11 @@
     "socialNote": "",
     "color": "#4c1d95",
     "logo": "img/emprendimientos/volverati-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/volverati-1.jpg",
+      "img/emprendimientos/volverati-2.jpg",
+      "img/emprendimientos/volverati-3.jpg"
+    ],
     "catForm": "REGALOS Y DETALLES"
   },
   {
@@ -683,7 +835,11 @@
     "socialNote": "",
     "color": "#6b21a8",
     "logo": "img/emprendimientos/florecetiendacristiana-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/florecetiendacristiana-1.jpg",
+      "img/emprendimientos/florecetiendacristiana-2.jpg",
+      "img/emprendimientos/florecetiendacristiana-3.jpg"
+    ],
     "catForm": "REGALOS Y DETALLES"
   },
   {
@@ -700,8 +856,13 @@
     },
     "socialNote": "",
     "color": "#db2777",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/xiomaracrbeautystudio-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/xiomaracrbeautystudio-1.jpg",
+      "img/emprendimientos/xiomaracrbeautystudio-2.jpg",
+      "img/emprendimientos/xiomaracrbeautystudio-3.jpg",
+      "img/emprendimientos/xiomaracrbeautystudio-4.jpg"
+    ],
     "catForm": "BELLEZA Y CUIDADO PERSONAL"
   },
   {
@@ -720,7 +881,11 @@
     "socialNote": "",
     "color": "#1d4ed8",
     "logo": "img/emprendimientos/artesanitasyumbo-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/artesanitasyumbo-1.jpg",
+      "img/emprendimientos/artesanitasyumbo-2.jpg",
+      "img/emprendimientos/artesanitasyumbo-3.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -737,8 +902,10 @@
     },
     "socialNote": "",
     "color": "#7c2d12",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/quoerochicharrons-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/quoerochicharrons-1.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -756,7 +923,11 @@
     "socialNote": "",
     "color": "#6d28d9",
     "logo": "img/emprendimientos/almiajaboneriaartesanal-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/almiajaboneriaartesanal-1.jpg",
+      "img/emprendimientos/almiajaboneriaartesanal-2.jpg",
+      "img/emprendimientos/almiajaboneriaartesanal-3.jpg"
+    ],
     "catForm": "REGALOS Y DETALLES"
   },
   {
@@ -773,8 +944,12 @@
     },
     "socialNote": "",
     "color": "#0369a1",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/caliedicionlujos-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/caliedicionlujos-1.jpg",
+      "img/emprendimientos/caliedicionlujos-2.jpg",
+      "img/emprendimientos/caliedicionlujos-3.jpg"
+    ],
     "catForm": "Accesorios y lubricantes para moto y carro"
   },
   {
@@ -791,8 +966,12 @@
     },
     "socialNote": "",
     "color": "#ca8a04",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/obleaslusam-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/obleaslusam-1.jpg",
+      "img/emprendimientos/obleaslusam-2.jpg",
+      "img/emprendimientos/obleaslusam-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -810,7 +989,11 @@
     "socialNote": "",
     "color": "#b91c1c",
     "logo": "img/emprendimientos/granizados3amigos-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/granizados3amigos-1.jpg",
+      "img/emprendimientos/granizados3amigos-2.jpg",
+      "img/emprendimientos/granizados3amigos-3.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -828,7 +1011,11 @@
     "socialNote": "",
     "color": "#86198f",
     "logo": "img/emprendimientos/meencantaaqui-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/meencantaaqui-1.jpg",
+      "img/emprendimientos/meencantaaqui-2.jpg",
+      "img/emprendimientos/meencantaaqui-3.jpg"
+    ],
     "catForm": "BELLEZA Y CUIDADO PERSONAL"
   },
   {
@@ -845,8 +1032,12 @@
     },
     "socialNote": "",
     "color": "#166534",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/dvisionary-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/dvisionary-1.jpg",
+      "img/emprendimientos/dvisionary-2.jpg",
+      "img/emprendimientos/dvisionary-3.jpg"
+    ],
     "catForm": "TECNOLOGIA Y SERVICIOS"
   },
   {
@@ -863,17 +1054,22 @@
     },
     "socialNote": "",
     "color": "#c2410c",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/vckvinosartesanales-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/vckvinosartesanales-1.jpg",
+      "img/emprendimientos/vckvinosartesanales-2.jpg",
+      "img/emprendimientos/vckvinosartesanales-3.jpg",
+      "img/emprendimientos/vckvinosartesanales-4.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
     "id": "anisycanelareposteriatra",
     "name": "Anís y canela repostería tradicional y funcional",
     "cat": "comida",
-    "tagline": "Repostería tradicional y funcional",
-    "desc": "Línea ideal: panes, tortas y postres sin gluten, con sustituto del azúcar y sin margarinas.\nLínea funcional: panes integrales con masa madre, tortas y postres con azúcar morena o panela  y mantequilla campesina \nLínea tradicional: panes, postres, tortas con azúcar, harinas refinadas y margarina.",
-    "price": "Desde: $10.000",
+    "tagline": "REPOSTERIA Y PANADERIA TRADICIONAL Y FUNCIONAL",
+    "desc": "Línea Funcional productos saludables e ideales : \nIdeal : Productos de harinas sin gluten y con sustituto del azúcar,  mantequilla campesina, aceite de coco.\nSaludables: Productos con harina integral masa madre  y harinas sin gluten , azúcar morena,  miel, panela,  mantequilla campesina.\nLínea Tradicional: Productos con masa madre, harinas refinadas, azúcar, y margarina.",
+    "price": "$10.000",
     "phone": "573154761670",
     "phoneShow": "+57 315 476 1670",
     "social": {
@@ -881,8 +1077,14 @@
     },
     "socialNote": "",
     "color": "#b45309",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/anisycanelareposteriatra-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/anisycanelareposteriatra-1.jpg",
+      "img/emprendimientos/anisycanelareposteriatra-2.jpg",
+      "img/emprendimientos/anisycanelareposteriatra-3.jpg",
+      "img/emprendimientos/anisycanelareposteriatra-4.jpg",
+      "img/emprendimientos/anisycanelareposteriatra-5.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -899,8 +1101,10 @@
     },
     "socialNote": "",
     "color": "#3f3f46",
-    "logo": "",
-    "fotos": [],
+    "logo": "img/emprendimientos/kekacordoba-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/kekacordoba-1.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -916,7 +1120,12 @@
     "socialNote": "",
     "color": "#0f766e",
     "logo": "img/emprendimientos/isabellasdetallesparanin-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/isabellasdetallesparanin-1.jpg",
+      "img/emprendimientos/isabellasdetallesparanin-2.jpg",
+      "img/emprendimientos/isabellasdetallesparanin-3.jpg",
+      "img/emprendimientos/isabellasdetallesparanin-4.jpg"
+    ],
     "catForm": "MODA Y ACCESORIOS"
   },
   {
@@ -934,7 +1143,13 @@
     "socialNote": "",
     "color": "#9a3412",
     "logo": "img/emprendimientos/valledelantojo-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/valledelantojo-1.jpg",
+      "img/emprendimientos/valledelantojo-2.jpg",
+      "img/emprendimientos/valledelantojo-3.jpg",
+      "img/emprendimientos/valledelantojo-4.jpg",
+      "img/emprendimientos/valledelantojo-5.jpg"
+    ],
     "catForm": "ALIMENTOS Y BEBIDAS"
   },
   {
@@ -952,7 +1167,420 @@
     "socialNote": "",
     "color": "#7c3aed",
     "logo": "img/emprendimientos/variedadesydetallesbuyuk-logo.jpg",
-    "fotos": [],
+    "fotos": [
+      "img/emprendimientos/variedadesydetallesbuyuk-1.jpg",
+      "img/emprendimientos/variedadesydetallesbuyuk-2.jpg",
+      "img/emprendimientos/variedadesydetallesbuyuk-3.jpg"
+    ],
     "catForm": "REGALOS Y DETALLES"
+  },
+  {
+    "id": "glamorousmakeup15",
+    "name": "Glamorous_makeup15",
+    "cat": "belleza",
+    "tagline": "Vendo productos de maquillaje, skin care",
+    "desc": "Brindo productos de excelente calidad, en los cuales puedes resaltar tu belleza",
+    "price": "Desde $3.000 en adelante",
+    "phone": "573233737803",
+    "phoneShow": "+57 323 373 7803",
+    "social": {
+      "instagram": "Glamorous_makeup15"
+    },
+    "socialNote": "",
+    "color": "#be185d",
+    "logo": "img/emprendimientos/glamorousmakeup15-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/glamorousmakeup15-1.jpg",
+      "img/emprendimientos/glamorousmakeup15-2.jpg",
+      "img/emprendimientos/glamorousmakeup15-3.jpg"
+    ],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "foodpets",
+    "name": "Foodpets",
+    "cat": "comida",
+    "tagline": "Alimentos para mascotas naturales",
+    "desc": "Elaboramos alimentos para mascotas naturales , dietas diarias Barf, snacks tortas de cumpleaños, cenas navideñas y anchetas",
+    "price": "$10.000",
+    "phone": "573174356722",
+    "phoneShow": "+57 317 435 6722",
+    "social": {
+      "instagram": "Foodpets_"
+    },
+    "socialNote": "",
+    "color": "#a16207",
+    "logo": "img/emprendimientos/foodpets-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/foodpets-1.jpg",
+      "img/emprendimientos/foodpets-2.jpg",
+      "img/emprendimientos/foodpets-3.jpg",
+      "img/emprendimientos/foodpets-4.jpg",
+      "img/emprendimientos/foodpets-5.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "calendulakruzt",
+    "name": "Caléndula KRÜZT",
+    "cat": "belleza",
+    "tagline": "Regálate cuidado natural para ti y tu familia, mientras cuidas el planeta",
+    "desc": "Somos calendula Kruzt una empresa  con biotecnología colombo alemana. Nuestros productos están elaborados con nuestros propios extractos de calendula que permite que las propiedades de la flor maravilla estén al alcance de tu salud y belleza",
+    "price": "Desde $16.000",
+    "phone": "573207580881",
+    "phoneShow": "+57 320 758 0881",
+    "social": {
+      "instagram": "calendulakruzt"
+    },
+    "socialNote": "",
+    "color": "#9d174d",
+    "logo": "img/emprendimientos/calendulakruzt-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/calendulakruzt-1.jpg",
+      "img/emprendimientos/calendulakruzt-2.jpg",
+      "img/emprendimientos/calendulakruzt-3.jpg"
+    ],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "mimospetahouse",
+    "name": "Mimos peta house",
+    "cat": "moda",
+    "tagline": "Confeccionamos y vendemos ropa y accesorios para mascotas",
+    "desc": "Pañoletas, sacos, vestidos, blusas, camisetas",
+    "price": "Desde $9.500",
+    "phone": "573107191107",
+    "phoneShow": "+57 310 719 1107",
+    "social": {
+      "instagram": "mimospetshouse"
+    },
+    "socialNote": "",
+    "color": "#155e75",
+    "logo": "img/emprendimientos/mimospetahouse-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/mimospetahouse-1.jpg",
+      "img/emprendimientos/mimospetahouse-2.jpg",
+      "img/emprendimientos/mimospetahouse-3.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "miniusafashionbaby",
+    "name": "MiniUSAFashion/BABY",
+    "cat": "moda",
+    "tagline": "MiniUSA 🇺🇸 Ropa, calzado y accesorios 100% originales de Estados Unidos para toda la familia",
+    "desc": "En MiniUSA 🇺🇸 ofrecemos ropa, calzado, bolsos, accesorios y productos para bebés, niños, mujeres y toda la familia. Trabajamos con marcas originales de Estados Unidos, garantizando autenticidad y calidad. Estamos ubicados en Yumbo, Valle del Cauca, y realizamos envíos a nivel nacional. Contamos con productos de entrega inmediata y pedidos por encargo. ¡Acercamos lo mejor de USA hasta Colombia! 🇺🇸🛍️",
+    "price": "$100.000",
+    "phone": "573165489576",
+    "phoneShow": "+57 316 548 9576",
+    "social": {
+      "instagram": "MiniUSAFashion"
+    },
+    "socialNote": "",
+    "color": "#1e3a8a",
+    "logo": "img/emprendimientos/miniusafashionbaby-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/miniusafashionbaby-1.jpg",
+      "img/emprendimientos/miniusafashionbaby-2.jpg",
+      "img/emprendimientos/miniusafashionbaby-3.jpg",
+      "img/emprendimientos/miniusafashionbaby-4.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "lamerchisdondedanny",
+    "name": "LA MERCHIS - DONDE DANNY",
+    "cat": "comida",
+    "tagline": "COMIDAS RAPIDAS Y ASADOS AL BARRIL",
+    "desc": "HAMBURGUESAS - SALCHIPAPAS - ASADOS AL BARRIL / AUTENTICOS Y PERSONALIZADOS",
+    "price": "DESDE $25.000",
+    "phone": "573174044040",
+    "phoneShow": "+57 317 404 4040",
+    "social": {
+      "tiktok": "donde.danny",
+      "instagram": "DONDE.DANNY"
+    },
+    "socialNote": "",
+    "color": "#be123c",
+    "logo": "img/emprendimientos/lamerchisdondedanny-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/lamerchisdondedanny-1.jpg",
+      "img/emprendimientos/lamerchisdondedanny-2.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "dannyricuras",
+    "name": "Danny ricuras",
+    "cat": "comida",
+    "tagline": "Chorizos artesanales ahumados caseros 100%cerdo",
+    "desc": "Tengo ricos y deliciosos chorizos ahumados el sabor del campo a tu mesa vendemos chorizos crudos ahumados  y asados al carbón",
+    "price": "Desde $3.000",
+    "phone": "573114205044",
+    "phoneShow": "+57 311 420 5044",
+    "social": {},
+    "socialNote": "",
+    "color": "#7c2d12",
+    "logo": "img/emprendimientos/dannyricuras-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/dannyricuras-1.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "darnellyramirez",
+    "name": "Darnelly Ramirez",
+    "cat": "comida",
+    "tagline": "Chorizos de cerdo artesanales 100% carne de cerdo 🐷",
+    "desc": "Chorizos ahumados y asados\n100% carne de cerdo \n100% artesanales",
+    "price": "Desde $3.000",
+    "phone": "573114205044",
+    "phoneShow": "+57 311 420 5044",
+    "social": {},
+    "socialNote": "",
+    "color": "#ca8a04",
+    "logo": "img/emprendimientos/darnellyramirez-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/darnellyramirez-1.jpg",
+      "img/emprendimientos/darnellyramirez-2.jpg",
+      "img/emprendimientos/darnellyramirez-3.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "nativaejemploestefania",
+    "name": "Nativa ejemplo Estefanía",
+    "cat": "comida",
+    "tagline": "Venta miel ejemplo",
+    "desc": "Venta miel ejemplo",
+    "price": "$30.000",
+    "phone": "573002501026",
+    "phoneShow": "+57 300 250 1026",
+    "social": {
+      "instagram": "Bekakbdjd"
+    },
+    "socialNote": "",
+    "color": "#b91c1c",
+    "logo": "img/emprendimientos/nativaejemploestefania-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/nativaejemploestefania-1.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "shopperamericano",
+    "name": "Shopperamericano",
+    "cat": "moda",
+    "tagline": "Tus marcas favoritas de Estados Unidos, en un solo lugar",
+    "desc": "En Shopper Americano acercamos a Colombia los productos que tanto buscas de Estados Unidos. Encontrarás una amplia variedad de marcas, tendencias y productos originales en categorías como moda, ropa, tenis, accesorios, maquillaje, skincare, perfumes, tecnología, dulces, snacks y mucho más.",
+    "price": "Desde $12.000",
+    "phone": "573208832413",
+    "phoneShow": "+57 320 883 2413",
+    "social": {
+      "instagram": "shopperamericano"
+    },
+    "socialNote": "",
+    "color": "#0e7490",
+    "logo": "img/emprendimientos/shopperamericano-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/shopperamericano-1.jpg",
+      "img/emprendimientos/shopperamericano-2.jpg",
+      "img/emprendimientos/shopperamericano-3.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "cieloencucharita",
+    "name": "Cielo en cucharita",
+    "cat": "comida",
+    "tagline": "Pavés y crispetas",
+    "desc": "Postres con mucho amor",
+    "price": "Desde 13",
+    "phone": "",
+    "phoneShow": "",
+    "social": {
+      "instagram": "Cielo_en_cucharita.08.17"
+    },
+    "socialNote": "",
+    "color": "#c2410c",
+    "logo": "img/emprendimientos/cieloencucharita-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/cieloencucharita-1.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "nativaa",
+    "name": "NATIVAA",
+    "cat": "comida",
+    "tagline": "Distribución de miel cruda - original",
+    "desc": "Soy distribuidora a nivel del valle de miel original, la cual viene de Antioquía y es un producto de alta calidad !",
+    "price": "Desde $33.000",
+    "phone": "573128166511",
+    "phoneShow": "+57 312 816 6511",
+    "social": {
+      "instagram": "nativaa22"
+    },
+    "socialNote": "",
+    "color": "#b45309",
+    "logo": "img/emprendimientos/nativaa-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/nativaa-1.jpg",
+      "img/emprendimientos/nativaa-2.jpg",
+      "img/emprendimientos/nativaa-3.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "variedadesalury",
+    "name": "Variedades Alury",
+    "cat": "belleza",
+    "tagline": "Variedades Alury: belleza, cuidado personal, maquillaje, accesorios y detalles especiales para consentirte y sorprender",
+    "desc": "Variedades Alury es una tienda virtual donde encontrarás una gran variedad de productos para consentirte y resaltar tu belleza. Ofrecemos maquillaje, productos para el cuidado corporal, splash, perfumes, accesorios, productos para el cabello, papelería kawaii y detalles especiales. Nos caracterizamos por ofrecer productos novedosos, lindos y accesibles, brindando una atención cercana y personalizada. Queremos que cada cliente encuentre algo especial para sí mismo o para regalar.",
+    "price": "Desde $10.000",
+    "phone": "573185217116",
+    "phoneShow": "+57 318 521 7116",
+    "social": {
+      "instagram": "variedadesalury11"
+    },
+    "socialNote": "",
+    "color": "#a21caf",
+    "logo": "img/emprendimientos/variedadesalury-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/variedadesalury-1.jpg",
+      "img/emprendimientos/variedadesalury-2.jpg",
+      "img/emprendimientos/variedadesalury-3.jpg"
+    ],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "kaisaodontologia",
+    "name": "KAISA Odontologia",
+    "cat": "belleza",
+    "tagline": "Cuidamos y trasformamos si risas",
+    "desc": "En KAISA Odontología ofrecemos servicios odontológicos enfocados en la salud, la estética y el bienestar de nuestros pacientes. Realizamos limpiezas dentales, aclaramiento dental, mini diseños de sonrisa, restauraciones en resina, rehabilitación oral. Contamos con tecnología digital que nos permite brindar una atención personalizada, cómoda y de calidad. Nuestro propósito es cuidar tu salud oral y ayudarte a sonreír con mayor confianza.",
+    "price": "",
+    "phone": "573127666269",
+    "phoneShow": "+57 312 766 6269",
+    "social": {
+      "instagram": "kaisa.col"
+    },
+    "socialNote": "",
+    "color": "#db2777",
+    "logo": "img/emprendimientos/kaisaodontologia-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/kaisaodontologia-1.jpg",
+      "img/emprendimientos/kaisaodontologia-2.jpg",
+      "img/emprendimientos/kaisaodontologia-3.jpg"
+    ],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "carloscontrerasfotografi",
+    "name": "CARLOS CONTRERAS Fotografia",
+    "cat": "servicios",
+    "tagline": "RETRATANDO AMOR PURO",
+    "desc": "Cuando una mascota llega a nuestras vidas cambia por completo nuestra manera de ver a los peluditos y los hacemos parte de nuestras familias son tan especiales que cada momento es único y no se repite.",
+    "price": "$150.000",
+    "phone": "573156665927",
+    "phoneShow": "+57 315 666 5927",
+    "social": {
+      "instagram": "carloscontrerasph"
+    },
+    "socialNote": "",
+    "color": "#047857",
+    "logo": "img/emprendimientos/carloscontrerasfotografi-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/carloscontrerasfotografi-1.jpg",
+      "img/emprendimientos/carloscontrerasfotografi-2.jpg",
+      "img/emprendimientos/carloscontrerasfotografi-3.jpg"
+    ],
+    "catForm": "FOTOGRAFIA DE MASCOTAS"
+  },
+  {
+    "id": "xciencemarket",
+    "name": "XCIENCE MARKET",
+    "cat": "comida",
+    "tagline": "ASADOS AL BARRIL",
+    "desc": "PICADA DE COSTILLA, BONDIOLA Y CHICHARRON AL BARRIL.",
+    "price": "$30.000",
+    "phone": "573159274202",
+    "phoneShow": "+57 315 927 4202",
+    "social": {
+      "instagram": "xciencemarket"
+    },
+    "socialNote": "",
+    "color": "#9a3412",
+    "logo": "img/emprendimientos/xciencemarket-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/xciencemarket-1.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "nanisropayaccesorios",
+    "name": "Nanis Ropa y Accesorios",
+    "cat": "moda",
+    "tagline": "Venta de accesorios y camisetas",
+    "desc": "Creo accesorios hechos a mano y con mucho amor. También vendo camisetas",
+    "price": "Desde $15.000",
+    "phone": "573174414240",
+    "phoneShow": "+57 317 441 4240",
+    "social": {
+      "instagram": "nanisropayaccesorios"
+    },
+    "socialNote": "",
+    "color": "#334155",
+    "logo": "img/emprendimientos/nanisropayaccesorios-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/nanisropayaccesorios-1.jpg",
+      "img/emprendimientos/nanisropayaccesorios-2.jpg",
+      "img/emprendimientos/nanisropayaccesorios-3.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "enigmaperfumeria",
+    "name": "Enigma perfumería",
+    "cat": "belleza",
+    "tagline": "Perfumería",
+    "desc": "Perfumería original",
+    "price": "$100.000",
+    "phone": "573002501026",
+    "phoneShow": "+57 300 250 1026",
+    "social": {
+      "instagram": "perfumeriaenigma_"
+    },
+    "socialNote": "",
+    "color": "#86198f",
+    "logo": "img/emprendimientos/enigmaperfumeria-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/enigmaperfumeria-1.jpg",
+      "img/emprendimientos/enigmaperfumeria-2.jpg",
+      "img/emprendimientos/enigmaperfumeria-3.jpg"
+    ],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "worldpassagencia",
+    "name": "WORLD PASS AGENCIA",
+    "cat": "servicios",
+    "tagline": "NO SOLO ES UN VIAJE ES UNA NUEVA EXPERIENCIA",
+    "desc": "PLANES N ACIONALES E INERNACIONALES TODO INCULIDO, TRAMITE DE VISADO, PASADIAS, TOURS, CRUCEROS, EXCURSIONES.",
+    "price": "$200.000",
+    "phone": "573214292957",
+    "phoneShow": "+57 321 429 2957",
+    "social": {
+      "facebook": "https://www.facebook.com/profile.php?id=61573349993648"
+    },
+    "socialNote": "",
+    "color": "#065f46",
+    "logo": "img/emprendimientos/worldpassagencia-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/worldpassagencia-1.jpg",
+      "img/emprendimientos/worldpassagencia-2.jpg",
+      "img/emprendimientos/worldpassagencia-3.jpg"
+    ],
+    "catForm": "TECNOLOGIA Y SERVICIOS"
   }
 ]

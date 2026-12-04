@@ -6,7 +6,7 @@
   --cat-comida:#e07b17; --cat-belleza:#d0417d; --cat-salud:#2a7fd4; --cat-tienda:#7b5cd6; --cat-moda:#1f8a8a; --cat-servicios:#0f766e;
   --map-ground:#eceeea; --map-park:#cfe3c1; --map-park-2:#c2ddb1; --map-road:#d3d8d9; --map-curb:#f7f7f4; --map-paseo:#f6f1e6;
   --map-block:#f9f9f7; --map-block-top:#ffffff; --map-tree:#8fbf78; --map-tent:#ffffff; --map-stage:#2b2f33;
-  --map-sky:#f1f3f1; --map-lit:0;
+  --map-sky:#f1f3f1;
   --shadow:0 6px 24px rgba(21,28,25,.12), 0 1px 3px rgba(21,28,25,.08);
   --font-display:"Manrope","Avenir Next","Segoe UI",system-ui,sans-serif;
   --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -18,7 +18,7 @@
   --cat-comida:#ffa14a; --cat-belleza:#ff6fa6; --cat-salud:#5aa8ff; --cat-tienda:#a98bff; --cat-moda:#3fd0c9; --cat-servicios:#34d399;
   --map-ground:#182025; --map-park:#1d3326; --map-park-2:#1a2e22; --map-road:#2c373d; --map-curb:#222c31; --map-paseo:#3a3a33;
   --map-block:#263036; --map-block-top:#2d383e; --map-tree:#2e5a37; --map-tent:#e8ecef; --map-stage:#0c0f11;
-  --map-sky:#10161a; --map-lit:1;
+  --map-sky:#10161a;
   --shadow:0 6px 24px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4);
   color-scheme:dark; } }
 :root[data-theme="dark"]{
@@ -27,7 +27,7 @@
   --cat-comida:#ffa14a; --cat-belleza:#ff6fa6; --cat-salud:#5aa8ff; --cat-tienda:#a98bff; --cat-moda:#3fd0c9; --cat-servicios:#34d399;
   --map-ground:#182025; --map-park:#1d3326; --map-park-2:#1a2e22; --map-road:#2c373d; --map-curb:#222c31; --map-paseo:#3a3a33;
   --map-block:#263036; --map-block-top:#2d383e; --map-tree:#2e5a37; --map-tent:#e8ecef; --map-stage:#0c0f11;
-  --map-sky:#10161a; --map-lit:1;
+  --map-sky:#10161a;
   --shadow:0 6px 24px rgba(0,0,0,.45), 0 1px 3px rgba(0,0,0,.4);
   color-scheme:dark;
 }

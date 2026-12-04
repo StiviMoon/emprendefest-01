@@ -31,11 +31,12 @@ export function create2D(ctx) {
   for (const t of TENTS) {
     const beta = Math.atan2(t.front.x, t.front.z), tg = el('g', { transform:mat(beta, t.c) }, g);
     el('rect', { x:-TENT_W / 2, y:-TENT_D / 2, width:TENT_W, height:TENT_D, rx:.35, class:'p-tent' }, tg);
-    el('line', { x1:0, y1:-TENT_D / 2, x2:0, y2:TENT_D / 2, class:'p-tentline' }, tg);
+    const n = t.shops.length;
+    for (let j = 1; j < n; j++) { const x = -TENT_W / 2 + TENT_W * j / n; el('line', { x1:x, y1:-TENT_D / 2, x2:x, y2:TENT_D / 2, class:'p-tentline' }, tg); }
     const xAxis = { x:Math.cos(beta), z:-Math.sin(beta) };
     for (const s of t.shops) {
-      const side = ((s.pos.x - t.c.x) * xAxis.x + (s.pos.z - t.c.z) * xAxis.z) < 0 ? -1 : 1;
-      s.svg = el('rect', { x:side < 0 ? -TENT_W / 2 + .25 : .25, y:TENT_D / 2 - 1.15, width:TENT_W / 2 - .5, height:.9, rx:.2, fill:s.color, class:'p-counter' }, tg);
+      const x = (s.pos.x - t.c.x) * xAxis.x + (s.pos.z - t.c.z) * xAxis.z, w = s.slot.w - .5;   // 1, 2 o 3 puestos por carpa
+      s.svg = el('rect', { x:x - w / 2, y:TENT_D / 2 - 1.15, width:w, height:.9, rx:.2, fill:s.color, class:'p-counter' }, tg);
     }
   }
   const ring = el('circle', { r:1.9, class:'p-ring', visibility:'hidden' }, g);

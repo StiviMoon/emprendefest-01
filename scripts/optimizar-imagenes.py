@@ -20,7 +20,7 @@ El script:
 import json, pathlib, re, sys
 
 try:
-    from PIL import Image, ImageOps
+    from PIL import Image, ImageChops, ImageOps
 except ImportError:
     sys.exit('Falta Pillow. Instálalo con:  pip install pillow')
 
@@ -38,6 +38,30 @@ data = json.loads(DATA.read_text(encoding='utf-8'))
 por_id = {x['id']: x for x in data}
 fotos_nuevas, logos, sin_id = {}, 0, []
 
+def sobre_blanco(img):
+    img = ImageOps.exif_transpose(img)
+    if img.mode in ('RGBA', 'LA', 'P'):
+        img = img.convert('RGBA'); fondo = Image.new('RGBA', img.size, (255, 255, 255, 255)); fondo.alpha_composite(img); img = fondo
+    return img.convert('RGB')
+
+def logo_en_circulo(img):
+    """La app muestra el logo en un círculo. Un logo cuadrado se recorta al centro como siempre.
+    Uno alargado (más ancho que alto, o al revés) perdería las puntas: se le quitan los bordes vacíos y se
+    centra en un cuadrado del color de su fondo, a un tamaño en que entra entero en el círculo."""
+    img = sobre_blanco(img)
+    w, h = img.size
+    if 0.87 <= w / h <= 1.15:
+        return ImageOps.fit(img, (LOGO, LOGO), Image.LANCZOS)
+    esquina = img.getpixel((0, 0))
+    caja = ImageChops.difference(img, Image.new('RGB', img.size, esquina)).convert('L').point(lambda v: 255 if v > 24 else 0).getbbox()
+    if caja: img = img.crop(caja); esquina = img.getpixel((0, 0))   # color del fondo, ya sin las franjas que se quitaron
+    w, h = img.size
+    escala = 0.88 * LOGO / (w * w + h * h) ** 0.5          # la diagonal del logo cabe en el 88 % del círculo
+    img = img.resize((max(1, round(w * escala)), max(1, round(h * escala))), Image.LANCZOS)
+    lienzo = Image.new('RGB', (LOGO, LOGO), esquina)
+    lienzo.paste(img, ((LOGO - img.width) // 2, (LOGO - img.height) // 2))
+    return lienzo
+
 def guardar(img, dest):
     img = ImageOps.exif_transpose(img)
     if img.mode in ('RGBA', 'LA', 'P'):
@@ -54,7 +78,7 @@ for f in sorted(SRC.iterdir()):
         sin_id.append(f.name); continue
     img = Image.open(f)
     if kind == 'logo':
-        guardar(ImageOps.fit(ImageOps.exif_transpose(img), (LOGO, LOGO), Image.LANCZOS), OUT / f'{eid}-logo.jpg')
+        guardar(logo_en_circulo(img), OUT / f'{eid}-logo.jpg')
         por_id[eid]['logo'] = f'img/emprendimientos/{eid}-logo.jpg'; logos += 1
     else:
         img = ImageOps.exif_transpose(img); img.thumbnail((FOTO, FOTO), Image.LANCZOS)

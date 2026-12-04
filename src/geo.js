@@ -2,7 +2,8 @@
 // No usa librerías: la comparten el plano 2D y el mapa 3D.
 import { S, CX, CY, toM, mToLatLon, WEST_20B, EAST_20B, ROADS, TOWERS, PARKS, MEDIAN } from './data/zona.js';
 import { CARPA, TARIMA, SENDERO_ANCHO } from './config.js';
-import { SHOPS } from './datos.js';
+import { SHOPS, TENT_GROUPS } from './datos.js';
+import { PLANO } from './data/plano.js';
 
 /* =====================================================================
    3. GEOMETRÍA Y UBICACIÓN DE CARPAS (sin librerías: sirve para el 3D y para el plano 2D)
@@ -65,9 +66,10 @@ export const paseoPts = paseoCurve.spaced(500);
 export const PASEO_LEN = paseoCurve.length;
 export const PATH_W = SENDERO_ANCHO;
 
-// Tarima al inicio y camino de carpas detrás, en el tramo con más espacio a lado y lado
+// Tarima y camino de carpas en el tramo con más espacio a lado y lado (el orden y la tarima salen de data/plano.js)
 export const TENT_W = CARPA.ancho, TENT_D = CARPA.fondo, ROW_GAP = CARPA.separacion, STAGE_W = TARIMA.ancho, STAGE_D = TARIMA.fondo;
-export const tentCount = Math.ceil(SHOPS.length / 2), rows = Math.ceil(tentCount / 2);
+export const tentCount = TENT_GROUPS.length, rows = Math.ceil(tentCount / 2);
+const STAGE_END = PLANO.tarima === 'final';
 export const rowLen = TENT_W + ROW_GAP, lineLen = STAGE_D + 6 + rows * rowLen;
 export const roomAt = (u) => { const p = paseoCurve.pointAt(clamp(u, 0, 1)); return Math.min(lineDist([p.x, p.z], roadM[0].m) - 4.5, lineDist([p.x, p.z], roadM[1].m) - 4.1); };
 export let startU = .1, bestMin = -1;
@@ -75,11 +77,15 @@ for (let u = .03; u + lineLen / PASEO_LEN <= .97; u += .005) {
   let mn = 1e9; for (let k = 0; k <= 20; k++) mn = Math.min(mn, roomAt(u + lineLen / PASEO_LEN * k / 20));
   if (mn > bestMin) { bestMin = mn; startU = u; }
 }
+// mover_metros del plano: corre toda la feria, sin salirse del separador
+startU = clamp(startU + (+PLANO.mover_metros || 0) / PASEO_LEN, .02, .98 - lineLen / PASEO_LEN);
 export const uAt = (meters) => startU + meters / PASEO_LEN;
 export const frame = (u) => { const p = paseoCurve.pointAt(u), t = paseoCurve.tangentAt(u); return { p, t, n:{ x:-t.z, y:0, z:t.x } }; };
-export const stageF = frame(uAt(STAGE_D / 2));
-export const STAGE = { name:'Tarima central', pos:stageF.p, t:stageF.t, top:withY(stageF.p, 8.5) };
-export const firstRowAt = STAGE_D + 6;
+// Tarima al inicio (mira hacia las carpas) o al final (de espaldas al final, también mirando hacia las carpas)
+export const firstRowAt = STAGE_END ? 0 : STAGE_D + 6;
+export const stageF = frame(uAt(STAGE_END ? rows * rowLen + 6 + STAGE_D / 2 : STAGE_D / 2));
+const stageT = STAGE_END ? { x:-stageF.t.x, y:0, z:-stageF.t.z } : stageF.t;
+export const STAGE = { name:'Tarima central', pos:stageF.p, t:stageT, top:withY(stageF.p, 8.5) };
 export const TENTS = [];
 for (let t = 0; t < tentCount; t++) {
   const row = Math.floor(t / 2), side = t % 2 === 0 ? -1 : 1;
@@ -87,13 +93,15 @@ for (let t = 0; t < tentCount; t++) {
   const c = vadd(f.p, f.n, side * (PATH_W / 2 + .8 + TENT_D / 2));
   TENTS.push({ num:t + 1, c, tan:f.t, front:{ x:-side * f.n.x, y:0, z:-side * f.n.z }, side, shops:[], top:withY(c, 4.6) });
 }
-SHOPS.forEach((s, i) => {
-  const tent = TENTS[Math.floor(i / 2)], slot = i % 2;
+// Cada carpa se reparte en partes iguales entre sus 1, 2 o 3 negocios (slot.x = centro del puesto, slot.w = ancho)
+TENT_GROUPS.forEach((g, ti) => g.forEach((s, k) => {
+  const tent = TENTS[ti], w = TENT_W / g.length, x = -TENT_W / 2 + w * (k + .5);
   s.tent = tent; tent.shops.push(s);
-  s.pos = vadd(vadd(tent.c, tent.tan, (slot === 0 ? -1 : 1) * TENT_W / 4), tent.front, TENT_D / 2 - .4);
+  s.slot = { x, w };
+  s.pos = vadd(vadd(tent.c, tent.tan, x), tent.front, TENT_D / 2 - .4);
   s.top = withY(s.pos, 3.3);
   s.latlon = mToLatLon(s.pos.x, s.pos.z);
-});
+}));
 export const FERIA_START = frame(uAt(firstRowAt)), FERIA_MID = frame(uAt(firstRowAt + rows * rowLen / 2)), FERIA_END = frame(uAt(lineLen));
 export const feriaPts = paseoCurve.spaced(400).filter((_, i, a) => { const u = i / (a.length - 1); return u >= startU - .02 && u <= uAt(lineLen) + .02; });
 

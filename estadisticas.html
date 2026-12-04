@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Estadísticas · Feria Guabinas</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f1f3f1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <p class="kicker">Feria Emprendedora Guabinas</p>
+    <h1>Estadísticas</h1>
+    <p class="lead">Cuántas personas abrieron el mapa y qué emprendimientos visitaron. Cada visitante cuenta una vez por visita.</p>
+  </header>
+
+  <form class="login" id="login" autocomplete="off">
+    <label for="clave">Clave de organizadores</label>
+    <div class="row">
+      <input id="clave" type="password" required minlength="12" autocomplete="current-password" spellcheck="false">
+      <button type="submit">Ver</button>
+    </div>
+    <p class="msg" id="msg" role="alert" hidden></p>
+  </form>
+
+  <section id="panel" hidden aria-live="polite">
+    <div class="bar">
+      <p class="upd" id="upd"></p>
+      <div class="bar-btns">
+        <button type="button" id="refresh" class="ghost">Actualizar</button>
+        <button type="button" id="csv" class="ghost">Descargar CSV</button>
+        <button type="button" id="salir" class="ghost">Salir</button>
+      </div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <h2>Por día</h2>
+    <div class="scroll"><table id="tDias"><caption class="sr">Visitas por día</caption></table></div>
+
+    <h2>Emprendimientos</h2>
+    <p class="hint">Toca un encabezado para ordenar. «Tarjeta»: lo tocaron en el mapa o la lista. «Página»: abrieron su vitrina.</p>
+    <div class="scroll"><table id="tNeg"><caption class="sr">Visitas por emprendimiento</caption></table></div>
+  </section>
+</main>
+<script type="module" src="./src/estadisticas.js"></script>
+</body>
+</html>

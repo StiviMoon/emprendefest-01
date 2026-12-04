@@ -15,8 +15,23 @@ Antes de cada publicación **sube `VERSION` en `public/sw.js`** (`feria-guabinas
 ## Vercel (la opción que usa este proyecto)
 
 1. Sube el código: `git push -u origin main`.
-2. En https://vercel.com/new importa `StiviMoon/emprendefest-01` y pulsa **Deploy**. No hay variables de entorno: `vercel.json` ya define compilación, salida y caché.
+2. En https://vercel.com/new importa `StiviMoon/emprendefest-01` y pulsa **Deploy**. `vercel.json` ya define compilación, salida, caché y las funciones de `api/`.
 3. Cada `git push` a `main` publica solo.
+
+### Calificaciones compartidas y estadísticas
+
+Sin estos dos pasos el mapa funciona, pero las calificaciones se quedan en cada celular y no se cuentan visitas.
+
+1. **Redis:** en el proyecto de Vercel, **Storage → Create Database → Upstash for Redis** (plan gratis) y conéctalo al proyecto. Vercel crea solas las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
+2. **Clave de estadísticas:** en **Settings → Environment Variables** agrega `FERIA_ESTADISTICAS_CLAVE` con una clave de al menos 12 caracteres (mejor 20 o más, al azar). Es la que se escribe en `/estadisticas.html`. Compártela solo con los organizadores.
+3. Vuelve a publicar (**Deployments → Redeploy**) para que las funciones lean las variables.
+4. Prueba: abre el mapa, califica un emprendimiento y entra a `/estadisticas.html` con la clave.
+
+Cuánto gasta: abrir el mapa son 4 comandos de Redis; leer las calificaciones, 1 cada 15 s como máximo (la CDN de Vercel guarda la respuesta). El plan gratis de Upstash alcanza de sobra para una feria.
+
+Para cambiar la clave, edita la variable y vuelve a publicar. Para empezar de cero las cifras (por ejemplo, después de una prueba), borra en la consola de Upstash las claves que empiezan por `feria:`.
+
+En los demás servidores de esta guía (Nginx, Apache, GitHub Pages, Netlify) no corren las funciones de `api/`: el mapa funciona con calificaciones solo locales y sin estadísticas.
 
 ---
 
