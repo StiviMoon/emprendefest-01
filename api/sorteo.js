@@ -9,7 +9,7 @@ export async function POST(request) {
   const celular = typeof b?.celular === 'string' && b.celular.replace(/[ ()-]/g, '');
   const correo = typeof b?.correo === 'string' ? b.correo.trim() : '';
   if (!nombre || nombre.length > 100 || !/^\+?\d{7,15}$/.test(celular) ||
-      !/^\d{1,3}$/.test(b.edad) || +b.edad < 1 || +b.edad > 120 ||
+      (typeof b.edad !== 'string' && typeof b.edad !== 'number') || !/^[1-9]\d{0,2}$/.test(b.edad) || +b.edad < 1 || +b.edad > 120 ||
       correo.length > 254 || (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) ||
       !/^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(b.solicitud)) return json({ ok:false }, 400);
   try {
