@@ -52,7 +52,7 @@ export const PLANO = {
   izquierda: [
     ["almiajaboneriaartesanal", "kaisaodontologia"],                                                  // 16
     ["sagacaccesorios", "glamorousmakeup15", "kekacordoba", "nuevo:Distribuidora Expresión"],         // 17
-    ["cafevalu", "nuevo:Oh Cakes", "lizethstore", "florecetiendacristiana"],                // 18
+    ["cafevalu", "ohcakes", "lizethstore", "florecetiendacristiana"],                // 18
     ["pijamamarinaclothing", "445tienda", "prietodorecasadelujo"],                                   // 19
     ["vckvinosartesanales", "evorafit", "artesanitasyumbo"],                                          // 20
     ["anliss", "nuevo:Isariann Books", "volverati", "cieloencucharita"],                              // 21

@@ -1692,5 +1692,27 @@
       "img/emprendimientos/guabinascafebar-5.jpg"
     ],
     "catForm": "COMIDA Y BEBIDAS"
+  },
+  {
+    "id": "ohcakes",
+    "name": "Oh! Cakes",
+    "cat": "comida",
+    "tagline": "Tortas personalizadas para tus celebraciones",
+    "desc": "Oh! Cakes: tortas personalizadas para cumpleaños y celebraciones.",
+    "price": "",
+    "phone": "573122665070",
+    "phoneShow": "+57 312 266 5070",
+    "social": {
+      "instagram": "oh.cakes1"
+    },
+    "socialNote": "",
+    "color": "#9a5b3e",
+    "logo": "img/emprendimientos/ohcakes-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/ohcakes-1.jpg",
+      "img/emprendimientos/ohcakes-2.jpg",
+      "img/emprendimientos/ohcakes-3.jpg"
+    ],
+    "catForm": "COMIDA Y BEBIDAS"
   }
 ]
