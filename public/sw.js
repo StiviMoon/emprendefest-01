@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que abra aunque la señal falle en la feria.
 // Cambia VERSION cada vez que publiques una versión nueva.
-const VERSION = 'feria-guabinas-11';
+const VERSION = 'feria-guabinas-12';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
