@@ -1714,5 +1714,26 @@
       "img/emprendimientos/ohcakes-3.jpg"
     ],
     "catForm": "COMIDA Y BEBIDAS"
+  },
+  {
+    "id": "canapepasabocas",
+    "name": "Canapé Pasabocas",
+    "cat": "comida",
+    "tagline": "Pasabocas y pan de masa madre",
+    "desc": "Canapé Pasabocas: pasabocas para tus eventos y pan de masa madre.",
+    "price": "",
+    "phone": "",
+    "phoneShow": "",
+    "social": {
+      "instagram": "canape_pasabocas"
+    },
+    "socialNote": "",
+    "color": "#a16207",
+    "logo": "",
+    "fotos": [
+      "img/emprendimientos/canapepasabocas-1.jpg",
+      "img/emprendimientos/canapepasabocas-2.jpg"
+    ],
+    "catForm": "COMIDA Y BEBIDAS"
   }
 ]

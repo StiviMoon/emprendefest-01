@@ -36,7 +36,7 @@ export const PLANO = {
     ["colchonesplumoon"],                                                          // 8
     ["dtitaalnatural", "variedadesydetallesbuyuk"],                                // 9
     ["agata", "castanacosecha"],                                                   // 10
-    ["laartistabakery", "nuevo:Canapé pan y tortas"],                              // 11
+    ["laartistabakery", "canapepasabocas"],                              // 11
     ["guabinascafebar", "vineriasegundadejuan"],                           // 12
     ["nuevo:Rancho", "humodelbarrio"],                                             // 13
     ["xiomaracrbeautystudio", "nativaa"],                                          // 14
