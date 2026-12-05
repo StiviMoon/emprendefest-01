@@ -16,3 +16,20 @@
 .sorteo-accion:disabled { opacity:.7; cursor:wait; }
 #error-sorteo { margin:0; font-weight:600; font-size:14px; }
 #confirmacion-sorteo h3 { margin:0; font:800 23px var(--font-display); }
+
+/* El título recibe el foco al abrir sin activar el teclado del celular. */
+#titulo-sorteo:focus, #confirmacion-sorteo h3:focus { outline:none; }
+#registro-sorteo input:focus-visible, #sorteo button:focus-visible {
+  outline:3px solid #428bd0;
+  outline-offset:2px;
+}
+#registro-sorteo input { border-color:color-mix(in srgb,var(--fg) 42%,var(--panel)); }
+#registro-sorteo input[name="edad"] { max-width:9rem; font-variant-numeric:tabular-nums; }
+#ayuda-edad { display:block; margin-top:5px; font-size:13px; line-height:1.4; font-weight:400; }
+#registro-sorteo input[aria-invalid="true"] { border:2px solid currentColor; }
+#registro-sorteo input[aria-invalid="true"] + small { font-weight:700; }
+.sorteo-cabecera h2 { text-wrap:balance; }
+@media (max-width:480px) {
+  .sorteo-cabecera { padding:22px 18px 18px; }
+  #registro-sorteo, #confirmacion-sorteo { padding-inline:18px; }
+}

@@ -102,13 +102,16 @@
 <dialog id="sorteo" aria-labelledby="titulo-sorteo">
   <div class="sorteo-cabecera">
     <button type="button" id="cerrar-sorteo" aria-label="Cerrar sorteo">×</button>
-    <h2 id="titulo-sorteo" tabindex="-1" autofocus>Participa por el<br>premio mayor</h2>
-    <p>Inscríbete en el sorteo de EmprendeFest. Si ganas, te contactaremos con estos datos.</p>
+    <h2 id="titulo-sorteo" tabindex="-1" autofocus>Participa en el sorteo</h2>
+    <p>Déjanos tus datos para participar por el premio mayor de EmprendeFest. Si ganas, te llamaremos.</p>
   </div>
   <form id="registro-sorteo">
     <label>Nombre completo<input name="nombre" autocomplete="name" required maxlength="100"></label>
     <label>Número de celular<input name="celular" type="tel" autocomplete="tel" inputmode="tel" required maxlength="22"></label>
-    <label>Edad en años<input name="edad" type="number" inputmode="numeric" min="1" max="120" step="1" required></label>
+    <label>Edad en años
+      <input name="edad" type="text" inputmode="numeric" pattern="[1-9]|[1-9][0-9]|1[01][0-9]|120" required aria-describedby="ayuda-edad">
+      <small id="ayuda-edad" aria-live="polite">Escribe un número del 1 al 120.</small>
+    </label>
     <label>Correo electrónico <span>(opcional)</span><input name="correo" type="email" inputmode="email" autocomplete="email" maxlength="254"></label>
     <p id="error-sorteo" role="alert" hidden></p>
     <button class="sorteo-accion" type="submit">Participar en el sorteo</button>

@@ -5,6 +5,21 @@ const form = document.querySelector('#registro-sorteo');
 const confirmacion = document.querySelector('#confirmacion-sorteo');
 const error = document.querySelector('#error-sorteo');
 const enviar = form.querySelector('[type=submit]');
+const edad = form.elements.edad;
+const ayudaEdad = document.querySelector('#ayuda-edad');
+const indicacionEdad = ayudaEdad.textContent;
+
+function mostrarEstadoEdad() {
+  const invalida = !edad.validity.valid;
+  edad.setAttribute('aria-invalid', String(invalida));
+  ayudaEdad.textContent = invalida ? 'Ingresa una edad entera entre 1 y 120.' : indicacionEdad;
+}
+
+edad.addEventListener('invalid', mostrarEstadoEdad);
+edad.addEventListener('input', () => {
+  if (edad.value || edad.getAttribute('aria-invalid') === 'true') mostrarEstadoEdad();
+});
+
 let solicitud = crypto.randomUUID();
 
 const entrada = new URL(window.location.href);
