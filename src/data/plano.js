@@ -49,5 +49,6 @@ export const PLANO = {
     ["kaisaodontologia", "carloscontrerasfotografi"],      // carpa 34: KAISA Odontologia · CARLOS CONTRERAS Fotografia
     ["xciencemarket", "nanisropayaccesorios"],             // carpa 35: XCIENCE MARKET · Nanis Ropa y Accesorios
     ["enigmaperfumeria", "worldpassagencia"],              // carpa 36: Enigma perfumería · WORLD PASS AGENCIA
+    ["tempturban", "ombliburguer"],                        // carpa 37: Tempt urban · Ombliburguer (inscritos el 3 y 4-dic)
   ],
 };
