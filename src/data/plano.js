@@ -43,11 +43,11 @@ export const PLANO = {
   ],
 
   // Puesto independiente: el primero de la fila izquierda, antes de la carpa 16
-  independiente: ["gomitasenchiladaslasmona", "nuevo:Wips", "nuevo:Telecomunicaciones"],
+  independiente: ["gomitasenchiladaslasmona", "wips", "telecomunicaciones"],
 
   // A la derecha de la tarima: una carpa principal y tres puestos independientes pequeños
-  principal: ["dvisionary", "nuevo:Cda la playa", "nuevo:Ñami"],
-  independiente_derecha: ["nuevo:Ana Jurado", "nuevo:Vacunación", "nuevo:Tienda de ropa mujer y niño"],
+  principal: ["dvisionary", "cdalaplaya", "nami"],
+  independiente_derecha: ["anajurado", "vacunacion", "tiendaropamujerynino"],
 
   izquierda: [
     ["almiajaboneriaartesanal", "kaisaodontologia"],                                                  // 16
