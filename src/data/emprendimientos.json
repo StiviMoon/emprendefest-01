@@ -1582,5 +1582,48 @@
       "img/emprendimientos/worldpassagencia-3.jpg"
     ],
     "catForm": "TECNOLOGIA Y SERVICIOS"
+  },
+  {
+    "id": "tempturban",
+    "name": "Tempt urban",
+    "cat": "moda",
+    "tagline": "Ropa,accesorios,perfumes",
+    "desc": "Conjuntos de ropa exclusiva",
+    "price": "$60.000",
+    "phone": "573025277319",
+    "phoneShow": "+57 302 527 7319",
+    "social": {
+      "instagram": "tempt_urban.st"
+    },
+    "socialNote": "",
+    "color": "#115e59",
+    "logo": "img/emprendimientos/tempturban-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/tempturban-1.jpg",
+      "img/emprendimientos/tempturban-2.jpg",
+      "img/emprendimientos/tempturban-3.jpg",
+      "img/emprendimientos/tempturban-4.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "ombliburguer",
+    "name": "Ombliburguer",
+    "cat": "comida",
+    "tagline": "Vendo las mejores hamburguesas",
+    "desc": "Tenemos hamburguesas que vas a disfrutar en cada bocado, jugosas, con muy buen sabor.",
+    "price": "$30.000",
+    "phone": "573058575983",
+    "phoneShow": "+57 305 857 5983",
+    "social": {
+      "instagram": "ombliburguer"
+    },
+    "socialNote": "",
+    "color": "#a16207",
+    "logo": "img/emprendimientos/ombliburguer-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/ombliburguer-1.jpg"
+    ],
+    "catForm": "ALIMENTOS Y BEBIDAS"
   }
 ]
