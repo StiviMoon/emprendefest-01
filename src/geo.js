@@ -90,13 +90,18 @@ export const tentCount = CARPAS.length;
 const anchoDe = () => TENT_W;                        // todas las carpas miden lo mismo; sus 1 a 4 puestos se reparten adentro
 const by = (l) => CARPAS.filter(c => c.lugar === l);
 const frente = by('frente')[0], indep = by('independiente')[0], fin = by('final')[0], extras = by('extra');
+const princ = by('principal')[0], indepD = by('independiente_der')[0];
 const slots = [];                                    // { c, m (centro), lado: -1 izquierda · 1 derecha · 0 en medio, mira: 1 lejos de la tarima · -1 hacia ella }
 let m = STAGE_D + 2;
 if (frente) { slots.push({ c:frente, m:m + TENT_D / 2, lado:0, mira:1 }); m += TENT_D + 3; } else m += 4;
 export const firstRowAt = m;
 let izq = m, der = m;
 const fila = (c, lado) => { const w = anchoDe(c); if (lado < 0) { slots.push({ c, m:izq + w / 2, lado }); izq += w + ROW_GAP; } else { slots.push({ c, m:der + w / 2, lado }); der += w + ROW_GAP; } };
-if (indep) { fila(indep, -1); der = izq; }           // la fila derecha arranca a la altura de la carpa 16
+if (indep) fila(indep, -1);
+// A la derecha de la tarima (a la altura de la carpa 15): la carpa principal y los puestos independientes
+let r0 = STAGE_D + 2;
+for (const c of [princ, indepD]) if (c) { const w = anchoDe(c); slots.push({ c, m:r0 + w / 2, lado:1 }); r0 += w + ROW_GAP; }
+der = Math.max(izq, r0);                               // la fila derecha arranca a la altura de la carpa 16
 for (const c of CARPAS) if (c.lugar === 'izquierda') fila(c, -1); else if (c.lugar === 'derecha') fila(c, 1);
 m = Math.max(izq, der) - ROW_GAP;
 if (fin) { slots.push({ c:fin, m:m + 2 + TENT_D / 2, lado:0, mira:-1 }); m += TENT_D + 4; }
@@ -131,8 +136,8 @@ export const STAGE = { name:'Tarima central', pos:stageF.p, t:stageF.t, top:with
 export const TENTS = [];
 for (const { c, m: d, lado, mira } of slots) {
   const f = at(d), w = anchoDe(c);
-  const t = lado ? { num:c.num, label:c.label, lugar:c.lugar, w, c:vadd(f.p, f.n, lado * (PATH_W / 2 + .8 + TENT_D / 2)), tan:f.t, front:{ x:-lado * f.n.x, y:0, z:-lado * f.n.z }, side:lado }
-    : { num:c.num, label:c.label, lugar:c.lugar, w, c:f.p, tan:f.n, front:{ x:mira * f.t.x, y:0, z:mira * f.t.z }, side:0 };
+  const t = lado ? { idx:CARPAS.indexOf(c), num:c.num, label:c.label, lugar:c.lugar, w, c:vadd(f.p, f.n, lado * (PATH_W / 2 + .8 + TENT_D / 2)), tan:f.t, front:{ x:-lado * f.n.x, y:0, z:-lado * f.n.z }, side:lado }
+    : { idx:CARPAS.indexOf(c), num:c.num, label:c.label, lugar:c.lugar, w, c:f.p, tan:f.n, front:{ x:mira * f.t.x, y:0, z:mira * f.t.z }, side:0 };
   t.shops = []; t.top = withY(t.c, 4.6);
   // Cada puesto mide lo mismo: slot.x = centro del puesto a lo largo de la carpa, slot.w = ancho
   const pw = w / Math.max(1, c.puestos.length);
@@ -149,7 +154,7 @@ for (const { c, m: d, lado, mira } of slots) {
   });
   TENTS.push(t);
 }
-TENTS.sort((a, b) => CARPAS.findIndex(c => c.num === a.num) - CARPAS.findIndex(c => c.num === b.num));
+TENTS.sort((a, b) => a.idx - b.idx);
 const along = (d) => frame(uAt(STAGE_END ? lineLen - d : d));
 export const FERIA_START = along(firstRowAt), FERIA_MID = along(lineLen / 2), FERIA_END = along(STAGE_END ? 0 : lineLen);
 export const feriaPts = paseoCurve.spaced(400).filter((_, i, a) => { const u = i / (a.length - 1); return u >= startU - .02 && u <= uAt(lineLen) + .02; });

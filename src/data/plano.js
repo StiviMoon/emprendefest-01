@@ -7,7 +7,8 @@
 //   TARIMA  15                         15 = carpa frente a la tarima, en medio del sendero
 //           1  2  3 ··· 14     31      31 = carpa al final, en medio (el sendero se abre en Y)
 //
-// · derecha: carpas 1, 2, 3… desde la tarima. izquierda: el puesto independiente y luego las carpas
+// · derecha: carpas 1, 2, 3… desde la tarima (antes de la 1, a la altura de la carpa 15, van la carpa
+//   principal y los puestos independientes de la derecha). izquierda: los puestos independientes y luego las carpas
 //   16, 17… (la fila derecha arranca a la altura de la 16).
 // · Todas las carpas miden lo mismo (CARPA en src/config.js); sus 1 a 4 puestos se reparten adentro.
 // · Cada puesto es el "id" de src/data/emprendimientos.json, o:
@@ -22,7 +23,7 @@ export const PLANO = {
   mover_metros: 0,
 
   // Carpa 15: frente a la tarima, en medio del sendero
-  frente_tarima: ["calendulakruzt", "enigmaperfumeria"],
+  frente_tarima: ["calendulakruzt", "enigmaperfumeria", "nuevo:Ñami"],
 
   derecha: [
     ["lauuaccesorioss", "vivantacoleccion"],                                       // 1
@@ -34,7 +35,7 @@ export const PLANO = {
     ["variedadesalury", "artbijoujoyeriaartesanal"],                               // 7
     ["colchonesplumoon"],                                                          // 8
     ["dtitaalnatural", "variedadesydetallesbuyuk"],                                // 9
-    ["nuevo:Shakely", "castanacosecha"],                                           // 10
+    ["agata", "castanacosecha"],                                                   // 10
     ["laartistabakery", "nuevo:Canapé pan y tortas"],                              // 11
     ["nuevo:Guabinas Café Bar", "vineriasegundadejuan"],                           // 12
     ["nuevo:Rancho", "humodelbarrio"],                                             // 13
@@ -42,14 +43,18 @@ export const PLANO = {
   ],
 
   // Puesto independiente: el primero de la fila izquierda, antes de la carpa 16
-  independiente: ["gomitasenchiladaslasmona"],
+  independiente: ["gomitasenchiladaslasmona", "nuevo:Wips", "nuevo:Telecomunicaciones"],
+
+  // A la derecha de la tarima: una carpa principal y tres puestos independientes pequeños
+  principal: ["dvisionary", "nuevo:Cda la playa"],
+  independiente_derecha: ["nuevo:Ana Jurado", "nuevo:Vacunación", "nuevo:Tienda de ropa mujer y niño"],
 
   izquierda: [
     ["almiajaboneriaartesanal", "kaisaodontologia"],                                                  // 16
     ["sagacaccesorios", "glamorousmakeup15", "kekacordoba", "nuevo:Distribuidora Expresión"],         // 17
     ["cafevalu", "nuevo:Oh Cakes", "nuevo:Lizeth_store 22", "florecetiendacristiana"],                // 18
-    ["pijamamarinaclothing", "445tienda", "prietodorecasadelujo", "dvisionary"],                      // 19
-    ["vckvinosartesanales", "volverati", "evorafit", "artesanitasyumbo"],                             // 20
+    ["pijamamarinaclothing", "445tienda", "prietodorecasadelujo"],                                   // 19
+    ["vckvinosartesanales", "evorafit", "artesanitasyumbo"],                                          // 20
     ["anliss", "nuevo:Isariann Books", "volverati", "cieloencucharita"],                              // 21
     ["encantoboutique", "vinosluluymas", "nuevo:Katalina Campo Accesorios", "caliedicionlujos"],      // 22
     ["infinitybikeyumbo", "foodpets", "obleaslusam"],                                                 // 23
@@ -59,7 +64,7 @@ export const PLANO = {
     ["frozenblue", "juguteriasagalu", "granizados3amigos"],                                           // 27
     ["quoerochicharrons", "velasvibras", "nuevo:Esencia Rosa"],                                       // 28
     ["auradrink"],                                                                                    // 29
-    ["dannyricuras", "nuevo:Telecomunicaciones"],                                                     // 30
+    ["dannyricuras"],                                                                                 // 30
   ],
 
   // Carpa 31: al final del sendero, en medio (la fila se abre en Y)

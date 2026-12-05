@@ -69,7 +69,9 @@ export const PLANO = {
     ["lauuaccesorioss", "vivantacoleccion"],                 // carpa 1
     ["colchonesplumoon"],                                    // un solo negocio
   ],
-  independiente: ["gomitasenchiladaslasmona"],              // puesto suelto al comienzo de la fila izquierda
+  independiente: ["gomitasenchiladaslasmona", "nuevo:Wips"],   // puestos sueltos al comienzo de la fila izquierda
+  principal: ["dvisionary", "nuevo:Cda la playa"],          // carpa a la derecha de la tarima (a la altura de la 15)
+  independiente_derecha: ["nuevo:Ana Jurado"],              // puestos sueltos a la derecha, antes de la carpa 1
   izquierda: [
     ["almiajaboneriaartesanal", ""],                        // "" = puesto libre
     ["sagacaccesorios", "glamorousmakeup15", "kekacordoba", "nuevo:Distribuidora Expresión"],

@@ -31,9 +31,11 @@ let n = 0;
 const lista = [];
 der.forEach(g => { n++; lista.push(carpa(g, 'derecha', n, `Carpa ${n}`)); });
 if (PLANO.frente_tarima?.length) { n++; lista.push(carpa(PLANO.frente_tarima, 'frente', n, `Carpa ${n}`)); }
-if (PLANO.independiente?.length) lista.push(carpa(PLANO.independiente, 'independiente', 'I', 'Puesto independiente'));
+if (PLANO.independiente?.length) lista.push(carpa(PLANO.independiente, 'independiente', 'I', 'Puestos independientes'));
 izq.forEach(g => { n++; lista.push(carpa(g, 'izquierda', n, `Carpa ${n}`)); });
 if (PLANO.final?.length) { n++; lista.push(carpa(PLANO.final, 'final', n, `Carpa ${n}`)); }
+if (PLANO.principal?.length) lista.push(carpa(PLANO.principal, 'principal', 'P', 'Carpa principal'));
+if (PLANO.independiente_derecha?.length) lista.push(carpa(PLANO.independiente_derecha, 'independiente_der', 'I', 'Puestos independientes'));
 const missing = data.filter(d => !used.has(d.id));
 if (missing.length) console.warn(`Plano: ${missing.length} negocio(s) inscritos sin carpa quedan al final (carpas ${n + 1} en adelante):`, missing.map(d => d.id).join(', '));
 for (let i = 0; i < missing.length; i += 2) { n++; lista.push({ lugar:'extra', num:n, label:`Carpa ${n}`, puestos:missing.slice(i, i + 2).map(d => ({ shop:d })) }); }
