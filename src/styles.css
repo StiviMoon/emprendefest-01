@@ -95,6 +95,10 @@ button{font:inherit;color:inherit;-webkit-user-select:none;user-select:none}
 .pin .name{display:none;padding-right:8px}
 .pin .tail{width:0;height:0;border:5px solid transparent;border-top-color:var(--panel);margin-top:-1px}
 .pin.sel{z-index:9999!important}
+/* Negocio destacado (p. ej. Ñami en la tarima): logo más grande, aro de color y nombre siempre visible */
+.pin.destacado .head{padding:3px;box-shadow:0 0 0 3px #f26b1d,var(--shadow)}
+.pin.destacado .lg{width:38px;height:38px}
+.pin.destacado .name{display:inline;font-size:13px}
 .pin.sel .head{transform:scale(1.15);outline:3px solid var(--accent)}
 .pin.sel .name{display:inline}
 .pin.tent .name{display:inline;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}

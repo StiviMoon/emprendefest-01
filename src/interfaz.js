@@ -30,7 +30,7 @@ for (const t of TENTS) {
   t.el = makePin('tent', t.label, () => MAP?.focusPoint(t.c, 'tent'));
   pins.push({ el:t.el, v:t.top, kind:'tent', tent:t });
 }
-for (const s of SHOPS) { s.el = makePin('', s.name, () => select(s.id)); pins.push({ el:s.el, v:s.top, kind:'shop', shop:s }); }
+for (const s of SHOPS) { s.el = makePin(s.destacado ? 'destacado' : '', s.name, () => select(s.id)); pins.push({ el:s.el, v:s.top, kind:'shop', shop:s }); }
 const IC_CONJ = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 21V5.5L11 3v18zm9 0V9l7 2v10zM6.5 8h2v2h-2zm0 4h2v2h-2zm0 4h2v2h-2zm9-2h2v2h-2zm0 3h2v2h-2z"/></svg>';
 for (const c of CONJUNTOS) {
   c.el = makePin('conj', `Conjunto ${c.nombre}`, () => selectConj(c.id));
@@ -55,14 +55,14 @@ function layoutPins(project, { near, compact, az = null }) {
     if (p.kind === 'stage') want = true;
     else if (p.kind === 'tent') want = !near && p.tent.shops.some(s => !s.hidden);
     else if (p.kind === 'conj') want = p.conj.id === conjId || (!near && !shopFocus);
-    else want = !p.shop.hidden && (near || p.shop.id === selectedId || p.shop.id === previewId);
+    else want = !p.shop.hidden && (near || p.shop.destacado || p.shop.id === selectedId || p.shop.id === previewId);   // los destacados se ven siempre
     if (!want) { p.el.classList.add('off'); continue; }
     const q = project(p.v);
     if (!q.ok) { p.el.classList.add('off'); continue; }
     if (p.kind === 'tent') p.el.classList.toggle('compact', compact);
     if (!p.size || p.sizeKey !== p.el.className) { p.size = [p.el.offsetWidth, p.el.offsetHeight]; p.sizeKey = p.el.className; }
     const prio = (p.kind === 'shop' && (p.shop.id === selectedId || p.shop.id === previewId)) || (p.kind === 'conj' && p.conj.id === conjId) ? -2
-      : p.kind === 'stage' ? -1 : p.kind === 'conj' ? q.depth + 1 : q.depth;
+      : p.kind === 'stage' ? -1 : p.kind === 'shop' && p.shop.destacado ? -1.5 : p.kind === 'conj' ? q.depth + 1 : q.depth;
     visible.push({ p, x:q.x, y:q.y, prio, w:p.size[0], h:p.size[1] });
   }
   visible.sort((a, b) => a.prio - b.prio);

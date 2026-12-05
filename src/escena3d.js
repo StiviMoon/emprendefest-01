@@ -944,6 +944,7 @@ export function buildCity(THREE, scene, { hi }) {
     };
     const hd = TENT_D / 2 + .1, eave = 2.35, apex = 3.55;
     for (const tent of TENTS) {
+      if (tent.enTarima) continue;                                                           // la carpa principal es la tarima
       const W = tent.w, hw = W / 2 + .1;                                                     // todas miden lo mismo; los puestos se reparten adentro
       const ry = Math.atan2(tent.front.x, tent.front.z), parent = new THREE.Matrix4().makeRotationY(ry).setPosition(tent.c.x, 0, tent.c.z);
       const A = [0, apex, 0], c4 = [[-hw, eave, hd], [hw, eave, hd], [hw, eave, -hd], [-hw, eave, -hd]];

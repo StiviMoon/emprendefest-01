@@ -42,12 +42,11 @@ export const PLANO = {
     ["xiomaracrbeautystudio", "nativaa"],                                          // 14
   ],
 
-  // Puesto independiente: el primero de la fila izquierda, antes de la carpa 16
-  independiente: ["gomitasenchiladaslasmona", "wips", "telecomunicaciones"],
 
-  // A la derecha de la tarima: una carpa principal y tres puestos independientes pequeños
-  principal: ["dvisionary", "cdalaplaya", "nami"],
-  independiente_derecha: ["anajurado", "vacunacion", "tiendaropamujerynino"],
+  // Carpa principal: la tarima (carpa grande con el escenario); sus puestos van sobre el escenario.
+  // A la derecha de la tarima: puestos independientes pequeños
+  principal: ["nami", "dvisionary", "cdalaplaya", "wips", "gomitasenchiladaslasmona"],
+  independiente_derecha: ["anajurado", "vacunacion", "tiendaropamujerynino", "telecomunicaciones"],
 
   izquierda: [
     ["almiajaboneriaartesanal", "kaisaodontologia"],                                                  // 16

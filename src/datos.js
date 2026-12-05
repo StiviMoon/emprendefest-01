@@ -18,10 +18,10 @@ function puesto(v, donde) {
   if (used.has(v)) { console.warn(`Plano (${donde}): "${d.name}" ya tiene puesto en otra carpa; aquí queda el puesto reservado.`); return { reservado:d.name }; }
   used.add(v); return { shop:d };
 }
-const carpa = (lista, lugar, num, label) => {
+const carpa = (lista, lugar, num, label, max = MAX) => {
   const ids = lista || [];
-  if (ids.length > MAX) console.warn(`Plano: la carpa ${label} tiene ${ids.length} puestos; caben ${MAX} como máximo.`);
-  return { lugar, num, label, puestos:ids.slice(0, MAX).map(v => puesto(v, label)) };
+  if (ids.length > max) console.warn(`Plano: la carpa ${label} tiene ${ids.length} puestos; caben ${max} como máximo.`);
+  return { lugar, num, label, puestos:ids.slice(0, max).map(v => puesto(v, label)) };
 };
 
 // Orden de las carpas (también el orden de los números de puesto): derecha 1…, frente a la tarima,
@@ -34,7 +34,7 @@ if (PLANO.frente_tarima?.length) { n++; lista.push(carpa(PLANO.frente_tarima, 'f
 if (PLANO.independiente?.length) lista.push(carpa(PLANO.independiente, 'independiente', 'I', 'Puestos independientes'));
 izq.forEach(g => { n++; lista.push(carpa(g, 'izquierda', n, `Carpa ${n}`)); });
 if (PLANO.final?.length) { n++; lista.push(carpa(PLANO.final, 'final', n, `Carpa ${n}`)); }
-if (PLANO.principal?.length) lista.push(carpa(PLANO.principal, 'principal', 'P', 'Carpa principal'));
+if (PLANO.principal?.length) lista.push(carpa(PLANO.principal, 'principal', 'P', 'Carpa principal', 6));   // la tarima: le caben hasta 6
 if (PLANO.independiente_derecha?.length) lista.push(carpa(PLANO.independiente_derecha, 'independiente_der', 'I', 'Puestos independientes'));
 const missing = data.filter(d => !used.has(d.id));
 if (missing.length) console.warn(`Plano: ${missing.length} negocio(s) inscritos sin carpa quedan al final (carpas ${n + 1} en adelante):`, missing.map(d => d.id).join(', '));

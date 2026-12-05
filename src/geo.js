@@ -98,9 +98,10 @@ export const firstRowAt = m;
 let izq = m, der = m;
 const fila = (c, lado) => { const w = anchoDe(c); if (lado < 0) { slots.push({ c, m:izq + w / 2, lado }); izq += w + ROW_GAP; } else { slots.push({ c, m:der + w / 2, lado }); der += w + ROW_GAP; } };
 if (indep) fila(indep, -1);
-// A la derecha de la tarima (a la altura de la carpa 15): la carpa principal y los puestos independientes
+// A la derecha de la tarima (a la altura de la carpa 15): los puestos independientes.
+// La carpa principal no va aparte: es la tarima misma (sus puestos se ubican sobre el escenario, más abajo)
 let r0 = STAGE_D + 2;
-for (const c of [princ, indepD]) if (c) { const w = anchoDe(c); slots.push({ c, m:r0 + w / 2, lado:1 }); r0 += w + ROW_GAP; }
+for (const c of [indepD]) if (c) { const w = anchoDe(c); slots.push({ c, m:r0 + w / 2, lado:1 }); r0 += w + ROW_GAP; }
 der = Math.max(izq, r0);                               // la fila derecha arranca a la altura de la carpa 16
 for (const c of CARPAS) if (c.lugar === 'izquierda') fila(c, -1); else if (c.lugar === 'derecha') fila(c, 1);
 m = Math.max(izq, der) - ROW_GAP;
@@ -134,24 +135,35 @@ export const stageF = at(STAGE_D / 2);
 export const STAGE = { name:'Tarima central', pos:stageF.p, t:stageF.t, top:withY(stageF.p, 8.5) };
 // Carpas: las de las filas miran al sendero; la de frente a la tarima y la del final, en medio, miran a lo largo
 export const TENTS = [];
+// Reparte los puestos de una carpa: cada puesto mide lo mismo (slot.x = centro a lo largo de la carpa, slot.w = ancho).
+// Con 3 o 4 puestos los logos van en zigzag (alto, bajo…) para que no se tapen entre vecinos.
+function ubicarPuestos(t, c, alFrente, alto, altoZig) {
+  const w = t.w, pw = w / Math.max(1, c.puestos.length), zig = c.puestos.length >= 3;
+  t.puestos = c.puestos.map((p, k) => ({ ...p, x:-w / 2 + pw * (k + .5), w:pw }));
+  t.puestos.forEach((p, k) => { if (!p.shop) return;
+    const s = p.shop;
+    s.tent = t; t.shops.push(s);
+    s.slot = { x:p.x, w:p.w };
+    s.pos = vadd(vadd(t.c, t.tan, p.x), t.front, alFrente);
+    s.top = withY(s.pos, zig && k % 2 ? altoZig : alto);
+    s.latlon = mToLatLon(s.pos.x, s.pos.z);
+  });
+}
 for (const { c, m: d, lado, mira } of slots) {
   const f = at(d), w = anchoDe(c);
   const t = lado ? { idx:CARPAS.indexOf(c), num:c.num, label:c.label, lugar:c.lugar, w, c:vadd(f.p, f.n, lado * (PATH_W / 2 + .8 + TENT_D / 2)), tan:f.t, front:{ x:-lado * f.n.x, y:0, z:-lado * f.n.z }, side:lado }
     : { idx:CARPAS.indexOf(c), num:c.num, label:c.label, lugar:c.lugar, w, c:f.p, tan:f.n, front:{ x:mira * f.t.x, y:0, z:mira * f.t.z }, side:0 };
   t.shops = []; t.top = withY(t.c, 4.6);
-  // Cada puesto mide lo mismo: slot.x = centro del puesto a lo largo de la carpa, slot.w = ancho
-  const pw = w / Math.max(1, c.puestos.length);
-  t.puestos = c.puestos.map((p, k) => ({ ...p, x:-w / 2 + pw * (k + .5), w:pw }));
-  // Logos: con 3 o 4 puestos van en zigzag (alto, bajo…) para que no se tapen entre vecinos
-  const zig = c.puestos.length >= 3;
-  t.puestos.forEach((p, k) => { if (!p.shop) return;
-    const s = p.shop;
-    s.tent = t; t.shops.push(s);
-    s.slot = { x:p.x, w:p.w };
-    s.pos = vadd(vadd(t.c, t.tan, p.x), t.front, TENT_D / 2 - .4);
-    s.top = withY(s.pos, zig && k % 2 ? 4.5 : 3.3);
-    s.latlon = mToLatLon(s.pos.x, s.pos.z);
-  });
+  ubicarPuestos(t, c, TENT_D / 2 - .4, 3.3, 4.5);
+  TENTS.push(t);
+}
+// Carpa principal = la tarima (carpa grande con el escenario): sus puestos van a lo ancho, al frente del escenario
+if (princ) {
+  const f = stageF, w = STAGE_W - 1.5;
+  const t = { idx:CARPAS.indexOf(princ), num:princ.num, label:princ.label, lugar:'principal', enTarima:true, w,
+    c:f.p, tan:{ x:f.t.z, y:0, z:-f.t.x }, front:{ x:f.t.x, y:0, z:f.t.z }, side:0 };
+  t.shops = []; t.top = withY(vadd(f.p, f.t, STAGE_D / 2 - 1.2), 9.8);
+  ubicarPuestos(t, princ, STAGE_D / 2 - 1.2, 7.6, 8.8);
   TENTS.push(t);
 }
 TENTS.sort((a, b) => a.idx - b.idx);

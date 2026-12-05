@@ -1884,18 +1884,24 @@
   {
     "id": "nami",
     "name": "Ñami",
-    "cat": "comida",
-    "tagline": "Los encuentras en la feria",
-    "desc": "Visítanos en la Feria Emprendedora Guabinas. Pronto, más información de este emprendimiento.",
+    "cat": "servicios",
+    "tagline": "Descubrir. Pedir. Vender.",
+    "desc": "Plataforma para negocios de comida: menú digital con QR, pedidos por WhatsApp sin comisión, reservas, caja (POS), inventario, facturación electrónica DIAN, menús NFC, reseñas en Google y fidelización. Hecha en Yumbo para toda Colombia.",
     "price": "",
-    "phone": "",
-    "phoneShow": "",
-    "social": {},
+    "phone": "573235018878",
+    "phoneShow": "323 501 8878",
+    "social": {
+      "instagram": "mynami.app",
+      "web": "https://www.xn--ami-6ma.app"
+    },
     "socialNote": "",
-    "color": "#ea580c",
-    "logo": "",
-    "fotos": [],
-    "catForm": ""
+    "color": "#f26b1d",
+    "logo": "img/emprendimientos/nami-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/nami-1.jpg"
+    ],
+    "catForm": "TECNOLOGIA Y SERVICIOS",
+    "destacado": true
   },
   {
     "id": "cdalaplaya",

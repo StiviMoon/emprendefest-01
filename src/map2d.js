@@ -52,6 +52,7 @@ export function create2D(ctx) {
     el('rect', { x:-STAGE_W / 2 + 1.5, y:-STAGE_D / 2 + .2, width:STAGE_W - 3, height:.6, class:'p-screen' }, st);
   }
   for (const t of TENTS) {
+    if (t.enTarima) continue;                       // la carpa principal es la tarima
     const beta = Math.atan2(t.front.x, t.front.z), tg = el('g', { transform:mat(beta, t.c) }, g);
     el('rect', { x:-t.w / 2, y:-TENT_D / 2, width:t.w, height:TENT_D, rx:.35, class:'p-tent' }, tg);
     const n = t.puestos.length;                    // 1 a 4 puestos repartidos en la carpa

@@ -45,6 +45,7 @@ Después de cualquier cambio:
 | `phoneShow` | sí | El mismo número con formato bonito, para mostrarlo. |
 | `social` | no | Redes. Claves posibles: `instagram` (usuario sin @), `tiktok` (usuario sin @), `facebook` (nombre de la página o enlace completo), `web` (enlace completo). Pon solo las que existan. La primera que exista, en ese orden, aparece como botón principal. |
 | `socialNote` | no | Texto si la red no es un usuario válido (se muestra sin enlace). |
+| `destacado` | no | `true` resalta el negocio en el mapa: logo más grande, aro naranja y nombre siempre visible (hoy, Ñami en la tarima). |
 | `color` | sí | Color de marca en formato `#rrggbb`. Pinta su franja en la carpa, el logo de iniciales y la portada generada. |
 | `logo` | no | Ruta del logo real. Vacío (`""`) = se dibuja un logo con sus iniciales. |
 | `fotos` | no | Lista de fotos reales. La primera es la portada; si hay más de una, aparece una galería. Vacío (`[]`) = portada ilustrada. |
@@ -69,8 +70,8 @@ export const PLANO = {
     ["lauuaccesorioss", "vivantacoleccion"],                 // carpa 1
     ["colchonesplumoon"],                                    // un solo negocio
   ],
-  independiente: ["gomitasenchiladaslasmona", "nuevo:Wips"],   // puestos sueltos al comienzo de la fila izquierda
-  principal: ["dvisionary", "nuevo:Cda la playa"],          // carpa a la derecha de la tarima (a la altura de la 15)
+  independiente: ["nuevo:Puesto suelto"],                 // (opcional) puestos sueltos al comienzo de la fila izquierda
+  principal: ["nami", "dvisionary", "wips"],               // la tarima: sus puestos (hasta 6) van sobre el escenario
   independiente_derecha: ["nuevo:Ana Jurado"],              // puestos sueltos a la derecha, antes de la carpa 1
   izquierda: [
     ["almiajaboneriaartesanal", ""],                        // "" = puesto libre
