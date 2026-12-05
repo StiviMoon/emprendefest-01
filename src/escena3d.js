@@ -1,3 +1,4 @@
+import { edificiosDelMapa, torreEnRecinto } from './recinto.js';
 // Escena realista de Ciudad Guabinas para el mapa 3D: torres de ~12 pisos con fachada, rejas y setos
 // de los conjuntos, piscinas y parqueaderos, locales en el primer piso hacia la 20B, vías con pintura,
 // andenes, separador con palmas, postes de luz, carros, el barrio alrededor, cerros al occidente y las carpas.
@@ -7,7 +8,7 @@
 // Antes eran ~650 draw calls por cuadro; ahora son ~50.
 // Calles y edificios reales (ciudad.js): OSM, Microsoft, Google y el calco de 2025. Las casas, bodegas y paneles
 // solares usan su huella real; el color del suelo y el monte salen de ESA WorldCover (bosque, potrero, tierra).
-import { COMERCIOS, EDIFICIOS, FILAS_PANELES, INDUSTRIA, LIMITES, LINEAS, OBRAS, PANELES, SOLAR, SUBESTACION, SUELO, cellIndex } from './ciudad.js';
+import { COMERCIOS, FILAS_PANELES, INDUSTRIA, LIMITES, LINEAS, OBRAS, PANELES, SOLAR, SUBESTACION, SUELO, cellIndex } from './ciudad.js';
 import { FERIA_END, FERIA_MID, FERIA_START, PATH_W, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W,
   feriaPts, inPoly, lineDist, medianM, segDist, paseoPts, parkM, roadM, towerRects } from './geo.js';
 import { makeTextures, seeded } from './texturas3d.js';
@@ -125,8 +126,8 @@ export function buildCity(THREE, scene, { hi }) {
   const publicRoads = roads.filter(o => !o.priv);
   // Índices por celdas de 32 m: cada consulta revisa solo lo cercano (hay miles de tramos)
   const roadIdx = cellIndex(), ROAD_PAD = 24;
-  for (const o of roads) for (let i = 0; i < o.r.m.length - 1; i++) { const a = o.r.m[i], b = o.r.m[i + 1]; roadIdx.add({ o, a, b }, a, b, o.hw + ROAD_PAD); }
-  const onRoad = (p, pad, skip = null) => pad > ROAD_PAD ? roads.some(o => o !== skip && lineDist(p, o.r.m) < o.hw + pad)
+  for (const o of roads) for (let i = 0; i < o.r.pts.length - 1; i++) { const a = o.r.pts[i], b = o.r.pts[i + 1]; roadIdx.add({ o, a, b }, a, b, o.hw + ROAD_PAD); }
+  const onRoad = (p, pad, skip = null) => pad > ROAD_PAD ? roads.some(o => o !== skip && lineDist(p, o.r.pts) < o.hw + pad)
     : roadIdx.at(p).some(g => g.o !== skip && segDist(p, g.a, g.b) < g.o.hw + pad);
   const inBox = (p, t, pad) => { const dx = p[0] - t.x, dz = p[1] - t.z, c = Math.cos(t.rot), s = Math.sin(t.rot); return Math.abs(dx * c - dz * s) < t.len / 2 + pad && Math.abs(dx * s + dz * c) < t.wid / 2 + pad; };
   const rectIdx = cellIndex(), RECT_PAD = 36;
@@ -138,7 +139,7 @@ export function buildCity(THREE, scene, { hi }) {
   const inPark = (p) => parkM.some((pl, i) => inBB(p, parkBoxes[i]) && inPoly(p, pl));
   const inMedian = (p) => inBB(p, medianBox) && inPoly(p, medianM);
   const buildIdx = cellIndex();
-  for (const e of EDIFICIOS) { const b = bbox(e.pts, 0); buildIdx.add({ e, b }, [b[0], b[1]], [b[2], b[3]], 1); }
+  for (const e of edificiosDelMapa) { const b = bbox(e.pts, 0); buildIdx.add({ e, b }, [b[0], b[1]], [b[2], b[3]], 1); }
   const inBuilding = (p) => buildIdx.at(p).some(({ e, b }) => inBB(p, b) && inPoly(p, e.pts));
   const nearFair = (p, d) => fairDist(p) < 200 + d && lineDist(p, feriaPts) < d;   // la feria mide ~150 m: lejos, ni se mira
   const nearTent = (p, d) => TENTS.some(t => Math.hypot(p[0] - t.c.x, p[1] - t.c.z) < d) || Math.hypot(p[0] - STAGE.pos.x, p[1] - STAGE.pos.z) < d + 3;
@@ -279,6 +280,7 @@ export function buildCity(THREE, scene, { hi }) {
   const fadeId = new Array(towerRects.length).fill(OUTER); byFair.slice(0, 62).forEach(([, i], k) => { fadeId[i] = k; });
   const towerVols = [];
   towerRects.forEach((t, k) => {
+    if (torreEnRecinto(t)) return;
     const i = fadeId[k], floors = t.floors || FLOORS[(k * 7 + 3) % FLOORS.length], ax = Math.cos(t.rot), az = -Math.sin(t.rot);
     const parts = t.len > 38 ? [[-1, floors], [1, Math.max(5, floors + (i % 2 ? 1 : -1))]] : [[0, floors]];
     const len = parts.length > 1 ? (t.len - 1.4) / 2 : t.len;
@@ -339,6 +341,7 @@ export function buildCity(THREE, scene, { hi }) {
   // Piscinas y parqueaderos junto a las torres (los conjuntos de Guabinas tienen las dos cosas; su sitio exacto es inventado)
   towerRects.forEach((t, i) => {
     const v = towerVols.find(x => x.k === i), kinds = [];
+    if (!v) return;
     if (i % 3 === 0) kinds.push('pool');
     if (i % 2 === 1) kinds.push('lot');
     for (const kind of kinds) {
@@ -424,7 +427,8 @@ export function buildCity(THREE, scene, { hi }) {
       }
       return top;
     };
-    EDIFICIOS.forEach((e, n) => {
+    edificiosDelMapa.forEach(e => {
+      const n = e.indice;
       if (e.kind === 'panel') return;
       let pts = e.pts; const A = areaOf(pts);
       if (A > 0) pts = pts.slice().reverse();            // sentido horario visto desde arriba (x este, z sur): normales hacia afuera
@@ -499,7 +503,7 @@ export function buildCity(THREE, scene, { hi }) {
         const a = pts[i], b = pts[(i + 1) % pts.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 4) continue;
         let nx = (b[1] - a[1]) / L, nz = -(b[0] - a[0]) / L; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
         if (nx * (mx - cx) + nz * (mz - cz) < 0) { nx = -nx; nz = -nz; }
-        const q = [mx + nx * 6, mz + nz * 6], d = publicRoads.reduce((m, o) => (q[0] > o.bb[0] && q[0] < o.bb[2] && q[1] > o.bb[1] && q[1] < o.bb[3]) ? Math.min(m, lineDist(q, o.r.m) - o.hw) : m, 60);
+        const q = [mx + nx * 6, mz + nz * 6], d = publicRoads.reduce((m, o) => (q[0] > o.bb[0] && q[0] < o.bb[2] && q[1] > o.bb[1] && q[1] < o.bb[3]) ? Math.min(m, lineDist(q, o.r.pts) - o.hw) : m, 60);
         if (d < wd) { wd = d; wall = { a, b, L, nx, nz }; }
       }
       if (wall) pick.push({ c, wall, bod:best.kind === 'bodega' });
@@ -531,7 +535,7 @@ export function buildCity(THREE, scene, { hi }) {
   // Parque solar: filas de paneles con su huella real, inclinadas hacia el cielo, sobre patas bajas
   {
     const P = builder(), steel = builder(), gray = col('#8e959a');
-    for (const e of EDIFICIOS) if (e.kind === 'panel') {
+    for (const e of edificiosDelMapa) if (e.kind === 'panel') {
       let pts = e.pts; const A = pts.reduce((s, p, i) => { const q = pts[(i + 1) % pts.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
       if (A > 0) pts = pts.slice().reverse();
       const base = pts.map(([x, z]) => P.vert(x, 1.5 + ((x * 0.37 + z * 0.11) % 1 + 1) % 1 * .5, z, 0, 1, 0, x, z, WHITE));
@@ -630,7 +634,7 @@ export function buildCity(THREE, scene, { hi }) {
   // Locales en el primer piso: las fachadas que dan a la 20B, la Calle 8 y la Calle 9 (la zona baja)
   // tienen tienditas hacia la calle, sin conexión con el interior de la torre (así es en Ciudad Guabinas).
   const SHOP_STREETS = ['Carrera 20B', 'Calle 8', 'Calle 9'];
-  const mainRoads = publicRoads.filter(o => SHOP_STREETS.includes(o.r.name) && o.r.m.some(p => fairDist(p) < 450)), toMain = (p) => Math.min(...mainRoads.map(o => lineDist(p, o.r.m) - o.hw));
+  const mainRoads = publicRoads.filter(o => SHOP_STREETS.includes(o.r.name) && o.r.m.some(p => fairDist(p) < 450)), toMain = (p) => Math.min(...mainRoads.map(o => lineDist(p, o.r.pts) - o.hw));
   const shopWalls = [];
   for (const v of towerVols) {
     if (fairDist([v.x, v.z]) > 420) continue;
@@ -765,7 +769,7 @@ export function buildCity(THREE, scene, { hi }) {
         const p = [c[0] + n[0] * sd * off, c[1] + n[1] * sd * off];
         if (inTowerVol(p, 1) || !nearTower(p, 26) || inYard(p, 1) || inMedian(p) || inPark(p)) return;
         if (fairDist(p) < 450 && (lineDist(p, paseoPts) < 8 || nearShop(p, 14))) return;
-        if (onRoad(p, SIDEWALK + .6, o) || lineDist(p, o.r.m) < off - .4) return;
+        if (onRoad(p, SIDEWALK + .6, o) || lineDist(p, o.r.pts) < off - .4) return;
         spots.push({ p, sx, yaw:Math.atan2(-t[1], t[0]), n:[n[0] * sd, n[1] * sd] });
       });
     }
@@ -821,7 +825,7 @@ export function buildCity(THREE, scene, { hi }) {
     // Arborización de los andenes en las calles secundarias
     for (const o of publicRoads.filter(o => !o.sep)) for (const sd of [1, -1]) walk(o.r.m, 13, (c, t, n) => {
       const p = [c[0] + n[0] * sd * (o.hw + 1.4), c[1] + n[1] * sd * (o.hw + 1.4)];
-      if (rnd() < (o.far ? .12 : .5) && !onRoad(p, .9, o) && !inTowerVol(p) && lineDist(p, o.r.m) > o.hw + 1) broad.push(p);
+      if (rnd() < (o.far ? .12 : .5) && !onRoad(p, .9, o) && !inTowerVol(p) && lineDist(p, o.r.pts) > o.hw + 1) broad.push(p);
     });
     // Parques, separador, jardines de los conjuntos y potreros con árboles sueltos (Yumbo es verde)
     // La probabilidad sigue la cobertura real (WorldCover): en el potrero, árboles sueltos; en la tierra, casi nada
