@@ -13,7 +13,7 @@ Si Redis no está configurado, o si publicas en un servidor sin `api/`, el mapa 
 
 > **⚠️ Pendiente antes de la feria (5-dic-2026)**
 > 1. **Calificaciones y estadísticas:** en el sitio publicado `/api/calificaciones` responde 503 «sin configurar», así que cada persona solo ve su propio voto y no se cuentan visitas. En Vercel: Storage → agregar **Upstash for Redis** (plan gratis), agregar la variable `FERIA_ESTADISTICAS_CLAVE` y volver a desplegar. Probar después con dos celulares.
-> 2. **Formulario de registro de asistentes:** falta agregar el formulario para las personas que lleguen al evento.
+> 2. **Formulario de registro de asistentes:** el botón **Sorteo** abre el formulario de participación. [Configurar el registro en Google Sheets](integraciones/sorteo/README.md).
 
 - Funciona en el celular y se puede instalar como app (PWA). Abre aunque la señal falle en la feria.
 - Primero muestra un **plano 2D liviano** y después carga el **mapa 3D**. Si el celular no puede mostrar 3D, se queda en el plano.

@@ -1,0 +1,18 @@
+.encabezado-mapa { display:flex; align-items:center; gap:8px; }
+.encabezado-mapa .search { flex:1; min-width:0; }
+.abrir-sorteo,.sorteo-accion { background:#075c43; color:#fff; border:0; cursor:pointer; font:800 15px var(--font-display); }
+.abrir-sorteo { pointer-events:auto; display:inline-flex; align-items:center; gap:7px; padding:0 15px; height:50px; border-radius:28px; box-shadow:var(--shadow); }
+#sorteo { box-sizing:border-box; width:min(440px,calc(100% - 24px)); max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); margin:auto; padding:0; border:0; border-radius:22px; background:var(--panel); color:var(--fg); box-shadow:0 20px 70px #071e2355; overflow:auto; overscroll-behavior:contain; user-select:text; }
+#sorteo::backdrop { background:#091d1bc2; }
+.sorteo-cabecera { position:relative; padding:24px 24px 20px; background:radial-gradient(ellipse at top right,#227652,#074d37 70%); color:white; }
+.sorteo-cabecera h2 { font:800 clamp(26px,7vw,38px)/1.05 var(--font-display); letter-spacing:-.035em; margin:0 40px 10px 0; }
+.sorteo-cabecera p,#confirmacion-sorteo p { margin:0; font-size:14px; line-height:1.5; }
+#cerrar-sorteo { position:absolute; right:10px; top:10px; width:44px; height:44px; border:1px solid #ffffff70; background:transparent; color:white; border-radius:50%; font-size:25px; cursor:pointer; }
+#registro-sorteo,#confirmacion-sorteo { padding:20px 24px max(22px,env(safe-area-inset-bottom)); display:grid; gap:14px; }
+#registro-sorteo label { display:block; font-weight:700; font-size:14px; }
+#registro-sorteo label span { font-weight:400; color:var(--muted); }
+#registro-sorteo input { box-sizing:border-box; display:block; width:100%; margin-top:5px; min-height:46px; border:1px solid var(--muted); border-radius:10px; background:var(--panel); color:var(--fg); padding:8px 12px; font:400 16px var(--font-body); }
+.sorteo-accion { min-height:48px; border-radius:12px; }
+.sorteo-accion:disabled { opacity:.7; cursor:wait; }
+#error-sorteo { margin:0; font-weight:600; font-size:14px; }
+#confirmacion-sorteo h3 { margin:0; font:800 23px var(--font-display); }

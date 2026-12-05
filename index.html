@@ -22,6 +22,7 @@
   <div id="overlay"></div>
 
   <header class="top">
+    <div class="encabezado-mapa">
     <div class="search" role="search">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Buscar en la feria" autocomplete="off" enterkeyhint="search" aria-label="Buscar emprendimiento o producto">
@@ -29,6 +30,11 @@
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
       <div class="results" id="results" hidden></div>
+    </div>
+    <button id="abrir-sorteo" class="abrir-sorteo" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/><path d="M12 8C4 9 5 2 8 3c2 0 3 3 4 5Zm0 0c8 1 7-6 4-5-2 0-3 3-4 5Z"/></svg>
+      Sorteo
+    </button>
     </div>
     <nav class="chips" id="chips" aria-label="Categorías"></nav>
   </header>
@@ -93,6 +99,27 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 </div>
+<dialog id="sorteo" aria-labelledby="titulo-sorteo">
+  <div class="sorteo-cabecera">
+    <button type="button" id="cerrar-sorteo" aria-label="Cerrar sorteo">×</button>
+    <h2 id="titulo-sorteo" tabindex="-1" autofocus>Participa por el<br>premio mayor</h2>
+    <p>Inscríbete en el sorteo de EmprendeFest. Si ganas, te contactaremos con estos datos.</p>
+  </div>
+  <form id="registro-sorteo">
+    <label>Nombre completo<input name="nombre" autocomplete="name" required maxlength="100"></label>
+    <label>Número de celular<input name="celular" type="tel" autocomplete="tel" inputmode="tel" required maxlength="22"></label>
+    <label>Edad en años<input name="edad" type="number" inputmode="numeric" min="1" max="120" step="1" required></label>
+    <label>Correo electrónico <span>(opcional)</span><input name="correo" type="email" inputmode="email" autocomplete="email" maxlength="254"></label>
+    <p id="error-sorteo" role="alert" hidden></p>
+    <button class="sorteo-accion" type="submit">Participar en el sorteo</button>
+  </form>
+  <div id="confirmacion-sorteo" hidden>
+    <h3 tabindex="-1">¡Ya estás participando!</h3>
+    <p>Recibimos tu inscripción. ¡Disfruta la feria!</p>
+    <button class="sorteo-accion" type="button">Volver al mapa</button>
+  </div>
+</dialog>
+<script type="module" src="./src/sorteo.js"></script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>
