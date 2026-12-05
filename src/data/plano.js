@@ -45,7 +45,7 @@ export const PLANO = {
   independiente: ["gomitasenchiladaslasmona"],
 
   izquierda: [
-    ["almiajaboneriaartesanal", ""],                                                                  // 16
+    ["almiajaboneriaartesanal", "kaisaodontologia"],                                                  // 16
     ["sagacaccesorios", "glamorousmakeup15", "kekacordoba", "nuevo:Distribuidora Expresión"],         // 17
     ["cafevalu", "nuevo:Oh Cakes", "nuevo:Lizeth_store 22", "florecetiendacristiana"],                // 18
     ["pijamamarinaclothing", "445tienda", "prietodorecasadelujo", "dvisionary"],                      // 19
