@@ -1757,5 +1757,27 @@
       "img/emprendimientos/teviaccesorios-3.jpg"
     ],
     "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "irido3dstudio",
+    "name": "Irido 3D Studio",
+    "cat": "tienda",
+    "tagline": "Creaciones en 3D para marcas curiosas",
+    "desc": "Irido 3D Studio: impresión 3D. Creaciones en 3D para marcas curiosas. Aquí las ideas no tienen límites.",
+    "price": "",
+    "phone": "",
+    "phoneShow": "",
+    "social": {},
+    "socialNote": "",
+    "color": "#1e3a3b",
+    "logo": "img/emprendimientos/irido3dstudio-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/irido3dstudio-1.jpg",
+      "img/emprendimientos/irido3dstudio-2.jpg",
+      "img/emprendimientos/irido3dstudio-3.jpg",
+      "img/emprendimientos/irido3dstudio-4.jpg",
+      "img/emprendimientos/irido3dstudio-5.jpg"
+    ],
+    "catForm": "REGALOS Y DETALLES"
   }
 ]

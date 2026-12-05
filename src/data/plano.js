@@ -31,7 +31,7 @@ export const PLANO = {
     ["nuevo:Daysaik", "cracksstore"],                                              // 3
     ["creacionesnana", "carloscontrerasfotografi"],                                // 4
     ["valledelantojo", "nuevo:Nordebi accesorios"],                                // 5
-    ["nuevo:Irid 3D Estudio", "nanisropayaccesorios"],                             // 6
+    ["irido3dstudio", "nanisropayaccesorios"],                             // 6
     ["variedadesalury", "artbijoujoyeriaartesanal"],                               // 7
     ["colchonesplumoon"],                                                          // 8
     ["dtitaalnatural", "variedadesydetallesbuyuk"],                                // 9
