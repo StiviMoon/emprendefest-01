@@ -59,8 +59,14 @@ const esBloque = (e) => e.k === 'bodega' && e.p && (e.s === 'ms' || e.s === 'goo
   return PIN_CONJUNTOS.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 120) && !CIUDAD.industria.some(z => inPolyC(c, z));
 })();
 const BLOQUES = CIUDAD.edificios.filter(esBloque);
+// Separador de la Carrera 20B (zona verde entre las dos calzadas): ahí va la feria, así que no lleva edificios
+const SEP_POL = (() => {
+  const o = SEPARADOR.oeste, e = SEPARADOR.este, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return [...o, ...(d(o.at(-1), e[0]) < d(o.at(-1), e.at(-1)) ? e : e.slice().reverse())];
+})();
+const enSeparador = (e) => e.p && inPolyC([e.p.reduce((a, q) => a + q[0], 0) / e.p.length, e.p.reduce((a, q) => a + q[1], 0) / e.p.length], SEP_POL);
 // Casas, bodegas y filas de paneles solares con su huella real (polígono); torres y obras van como rectángulos
-export const EDIFICIOS = CIUDAD.edificios.filter(e => e.p && e.k !== 'torre' && e.k !== 'obra' && !BLOQUES.includes(e)).map((e, indice) => ({ kind:e.k, pts:e.p, indice }));
+export const EDIFICIOS = CIUDAD.edificios.filter(e => e.p && e.k !== 'torre' && e.k !== 'obra' && !BLOQUES.includes(e) && !enSeparador(e)).map((e, indice) => ({ kind:e.k, pts:e.p, indice }));
 // Pisos por zona (data/pisos.json): la primera zona que contiene la torre manda; fuera de todas, null (el 3D
 // usa su lista de pisos aproximados)
 const ZONAS_PISOS = PISOS.map(z => { const [x, zz] = latLonToM(z.lat, z.lon); return { x, z:zz, r:z.radio, pisos:z.pisos }; });

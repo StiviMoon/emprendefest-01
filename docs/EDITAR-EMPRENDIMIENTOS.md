@@ -64,20 +64,26 @@ El orden de la feria está en `src/data/plano.js`, no en el orden de `emprendimi
 export const PLANO = {
   tarima: "inicio",          // "inicio" o "final"
   mover_metros: 0,           // corre toda la feria por el separador (+ hacia adelante, − hacia atrás)
-  carpas: [
-    ["humodelbarrio", "productomitierra"],   // carpa 1
-    ["evorafit"],                            // carpa 2: un solo negocio
-    [],                                      // carpa 3: vacía
-    ["cafevalu", "sandyvariedades", "anliss"], // carpa 4: tres negocios
+  frente_tarima: ["calendulakruzt", "enigmaperfumeria"],   // carpa 15, en medio del sendero frente a la tarima
+  derecha: [
+    ["lauuaccesorioss", "vivantacoleccion"],                 // carpa 1
+    ["colchonesplumoon"],                                    // un solo negocio
   ],
+  independiente: ["gomitasenchiladaslasmona"],              // puesto suelto al comienzo de la fila izquierda
+  izquierda: [
+    ["almiajaboneriaartesanal", ""],                        // "" = puesto libre
+    ["sagacaccesorios", "glamorousmakeup15", "kekacordoba", "nuevo:Distribuidora Expresión"],
+  ],
+  final: ["nuevo:Zona Sport 8", "mimospetahouse"],          // última carpa, en medio al final (la Y)
 };
 ```
 
-- Cada carpa es una lista con los `id` de sus negocios: 1, 2 o 3 (`[]` = carpa vacía). La carpa se reparte en partes iguales.
-- Las carpas impares van a la izquierda del sendero y las pares a la derecha, una frente a otra, empezando junto a la tarima.
-- El número de puesto sale de este orden (1, 2, 3… de la carpa 1 en adelante).
-- La tarima va al **inicio** (antes de la carpa 1) o al **final** (después de la última); en los dos casos mira hacia las carpas.
-- Un negocio que no esté en el plano se agrega solo al final, y la consola del navegador avisa de ids que no existen o repetidos.
+- Cada carpa es una lista de 1 a 4 puestos. Todas las carpas miden lo mismo (`CARPA` en `src/config.js`) y se reparten en partes iguales; con 3 o 4 puestos los logos van en zigzag para que no se tapen.
+- Cada puesto es el `id` de `emprendimientos.json`, `"nuevo:Nombre"` (puesto reservado para alguien que aún no se inscribe) o `""` (puesto libre).
+- Numeración: derecha 1, 2, 3…; luego la carpa frente a la tarima; el puesto independiente (sin número); la izquierda; y la carpa final. La fila derecha arranca a la altura de la primera carpa de la izquierda.
+- El número de puesto sale de ese mismo orden.
+- La tarima va al **inicio** o al **final**; en los dos casos mira hacia las carpas.
+- Un negocio inscrito que no esté en el plano se agrega solo después de la carpa final, y la consola del navegador avisa de ids que no existen o repetidos.
 - Después de cambiarlo, publica de nuevo (push a `main`).
 
 > Si imprimes letreros con el número de carpa, hazlo después de cerrar el plano definitivo.
@@ -133,7 +139,7 @@ El importador:
 - asigna la categoría según lo que eligieron en el formulario (el mapeo está en `CAT = {…}` dentro de `scripts/importar-formulario.py`);
 - **conserva lo que ya editaste a mano** en los negocios existentes (`logo`, `fotos`, `color` y `cat`, por `id`);
 - deja al final los emprendimientos que agregaste a mano y que no vienen en el formulario. Usa `--solo-formulario` para quitarlos.
-- **el orden del formulario ya no define la carpa**: la carpa y el puesto salen de `src/data/plano.js`; un inscrito nuevo que no esté en el plano queda al final. Con 74 emprendimientos (37 carpas) la feria ocupa unos 140 m de los ~335 m del separador de la 20B, así que caben bastantes más; si se inscriben muchos, revisa en el plano que las carpas no se salgan y, si hace falta, reduce `CARPA` en `src/config.js`.
+- **el orden del formulario ya no define la carpa**: la carpa y el puesto salen de `src/data/plano.js`; un inscrito nuevo que no esté en el plano queda al final. Con 74 emprendimientos (39 carpas en dos filas) la feria ocupa unos 175 m de los ~335 m del separador de la 20B, así que caben bastantes más; si se inscriben muchos, revisa en el plano que las carpas no se salgan y, si hace falta, reduce `CARPA` en `src/config.js`.
 
 Al terminar muestra un informe con las filas leídas, las importadas y las duplicadas. Revisa los casos raros, como redes mal escritas o precios con errores, y corrígelos a mano en el JSON.
 

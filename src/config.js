@@ -17,6 +17,6 @@ export const CATS = {
 };
 
 // Tamaños en metros
-export const CARPA = { ancho: 6, fondo: 4, separacion: 1.2 };
+export const CARPA = { ancho: 6, fondo: 4, separacion: 1.2 };   // ancho y fondo de cada carpa (le caben 1 a 4 puestos) y espacio entre carpas
 export const TARIMA = { ancho: 12, fondo: 7 };
 export const SENDERO_ANCHO = 5;

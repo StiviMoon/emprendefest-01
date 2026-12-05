@@ -136,8 +136,9 @@ Para medir en el navegador: `__feria.info()` devuelve draw calls, triángulos, n
 ## Cómo se ubican las carpas
 1. Se calcula el eje del separador verde: el punto medio entre las dos calzadas de la Carrera 20B.
 2. Se busca el tramo de ese eje donde cabe la feria entera y queda más espacio hasta las calles.
-3. Al inicio va la tarima (`TARIMA`). Detrás van filas de dos carpas enfrentadas, una a cada lado del sendero (`CARPA`, `SENDERO_ANCHO`).
-4. Cada carpa tiene dos puestos, uno al lado del otro, mirando al sendero.
+3. Al inicio va la tarima (`TARIMA`) y frente a ella una carpa en medio del sendero. Detrás van dos filas, una a cada lado (`CARPA`, `SENDERO_ANCHO`); la izquierda abre con el puesto independiente y al final hay una carpa en medio (la Y). El orden sale de `src/data/plano.js` (`datos.js` arma `CARPAS`, `geo.js` las ubica en metros desde la tarima).
+4. Todas las carpas miden lo mismo; sus 1 a 4 puestos se reparten adentro, mirando al sendero.
+5. Las casas que las huellas automáticas ponen sobre el separador se descartan (`enSeparador` en `ciudad.js`).
 
 Para cambiar tamaños, edita `src/config.js`. Para mover la feria a otro tramo, ajusta la búsqueda de `startU` en `geo.js`.
 
