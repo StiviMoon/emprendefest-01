@@ -11,6 +11,10 @@ En Vercel, tres funciones pequeñas en `api/` guardan en Redis (Upstash) dos cos
 
 Si Redis no está configurado, o si publicas en un servidor sin `api/`, el mapa funciona igual: las calificaciones vuelven a ser solo del celular y no se cuentan visitas.
 
+> **⚠️ Pendiente antes de la feria (5-dic-2026)**
+> 1. **Calificaciones y estadísticas:** en el sitio publicado `/api/calificaciones` responde 503 «sin configurar», así que cada persona solo ve su propio voto y no se cuentan visitas. En Vercel: Storage → agregar **Upstash for Redis** (plan gratis), agregar la variable `FERIA_ESTADISTICAS_CLAVE` y volver a desplegar. Probar después con dos celulares.
+> 2. **Formulario de registro de asistentes:** falta agregar el formulario para las personas que lleguen al evento.
+
 - Funciona en el celular y se puede instalar como app (PWA). Abre aunque la señal falle en la feria.
 - Primero muestra un **plano 2D liviano** y después carga el **mapa 3D**. Si el celular no puede mostrar 3D, se queda en el plano.
 - Todo sale de tu propio servidor, sin depender de CDN externos. La única excepción son las fuentes de Google, que son opcionales.
