@@ -1998,5 +1998,26 @@
     "logo": "",
     "fotos": [],
     "catForm": ""
+  },
+  {
+    "id": "winfistore",
+    "name": "Winfi Store",
+    "cat": "tienda",
+    "tagline": "Tecnología a tu alcance",
+    "desc": "Tecnología y más: cámaras de seguridad wifi, parlantes, proyectores, consolas y controles, audífonos, herramientas inalámbricas, artículos para el hogar y juguetes.",
+    "price": "",
+    "phone": "",
+    "phoneShow": "",
+    "social": {},
+    "socialNote": "",
+    "color": "#1d4ed8",
+    "logo": "img/emprendimientos/winfistore-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/winfistore-1.jpg",
+      "img/emprendimientos/winfistore-2.jpg",
+      "img/emprendimientos/winfistore-3.jpg",
+      "img/emprendimientos/winfistore-4.jpg"
+    ],
+    "catForm": "TECNOLOGIA Y SERVICIOS"
   }
 ]
