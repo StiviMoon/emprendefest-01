@@ -1839,5 +1839,23 @@
     "logo": "img/emprendimientos/esenciarosa-logo.jpg",
     "fotos": [],
     "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "mana",
+    "name": "Maná",
+    "cat": "comida",
+    "tagline": "Comida hecha con amor",
+    "desc": "Tamales vallunos 100% caseros: mixto de cerdo y pollo, solo pollo, solo cerdo y papada con cerdo. También salpicón, champús, jugo de uva, empanadas, galletas, gaseosas y agua. Servicio a domicilio. Los fines de semana en la esquina de Alcalá.",
+    "price": "",
+    "phone": "573163267954",
+    "phoneShow": "316 326 7954",
+    "social": {},
+    "color": "#b91c1c",
+    "logo": "img/emprendimientos/mana-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/mana-1.jpg",
+      "img/emprendimientos/mana-2.jpg"
+    ],
+    "catForm": "COMIDA Y BEBIDAS"
   }
 ]

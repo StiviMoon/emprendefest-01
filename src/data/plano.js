@@ -59,7 +59,7 @@ export const PLANO = {
     ["encantoboutique", "vinosluluymas", "nuevo:Katalina Campo Accesorios", "caliedicionlujos"],      // 22
     ["infinitybikeyumbo", "foodpets", "obleaslusam"],                                                 // 23
     ["isabellasdetallesparanin", "detallesamoresyalgomas", "dulcevaquita", "vgaccesorios"],           // 24
-    ["nuevo:Maná", "productomitierra", "aranasaswimsuits"],                                           // 25
+    ["mana", "productomitierra", "aranasaswimsuits"],                                           // 25
     ["meencantaaqui", "nuevo:Winfi Store"],                                                           // 26
     ["frozenblue", "juguteriasagalu", "granizados3amigos"],                                           // 27
     ["quoerochicharrons", "velasvibras", "esenciarosa"],                                       // 28
