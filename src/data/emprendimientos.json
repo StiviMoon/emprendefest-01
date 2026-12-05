@@ -1670,5 +1670,27 @@
       "img/emprendimientos/lizethstore-2.jpg"
     ],
     "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "guabinascafebar",
+    "name": "Guabinas Café Bar",
+    "cat": "comida",
+    "tagline": "Café, bar y drinks",
+    "desc": "Guabinas Café Bar: café, bar y drinks. Frappés, cócteles y bebidas para disfrutar en la feria.",
+    "price": "",
+    "phone": "",
+    "phoneShow": "",
+    "social": {},
+    "socialNote": "",
+    "color": "#8a4b1f",
+    "logo": "img/emprendimientos/guabinascafebar-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/guabinascafebar-1.jpg",
+      "img/emprendimientos/guabinascafebar-2.jpg",
+      "img/emprendimientos/guabinascafebar-3.jpg",
+      "img/emprendimientos/guabinascafebar-4.jpg",
+      "img/emprendimientos/guabinascafebar-5.jpg"
+    ],
+    "catForm": "COMIDA Y BEBIDAS"
   }
 ]

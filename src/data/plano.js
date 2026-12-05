@@ -37,7 +37,7 @@ export const PLANO = {
     ["dtitaalnatural", "variedadesydetallesbuyuk"],                                // 9
     ["agata", "castanacosecha"],                                                   // 10
     ["laartistabakery", "nuevo:Canapé pan y tortas"],                              // 11
-    ["nuevo:Guabinas Café Bar", "vineriasegundadejuan"],                           // 12
+    ["guabinascafebar", "vineriasegundadejuan"],                           // 12
     ["nuevo:Rancho", "humodelbarrio"],                                             // 13
     ["xiomaracrbeautystudio", "nativaa"],                                          // 14
   ],
