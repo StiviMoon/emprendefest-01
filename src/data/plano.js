@@ -56,7 +56,7 @@ export const PLANO = {
     ["pijamamarinaclothing", "445tienda", "prietodorecasadelujo"],                                   // 19
     ["vckvinosartesanales", "evorafit", "artesanitasyumbo"],                                          // 20
     ["anliss", "nuevo:Isariann Books", "volverati", "cieloencucharita"],                              // 21
-    ["encantoboutique", "vinosluluymas", "nuevo:Katalina Campo Accesorios", "caliedicionlujos"],      // 22
+    ["encantoboutique", "vinosluluymas", "katalinacampoaccesorios", "caliedicionlujos"],      // 22
     ["infinitybikeyumbo", "foodpets", "obleaslusam"],                                                 // 23
     ["isabellasdetallesparanin", "detallesamoresyalgomas", "dulcevaquita", "vgaccesorios"],           // 24
     ["mana", "productomitierra", "aranasaswimsuits"],                                           // 25

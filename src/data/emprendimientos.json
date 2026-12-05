@@ -1680,7 +1680,9 @@
     "price": "",
     "phone": "",
     "phoneShow": "",
-    "social": {},
+    "social": {
+      "instagram": "guabinascafebar"
+    },
     "socialNote": "",
     "color": "#8a4b1f",
     "logo": "img/emprendimientos/guabinascafebar-logo.jpg",
@@ -1857,5 +1859,26 @@
       "img/emprendimientos/mana-2.jpg"
     ],
     "catForm": "COMIDA Y BEBIDAS"
+  },
+  {
+    "id": "katalinacampoaccesorios",
+    "name": "Katalina Campo Accesorios",
+    "cat": "moda",
+    "tagline": "Lo más hermoso para ti",
+    "desc": "Accesorios para el cabello y gorras decoradas: moños, ganchos en forma de flor, gorras con detalles y mucho color. También juguetes y detalles para regalar. ¡Te va a encantar!",
+    "price": "",
+    "phone": "573178888363",
+    "phoneShow": "317 888 8363",
+    "social": {},
+    "socialNote": "",
+    "color": "#db2777",
+    "logo": "img/emprendimientos/katalinacampoaccesorios-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/katalinacampoaccesorios-1.jpg",
+      "img/emprendimientos/katalinacampoaccesorios-2.jpg",
+      "img/emprendimientos/katalinacampoaccesorios-3.jpg",
+      "img/emprendimientos/katalinacampoaccesorios-4.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
   }
 ]
