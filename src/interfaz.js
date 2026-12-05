@@ -27,7 +27,7 @@ const stagePin = makePin('stage', 'Tarima central', () => { exitFocus(); MAP?.fo
 stagePin.innerHTML = `<span class="head"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zm-7 8h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11z"/></svg>Tarima central</span><span class="tail"></span>`;
 pins.push({ el:stagePin, v:STAGE.top, kind:'stage' });
 for (const t of TENTS) {
-  t.el = makePin('tent', `Carpa ${t.num}`, () => MAP?.focusPoint(t.c, 'tent'));
+  t.el = makePin('tent', t.label, () => MAP?.focusPoint(t.c, 'tent'));
   pins.push({ el:t.el, v:t.top, kind:'tent', tent:t });
 }
 for (const s of SHOPS) { s.el = makePin('', s.name, () => select(s.id)); pins.push({ el:s.el, v:s.top, kind:'shop', shop:s }); }
@@ -150,7 +150,7 @@ const isDesktop = () => matchMedia('(min-width:760px)').matches;
 let activeCat = 'todo', selectedId = null;
 const svg = (inner) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${inner}</svg>`;
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-const place = (s) => `Puesto ${s.num} · Carpa ${s.tent.num}`;
+const place = (s) => `Puesto ${s.num} · ${s.tent.label}`;
 
 function card(s) {
   const b = document.createElement('button'); b.className = 'card'; b.dataset.id = s.id;
@@ -159,7 +159,7 @@ function card(s) {
   return b;
 }
 const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const matches = (s, q) => !q || norm([s.name, CATS[s.cat].label, s.catForm, s.tagline, s.desc, 'puesto ' + s.num, 'carpa ' + s.tent.num].join(' ')).includes(norm(q));
+const matches = (s, q) => !q || norm([s.name, CATS[s.cat].label, s.catForm, s.tagline, s.desc, 'puesto ' + s.num, s.tent.label].join(' ')).includes(norm(q));
 const visibleShops = () => { const q = $('q').value.trim(); return SHOPS.filter(s => (activeCat === 'todo' || s.cat === activeCat) && matches(s, q)); };
 function renderBrowse() {
   const vis = visibleShops();

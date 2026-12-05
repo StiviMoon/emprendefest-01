@@ -1,54 +1,67 @@
-// Plano de la feria: qué negocios van en cada carpa y dónde va la tarima.
-// Cuando se sepa el orden real, solo se cambia este archivo (el mapa 2D y el 3D se acomodan solos).
+// Plano de la feria: qué negocios van en cada carpa y dónde queda cada carpa.
+// Cuando cambie el orden, solo se cambia este archivo (el mapa 2D y el 3D se acomodan solos).
 //
-// carpas: una lista por carpa, en orden desde la tarima (o desde el inicio si la tarima va al final).
-//   · Las carpas impares quedan a la izquierda del sendero y las pares a la derecha, una frente a otra.
-//   · Cada carpa lleva 1, 2 o 3 negocios ([] = carpa vacía). El número de puesto sale de este orden.
-//   · Se usa el "id" de src/data/emprendimientos.json. Un negocio que no esté aquí se agrega al final.
-// tarima: "inicio" (antes de la primera carpa) o "final" (después de la última, mirando hacia las carpas).
+// Vista desde la tarima, mirando hacia el sendero:
+//
+//          30 ··· 17 16  I            I = puesto independiente
+//   TARIMA  15                         15 = carpa frente a la tarima, en medio del sendero
+//           1  2  3 ··· 14     31      31 = carpa al final, en medio (el sendero se abre en Y)
+//
+// · derecha: carpas 1, 2, 3… desde la tarima. izquierda: el puesto independiente y luego las carpas
+//   16, 17… (la fila derecha arranca a la altura de la 16).
+// · Todas las carpas miden lo mismo (CARPA en src/config.js); sus 1 a 4 puestos se reparten adentro.
+// · Cada puesto es el "id" de src/data/emprendimientos.json, o:
+//     "nuevo:Nombre" → puesto reservado para alguien que aún no está inscrito (la carpa guarda su espacio);
+//     ""             → puesto libre.
+// · Un negocio inscrito que no esté en el plano queda después de la carpa 31 (carpas 32, 33…).
+// tarima: "inicio" (la tarima al comienzo del sendero) o "final".
 // mover_metros: corre toda la feria a lo largo del separador (+ hacia donde avanza la fila, − hacia atrás).
-//   0 = el tramo con más espacio, que se calcula solo.
 
 export const PLANO = {
   tarima: "inicio",
   mover_metros: 0,
-  carpas: [
-    ["humodelbarrio", "productomitierra"],                 // carpa 1: Humo del Barrio · Producto mi tierra
-    ["evorafit", "lauuaccesorioss"],                       // carpa 2: EVORA FIT · Lauu accesorioss
-    ["gomitasenchiladaslasmona", "prietodorecasadelujo"],  // carpa 3: Gomitas enchiladas las monas · Prieto Doré casa de lujo
-    ["cafevalu", "sandyvariedades"],                       // carpa 4: Café Valú · Sandy Variedades
-    ["boutiquekatherinefajardo", "dulcevaquita"],          // carpa 5: Boutique Katherine Fajardo · Dulce Vaquita
-    ["frozenblue", "artbijoujoyeriaartesanal"],            // carpa 6: Frozen Blue · ART-BIJOU, joyeria artesanal.
-    ["juguteriasagalu", "chorizasoparrillero"],            // carpa 7: JUGUTERIA SAGALU · Chorizaso Parrillero
-    ["cracksstore", "creacionesnana"],                     // carpa 8: Cracks Store · Creaciones Nana
-    ["velasvibras", "agata"],                              // carpa 9: VELAS VIBRAS · Ágata
-    ["aranasaswimsuits", "auradrink"],                     // carpa 10: Aranasa Swimsuits · Aura Drink
-    ["sagacaccesorios", "infinitybikeyumbo"],              // carpa 11: Sagac Accesorios · Infinity Bike Yumbo
-    ["encantoboutique", "colchonesplumoon"],               // carpa 12: Encanto boutique · Colchones Plumoon
-    ["laartistabakery", "pijamamarinaclothing"],           // carpa 13: La artista bakery · PIJAMA MARINA CLOTHING
-    ["dtitaalnatural", "castanacosecha"],                  // carpa 14: D'TITA AL NATURAL · Castaña & Cosecha
-    ["koapo", "445tienda"],                                // carpa 15: Koapo · 445 TIENDA
-    ["vgaccesorios", "anliss"],                            // carpa 16: VG accesorios · Anliss
-    ["detallesamoresyalgomas", "vineriasegundadejuan"],    // carpa 17: Detalles, Amores Y Algo Más · Vinería Segunda de Juan
-    ["vinosluluymas", "vivantacoleccion"],                 // carpa 18: Vinos lulú y más · Vivanta Colección
-    ["volverati", "florecetiendacristiana"],               // carpa 19: Volver a Ti · FLORECE TIENDA CRISTIANA
-    ["xiomaracrbeautystudio", "artesanitasyumbo"],         // carpa 20: Xiomara CR Beauty Studio · ARTESANITAS YUMBO
-    ["quoerochicharrons", "almiajaboneriaartesanal"],      // carpa 21: Quoero chicharrons · ALMÍA Jaboneria Artesanal
-    ["caliedicionlujos", "obleaslusam"],                   // carpa 22: Caliedicionlujos · Obleas Lu&Sam
-    ["granizados3amigos", "meencantaaqui"],                // carpa 23: GRANIZADOS 3 AMIGOS · Me encanta aquí
-    ["dvisionary", "vckvinosartesanales"],                 // carpa 24: DVISIONARY · VCK VINOS ARTESANALES
-    ["anisycanelareposteriatra", "kekacordoba"],           // carpa 25: Anís y canela repostería tradicional y funcional · Keka cordoba
-    ["isabellasdetallesparanin", "valledelantojo"],        // carpa 26: Isabella's detalles para niñas · Valle del Antojo
-    ["variedadesydetallesbuyuk", "glamorousmakeup15"],     // carpa 27: Variedades y detalles Büyük · Glamorous_makeup15
-    ["foodpets", "calendulakruzt"],                        // carpa 28: Foodpets · Caléndula KRÜZT
-    ["mimospetahouse", "miniusafashionbaby"],              // carpa 29: Mimos peta house · MiniUSAFashion/BABY
-    ["lamerchisdondedanny", "dannyricuras"],               // carpa 30: LA MERCHIS - DONDE DANNY · Danny ricuras
-    ["darnellyramirez", "nativaejemploestefania"],         // carpa 31: Darnelly Ramirez · Nativa ejemplo Estefanía
-    ["shopperamericano", "cieloencucharita"],              // carpa 32: Shopperamericano · Cielo en cucharita
-    ["nativaa", "variedadesalury"],                        // carpa 33: NATIVAA · Variedades Alury
-    ["kaisaodontologia", "carloscontrerasfotografi"],      // carpa 34: KAISA Odontologia · CARLOS CONTRERAS Fotografia
-    ["xciencemarket", "nanisropayaccesorios"],             // carpa 35: XCIENCE MARKET · Nanis Ropa y Accesorios
-    ["enigmaperfumeria", "worldpassagencia"],              // carpa 36: Enigma perfumería · WORLD PASS AGENCIA
-    ["tempturban", "ombliburguer"],                        // carpa 37: Tempt urban · Ombliburguer (inscritos el 3 y 4-dic)
+
+  // Carpa 15: frente a la tarima, en medio del sendero
+  frente_tarima: ["calendulakruzt", "enigmaperfumeria"],
+
+  derecha: [
+    ["lauuaccesorioss", "vivantacoleccion"],                                       // 1
+    ["boutiquekatherinefajardo", "shopperamericano"],                              // 2
+    ["nuevo:Daysaik", "cracksstore"],                                              // 3
+    ["creacionesnana", "carloscontrerasfotografi"],                                // 4
+    ["valledelantojo", "nuevo:Nordebi accesorios"],                                // 5
+    ["nuevo:Irid 3D Estudio", "nanisropayaccesorios"],                             // 6
+    ["variedadesalury", "artbijoujoyeriaartesanal"],                               // 7
+    ["colchonesplumoon"],                                                          // 8
+    ["dtitaalnatural", "variedadesydetallesbuyuk"],                                // 9
+    ["nuevo:Shakely", "castanacosecha"],                                           // 10
+    ["laartistabakery", "nuevo:Canapé pan y tortas"],                              // 11
+    ["nuevo:Guabinas Café Bar", "vineriasegundadejuan"],                           // 12
+    ["nuevo:Rancho", "humodelbarrio"],                                             // 13
+    ["xiomaracrbeautystudio", "nativaa"],                                          // 14
   ],
+
+  // Puesto independiente: el primero de la fila izquierda, antes de la carpa 16
+  independiente: ["gomitasenchiladaslasmona"],
+
+  izquierda: [
+    ["almiajaboneriaartesanal", ""],                                                                  // 16
+    ["sagacaccesorios", "glamorousmakeup15", "kekacordoba", "nuevo:Distribuidora Expresión"],         // 17
+    ["cafevalu", "nuevo:Oh Cakes", "nuevo:Lizeth_store 22", "florecetiendacristiana"],                // 18
+    ["pijamamarinaclothing", "445tienda", "prietodorecasadelujo", "dvisionary"],                      // 19
+    ["vckvinosartesanales", "volverati", "evorafit", "artesanitasyumbo"],                             // 20
+    ["anliss", "nuevo:Isariann Books", "volverati", "cieloencucharita"],                              // 21
+    ["encantoboutique", "vinosluluymas", "nuevo:Katalina Campo Accesorios", "caliedicionlujos"],      // 22
+    ["infinitybikeyumbo", "foodpets", "obleaslusam"],                                                 // 23
+    ["isabellasdetallesparanin", "detallesamoresyalgomas", "dulcevaquita", "vgaccesorios"],           // 24
+    ["nuevo:Maná", "productomitierra", "aranasaswimsuits"],                                           // 25
+    ["meencantaaqui", "nuevo:Winfi Store"],                                                           // 26
+    ["frozenblue", "juguteriasagalu", "granizados3amigos"],                                           // 27
+    ["quoerochicharrons", "velasvibras", "nuevo:Esencia Rosa"],                                       // 28
+    ["auradrink"],                                                                                    // 29
+    ["dannyricuras", "nuevo:Telecomunicaciones"],                                                     // 30
+  ],
+
+  // Carpa 31: al final del sendero, en medio (la fila se abre en Y)
+  final: ["nuevo:Zona Sport 8", "mimospetahouse"],
 };

@@ -938,23 +938,25 @@ export function buildCity(THREE, scene, { hi }) {
       const n = new THREE.Vector3(e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]).normalize();
       const i = p.map(q => B.vert(q[0], q[1], q[2], n.x, n.y, n.z, 0, 0, color)); B.tri(...i);
     };
-    const hw = TENT_W / 2 + .1, hd = TENT_D / 2 + .1, eave = 2.35, apex = 3.55;
+    const hd = TENT_D / 2 + .1, eave = 2.35, apex = 3.55;
     for (const tent of TENTS) {
+      const W = tent.w, hw = W / 2 + .1;                                                     // todas miden lo mismo; los puestos se reparten adentro
       const ry = Math.atan2(tent.front.x, tent.front.z), parent = new THREE.Matrix4().makeRotationY(ry).setPosition(tent.c.x, 0, tent.c.z);
       const A = [0, apex, 0], c4 = [[-hw, eave, hd], [hw, eave, hd], [hw, eave, -hd], [-hw, eave, -hd]];
       for (let k = 0; k < 4; k++) tri(parent, c4[k], c4[(k + 1) % 4], A, fabric);            // techo (doble cara por el material)
       // Faldón alrededor del techo; el del frente lleva el color de cada negocio
-      box(B, 0, eave - .16, -hd, TENT_W + .2, .32, .03, fabric, 0, parent);
+      box(B, 0, eave - .16, -hd, W + .2, .32, .03, fabric, 0, parent);
       for (const s of [-1, 1]) box(B, s * hw, eave - .16, 0, .03, .32, TENT_D + .2, fabric, 0, parent);
-      for (const x of [-TENT_W / 2, TENT_W / 2, 0]) for (const z of [-TENT_D / 2, TENT_D / 2]) box(B, x, eave / 2, z, .06, eave, .06, metal, 0, parent);
-      box(B, 0, 1.05, -TENT_D / 2, TENT_W, 2.1, .03, wall, 0, parent);                       // lona de atrás
-      for (const s of [-1, 1]) box(B, s * TENT_W / 2, 1.05, -.5, .03, 2.1, TENT_D - 1, wall, 0, parent);   // costados
-      const n = tent.shops.length;
-      for (let j = 1; j < n; j++) box(B, -TENT_W / 2 + TENT_W * j / n, .9, -.6, .03, 1.8, TENT_D - 1.4, wall, 0, parent);   // división entre puestos
-      if (!n) box(B, 0, eave - .16, hd, TENT_W + .2, .32, .03, fabric, 0, parent);           // carpa vacía: faldón blanco
-      const xa = { x:Math.cos(ry), z:-Math.sin(ry) };
+      const postes = [-W / 2, W / 2]; for (let x = -W / 2 + 3; x < W / 2 - 1; x += 3) postes.push(x);
+      for (const x of postes) for (const z of [-TENT_D / 2, TENT_D / 2]) box(B, x, eave / 2, z, .06, eave, .06, metal, 0, parent);
+      box(B, 0, 1.05, -TENT_D / 2, W, 2.1, .03, wall, 0, parent);                            // lona de atrás
+      for (const s of [-1, 1]) box(B, s * W / 2, 1.05, -.5, .03, 2.1, TENT_D - 1, wall, 0, parent);   // costados
+      const n = tent.puestos.length;
+      for (let j = 1; j < n; j++) box(B, -W / 2 + W * j / n, .9, -.6, .03, 1.8, TENT_D - 1.4, wall, 0, parent);   // división entre puestos
+      const xa = { x:Math.cos(ry), z:-Math.sin(ry) }, sg = Math.sign(tent.tan.x * xa.x + tent.tan.z * xa.z) || 1;
+      for (const p of tent.puestos) if (!p.shop) box(B, sg * p.x, eave - .16, hd, p.w + .05, .32, .03, fabric, 0, parent);   // puesto reservado o libre: faldón blanco
       tent.shops.forEach(s => {
-        // Centro del puesto en los ejes de la carpa; cada carpa se reparte entre 1, 2 o 3 negocios
+        // Centro del puesto en los ejes de la carpa (la carpa se reparte entre sus 1 a 4 puestos)
         const x = (s.pos.x - tent.c.x) * xa.x + (s.pos.z - tent.c.z) * xa.z, sw = s.slot.w, brand = col(s.color);
         const tw = Math.min(2.5, sw - .5), items = Math.max(2, Math.round(sw / .75)), step = (tw - .4) / (items - 1);
         box(B, x, eave - .16, hd, sw + (n === 1 ? .2 : .05), .32, .03, brand, 0, parent);       // faldón con su color
