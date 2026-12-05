@@ -1735,5 +1735,27 @@
       "img/emprendimientos/canapepasabocas-2.jpg"
     ],
     "catForm": "COMIDA Y BEBIDAS"
+  },
+  {
+    "id": "teviaccesorios",
+    "name": "Tevi Accesorios",
+    "cat": "moda",
+    "tagline": "Accesorios para mujer: cadenas, anillos, pulseras, tobilleras y bolsos",
+    "desc": "Tevi Accesorios: accesorios para mujer. Cadenas, anillos, pulseras, tobilleras y bolsos.",
+    "price": "",
+    "phone": "",
+    "phoneShow": "",
+    "social": {
+      "instagram": "teviaccesorios"
+    },
+    "socialNote": "",
+    "color": "#9a6b4f",
+    "logo": "img/emprendimientos/teviaccesorios-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/teviaccesorios-1.jpg",
+      "img/emprendimientos/teviaccesorios-2.jpg",
+      "img/emprendimientos/teviaccesorios-3.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
   }
 ]
