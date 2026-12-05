@@ -7,6 +7,13 @@ const error = document.querySelector('#error-sorteo');
 const enviar = form.querySelector('[type=submit]');
 let solicitud = crypto.randomUUID();
 
+const entrada = new URL(window.location.href);
+if (entrada.searchParams.has('sorteo')) {
+  dialogo.showModal();
+  entrada.searchParams.delete('sorteo');
+  history.replaceState(history.state, '', entrada);
+}
+
 document.querySelector('#abrir-sorteo').onclick = () => dialogo.showModal();
 document.querySelector('#cerrar-sorteo').onclick = () => dialogo.close();
 confirmacion.querySelector('button').onclick = () => dialogo.close();
