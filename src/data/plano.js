@@ -23,7 +23,7 @@ export const PLANO = {
   mover_metros: 0,
 
   // Carpa 15: frente a la tarima, en medio del sendero
-  frente_tarima: ["calendulakruzt", "enigmaperfumeria", "nuevo:Ñami"],
+  frente_tarima: ["calendulakruzt", "enigmaperfumeria"],
 
   derecha: [
     ["lauuaccesorioss", "vivantacoleccion"],                                       // 1
@@ -46,7 +46,7 @@ export const PLANO = {
   independiente: ["gomitasenchiladaslasmona", "nuevo:Wips", "nuevo:Telecomunicaciones"],
 
   // A la derecha de la tarima: una carpa principal y tres puestos independientes pequeños
-  principal: ["dvisionary", "nuevo:Cda la playa"],
+  principal: ["dvisionary", "nuevo:Cda la playa", "nuevo:Ñami"],
   independiente_derecha: ["nuevo:Ana Jurado", "nuevo:Vacunación", "nuevo:Tienda de ropa mujer y niño"],
 
   izquierda: [
