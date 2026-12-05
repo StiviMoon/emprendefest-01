@@ -1649,5 +1649,26 @@
       "img/emprendimientos/zona8sport-3.jpg"
     ],
     "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "lizethstore",
+    "name": "Lizeth Store",
+    "cat": "moda",
+    "tagline": "Moda, belleza y detalles que te hacen brillar",
+    "desc": "Lizeth Store by Angie Lizeth: moda, belleza y detalles que te hacen brillar.",
+    "price": "",
+    "phone": "",
+    "phoneShow": "",
+    "social": {
+      "instagram": "lizeth_store222"
+    },
+    "socialNote": "",
+    "color": "#c2566b",
+    "logo": "img/emprendimientos/lizethstore-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/lizethstore-1.jpg",
+      "img/emprendimientos/lizethstore-2.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
   }
 ]
