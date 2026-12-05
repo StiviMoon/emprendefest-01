@@ -60,7 +60,7 @@ const esBloque = (e) => e.k === 'bodega' && e.p && (e.s === 'ms' || e.s === 'goo
 })();
 const BLOQUES = CIUDAD.edificios.filter(esBloque);
 // Casas, bodegas y filas de paneles solares con su huella real (polígono); torres y obras van como rectángulos
-export const EDIFICIOS = CIUDAD.edificios.filter(e => e.p && e.k !== 'torre' && e.k !== 'obra' && !BLOQUES.includes(e)).map(e => ({ kind:e.k, pts:e.p }));
+export const EDIFICIOS = CIUDAD.edificios.filter(e => e.p && e.k !== 'torre' && e.k !== 'obra' && !BLOQUES.includes(e)).map((e, indice) => ({ kind:e.k, pts:e.p, indice }));
 // Pisos por zona (data/pisos.json): la primera zona que contiene la torre manda; fuera de todas, null (el 3D
 // usa su lista de pisos aproximados)
 const ZONAS_PISOS = PISOS.map(z => { const [x, zz] = latLonToM(z.lat, z.lon); return { x, z:zz, r:z.radio, pisos:z.pisos }; });

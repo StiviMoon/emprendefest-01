@@ -42,12 +42,20 @@ export function makeCurve(poly) {                          // curva parametrizad
   };
 }
 export const smooth = (pts, n = 8) => makeCurve(crSample(pts, 12)).spaced(pts.length * n);
-export const segDist = (p, a, b) => {
+function distanciaCuadradaAlSegmento(p, a, b) {
   const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
   let t = l2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / l2 : 0; t = Math.max(0, Math.min(1, t));
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz);
-};
-export const lineDist = (p, pts) => { let d = 1e9; for (let i = 0; i < pts.length - 1; i++) d = Math.min(d, segDist(p, pts[i], pts[i + 1])); return d; };
+  const x = p[0] - a[0] - t * dx, z = p[1] - a[1] - t * dz;
+  return x * x + z * z;
+}
+export const segDist = (p, a, b) => Math.sqrt(distanciaCuadradaAlSegmento(p, a, b));
+export function lineDist(p, pts) {
+  let min = 1e18;
+  for (let i = 1; i < pts.length; i++) {
+    min = Math.min(min, distanciaCuadradaAlSegmento(p, pts[i - 1], pts[i]));
+  }
+  return Math.sqrt(min);
+}
 export const inPoly = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > p[1]) !== (zj > p[1]) && p[0] < (xj - xi) * (p[1] - zi) / (zj - zi) + xi) c = !c; } return c; };
 export const vadd = (p, d, k = 1) => ({ x:p.x + d.x * k, y:p.y || 0, z:p.z + d.z * k });
 export const withY = (p, y) => ({ x:p.x, y, z:p.z });
@@ -60,7 +68,7 @@ export const inTower = (p) => towerRects.some(t => { const dx = p[0] - t.x, dz =
 
 // Sendero central: eje entre las dos calzadas de la Carrera 20B (vías de un solo sentido en OpenStreetMap)
 export const W3 = densify(SEPARADOR.oeste, 2);
-export const E3 = densify(SEPARADOR.este, 2).filter(p => lineDist(p, W3) < 60);   // solo el tramo frente a la otra calzada
+export const E3 = densify(SEPARADOR.este, 2).filter(p => lineDist(p, SEPARADOR.oeste) < 60);   // solo el tramo frente a la otra calzada
 export const centerRaw = W3.map(p => { let b = null, bd = 1e9; for (const q of E3) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; b = q; } } return [(p[0] + b[0]) / 2, (p[1] + b[1]) / 2]; });
 // Separador (zona verde entre las dos calzadas)
 export const medianM = (() => {
@@ -78,12 +86,12 @@ export const tentCount = TENT_GROUPS.length, rows = Math.ceil(tentCount / 2);
 const STAGE_END = PLANO.tarima === 'final';
 export const rowLen = TENT_W + ROW_GAP, lineLen = STAGE_D + 6 + rows * rowLen;
 // Espacio libre a lado y lado del sendero: hasta las calzadas y hasta las calles que cruzan el separador (Calle 8)
-const sepRoads = roadM.filter(r => r.sep), crossRoads = roadM.filter(r => !r.sep && !r.priv && r.m.some(p => lineDist(p, W3) < 90));
+const sepRoads = roadM.filter(r => r.sep), crossRoads = roadM.filter(r => !r.sep && !r.priv && r.m.some(p => lineDist(p, SEPARADOR.oeste) < 90));
 export const roomAt = (u) => {
   const p = paseoCurve.pointAt(clamp(u, 0, 1)), q = [p.x, p.z];
   let m = 1e9;
-  for (const r of sepRoads) m = Math.min(m, lineDist(q, r.m) - r.w / 2 - .5);
-  for (const r of crossRoads) m = Math.min(m, lineDist(q, r.m) - r.w / 2 - 3);
+  for (const r of sepRoads) m = Math.min(m, lineDist(q, r.pts) - r.w / 2 - .5);
+  for (const r of crossRoads) m = Math.min(m, lineDist(q, r.pts) - r.w / 2 - 3);
   return m;
 };
 export let startU = .1, bestMin = -1;

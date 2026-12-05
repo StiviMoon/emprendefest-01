@@ -7,7 +7,7 @@
 .sorteo-cabecera { position:relative; padding:24px 24px 20px; background:radial-gradient(ellipse at top right,#227652,#074d37 70%); color:white; }
 .sorteo-cabecera h2 { font:800 clamp(26px,7vw,38px)/1.05 var(--font-display); letter-spacing:-.035em; margin:0 40px 10px 0; }
 .sorteo-cabecera p,#confirmacion-sorteo p { margin:0; font-size:14px; line-height:1.5; }
-#cerrar-sorteo { position:absolute; right:10px; top:10px; width:44px; height:44px; border:1px solid #ffffff70; background:transparent; color:white; border-radius:50%; font-size:25px; cursor:pointer; }
+#cerrar-sorteo { display:grid; place-items:center; padding:0; box-sizing:border-box; position:absolute; right:10px; top:10px; width:44px; height:44px; border:1px solid #ffffff70; background:transparent; color:white; border-radius:50%; font-size:25px; cursor:pointer; }
 #registro-sorteo,#confirmacion-sorteo { padding:20px 24px max(22px,env(safe-area-inset-bottom)); display:grid; gap:14px; }
 #registro-sorteo label { display:block; font-weight:700; font-size:14px; }
 #registro-sorteo label span { font-weight:400; color:var(--muted); }

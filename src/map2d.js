@@ -1,5 +1,6 @@
+import { edificiosDelMapa, torreEnRecinto } from './recinto.js';
 // Plano 2D en SVG, sin librerías. Se muestra de inmediato y es el respaldo si el 3D no carga.
-import { EDIFICIOS, FILAS_PANELES, INDUSTRIA, CONJUNTOS, OBRAS, SOLAR, SUBESTACION, SUELO } from './ciudad.js';
+import { FILAS_PANELES, INDUSTRIA, CONJUNTOS, OBRAS, SOLAR, SUBESTACION, SUELO } from './ciudad.js';
 import { SHOPS } from './datos.js';
 import { E3, FERIA_END, FERIA_MID, FERIA_START, PASEO_LEN, PATH_W, ROW_GAP, STAGE, STAGE_D, STAGE_W, TENTS, TENT_D, TENT_W, W3, bestMin, centerRaw, clamp, crSample, ease, feriaPts, firstRowAt, frame, inPoly, inTower, lineDist, lineLen, makeCurve, medianM, parkM, paseoCurve, paseoPts, reduceMotion, roadM, roomAt, rowLen, rows, segDist, smooth, stageF, startU, tentCount, towerRects, uAt, vadd, withY } from './geo.js';
 
@@ -39,10 +40,10 @@ export function create2D(ctx) {
   // Calles: las vías internas de los conjuntos (privadas) más delgadas y sin borde
   for (const r of roadM) if (!r.priv) el('polyline', { points:pts(r.pts), class:'p-curb', 'stroke-width':r.w + 4 }, g);
   for (const r of roadM) el('polyline', { points:pts(r.pts), class:r.priv ? 'p-road p-priv' : 'p-road', 'stroke-width':r.w }, g);
-  for (const e of EDIFICIOS) el('polygon', { points:pts(e.pts), class:e.kind === 'bodega' ? 'p-shed' : e.kind === 'panel' ? 'p-panel' : 'p-house' }, g);
+  for (const e of edificiosDelMapa) el('polygon', { points:pts(e.pts), class:e.kind === 'bodega' ? 'p-shed' : e.kind === 'panel' ? 'p-panel' : 'p-house' }, g);
   for (const t of FILAS_PANELES) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, class:'p-panel', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
   for (const t of OBRAS) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, class:'p-works', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
-  for (const t of towerRects) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, rx:1, class:'p-block', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
+  for (const t of towerRects.filter(t => !torreEnRecinto(t))) el('rect', { x:-t.len / 2, y:-t.wid / 2, width:t.len, height:t.wid, rx:1, class:'p-block', transform:`translate(${t.x} ${t.z}) rotate(${-t.rot * 180 / Math.PI})` }, g);
   const routeEl = el('polyline', { class:'p-route', visibility:'hidden' }, g);
   el('polyline', { points:pts(paseoPts), class:'p-paseo', 'stroke-width':PATH_W }, g);
   { // tarima
