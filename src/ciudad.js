@@ -49,15 +49,73 @@ export const CALLES = CIUDAD.calles.map(c => ({
 export const SEPARADOR = { oeste:CIUDAD.separador.oeste, este:CIUDAD.separador.este };
 export const VERDES = CIUDAD.verdes;
 export const INDUSTRIA = CIUDAD.industria;
+// Bloques de torres pegadas: las huellas automáticas (Microsoft, Google) a veces juntan varias torres de un
+// conjunto en un solo polígono ancho, y el importador lo toma por bodega (una caja plana). Si queda junto a un
+// conjunto y fuera de la zona industrial, se rellena con torres (torresDeBloque, más abajo).
+const inPolyC = (p, pol) => { let c = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const [xi, zi] = pol[i], [xj, zj] = pol[j]; if ((zi > p[1]) !== (zj > p[1]) && p[0] < (xj - xi) * (p[1] - zi) / (zj - zi) + xi) c = !c; } return c; };
+const PIN_CONJUNTOS = LISTA.map(c => latLonToM(c.lat, c.lon));
+const esBloque = (e) => e.k === 'bodega' && e.p && (e.s === 'ms' || e.s === 'google') && (() => {
+  const c = [e.p.reduce((a, q) => a + q[0], 0) / e.p.length, e.p.reduce((a, q) => a + q[1], 0) / e.p.length];
+  return PIN_CONJUNTOS.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < 120) && !CIUDAD.industria.some(z => inPolyC(c, z));
+})();
+const BLOQUES = CIUDAD.edificios.filter(esBloque);
 // Casas, bodegas y filas de paneles solares con su huella real (polígono); torres y obras van como rectángulos
-export const EDIFICIOS = CIUDAD.edificios.filter(e => e.p && e.k !== 'torre' && e.k !== 'obra').map(e => ({ kind:e.k, pts:e.p }));
+export const EDIFICIOS = CIUDAD.edificios.filter(e => e.p && e.k !== 'torre' && e.k !== 'obra' && !BLOQUES.includes(e)).map(e => ({ kind:e.k, pts:e.p }));
 // Pisos por zona (data/pisos.json): la primera zona que contiene la torre manda; fuera de todas, null (el 3D
 // usa su lista de pisos aproximados)
 const ZONAS_PISOS = PISOS.map(z => { const [x, zz] = latLonToM(z.lat, z.lon); return { x, z:zz, r:z.radio, pisos:z.pisos }; });
 const pisosEn = (x, z) => (ZONAS_PISOS.find(q => Math.hypot(q.x - x, q.z - z) < q.r) || {}).pisos || null;
 // Torre: centro (x, z), giro (rot: el largo va por (cos rot, −sin rot)), largo y ancho en metros
 const torre = ([x, z, ang, len, wid], extra = {}) => ({ x, z, rot:-ang, len, wid, floors:pisosEn(x, z), ...extra });
-export const TORRES_REALES = CIUDAD.edificios.filter(e => e.k === 'torre').map(e => torre(e.r, { real:true }));
+// Rectángulo de área mínima que contiene el polígono: centro, giro del largo, largo y ancho (como el importador)
+function rectMin(pol) {
+  let best = null;
+  for (let i = 0; i < pol.length; i++) {
+    const a = pol[(i + pol.length - 1) % pol.length], b = pol[i], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(ang), s = Math.sin(ang);
+    const us = pol.map(q => q[0] * c + q[1] * s), vs = pol.map(q => -q[0] * s + q[1] * c);
+    const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs);
+    if (!best || (u1 - u0) * (v1 - v0) < best.A) {
+      const um = (u0 + u1) / 2, vm = (v0 + v1) / 2;
+      best = { A:(u1 - u0) * (v1 - v0), c:[um * c - vm * s, um * s + vm * c], ang, L:u1 - u0, W:v1 - v0 };
+    }
+  }
+  return best;
+}
+// Torres dentro de un bloque: cuadrícula de torres de ~24 × 15 m alineada con el bloque (a lo largo o de través);
+// quedan las que caben dentro de la huella (de 9 puntos de prueba puede fallar uno: las huellas automáticas
+// tienen bordes irregulares). Gana la cuadrícula que pone más torres.
+const BT = { L:24, W:15, gapL:4, gapW:7 };
+function torresDeBloque(pol) {
+  const R = rectMin(pol);
+  const fits = (x, z, a) => {
+    const U = [Math.cos(a), Math.sin(a)], V = [-Math.sin(a), Math.cos(a)];
+    let miss = 0;
+    for (const u of [-.5, 0, .5]) for (const v of [-.5, 0, .5]) {
+      const du = u * (BT.L - 2), dv = v * (BT.W - 2);
+      if (!inPolyC([x + U[0] * du + V[0] * dv, z + U[1] * du + V[1] * dv], pol) && ++miss > 1) return false;
+    }
+    return true;
+  };
+  let best = [];
+  for (const turn of [0, 1]) {
+    const a = R.ang + turn * Math.PI / 2, BL = turn ? R.W : R.L, BW = turn ? R.L : R.W;
+    const U = [Math.cos(a), Math.sin(a)], V = [-Math.sin(a), Math.cos(a)], su = BT.L + BT.gapL, sv = BT.W + BT.gapW;
+    for (const ou of [0, .2, .4, .6, .8]) for (const ov of [0, .2, .4, .6, .8]) {
+      const out = [];
+      for (let u = -BL / 2 + BT.L / 2 - ou * su; u <= BL / 2; u += su) for (let v = -BW / 2 + BT.W / 2 - ov * sv; v <= BW / 2; v += sv) {
+        const x = R.c[0] + U[0] * u + V[0] * v, z = R.c[1] + U[1] * u + V[1] * v;
+        if (fits(x, z, a)) out.push([x, z, a, BT.L, BT.W]);
+      }
+      if (out.length > best.length) best = out;
+    }
+  }
+  // Bloque raro donde no cabe ninguna torre entera: una sola, del tamaño del bloque
+  return best.length ? best : [[R.c[0], R.c[1], R.ang, Math.min(R.L, 40), Math.min(R.W, 18)]];
+}
+export const TORRES_REALES = [
+  ...CIUDAD.edificios.filter(e => e.k === 'torre').map(e => torre(e.r, { real:true })),
+  ...BLOQUES.flatMap(e => torresDeBloque(e.p).map(r => torre(r, { real:true, bloque:true }))),
+];
 // Edificios en obra negra (Filandia en marzo de 2025): estructura de concreto sin terminar y una grúa
 export const OBRAS = CIUDAD.edificios.filter(e => e.k === 'obra').map(e => torre(e.r, { floors:7 }));
 export const SOLAR = CIUDAD.solar || [];
