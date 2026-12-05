@@ -1801,5 +1801,23 @@
       "img/emprendimientos/daysaik-3.jpg"
     ],
     "catForm": "MODA Y ACCESORIOS"
+  },
+  {
+    "id": "distribuidoraexpression",
+    "name": "Distribuidora Expression",
+    "cat": "belleza",
+    "tagline": "Belleza y cuidado personal: maquillaje, faciales, capilares y corporales",
+    "desc": "Ofrecemos una gran variedad de productos de belleza y cuidado personal: maquillaje, productos faciales, capilares y corporales, cuidado para el cabello y mucho más. Contamos con diferentes marcas y opciones para todos los gustos y necesidades. ¡Todo lo que buscas para consentirte y cuidar de ti en un solo lugar! 💗",
+    "price": "",
+    "phone": "573236214082",
+    "phoneShow": "+57 323 621 4082",
+    "social": {
+      "instagram": "distribuidora_expression"
+    },
+    "socialNote": "",
+    "color": "#c2185b",
+    "logo": "img/emprendimientos/distribuidoraexpression-logo.jpg",
+    "fotos": [],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
   }
 ]

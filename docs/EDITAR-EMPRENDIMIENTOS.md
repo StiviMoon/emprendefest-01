@@ -141,7 +141,7 @@ El importador:
 - asigna la categoría según lo que eligieron en el formulario (el mapeo está en `CAT = {…}` dentro de `scripts/importar-formulario.py`);
 - **conserva lo que ya editaste a mano** en los negocios existentes (`logo`, `fotos`, `color` y `cat`, por `id`);
 - deja al final los emprendimientos que agregaste a mano y que no vienen en el formulario. Usa `--solo-formulario` para quitarlos.
-- **el orden del formulario ya no define la carpa**: la carpa y el puesto salen de `src/data/plano.js`; un inscrito nuevo que no esté en el plano queda al final. Con 82 emprendimientos (39 carpas en dos filas) la feria ocupa unos 175 m de los ~335 m del separador de la 20B, así que caben bastantes más; si se inscriben muchos, revisa en el plano que las carpas no se salgan y, si hace falta, reduce `CARPA` en `src/config.js`.
+- **el orden del formulario ya no define la carpa**: la carpa y el puesto salen de `src/data/plano.js`; un inscrito nuevo que no esté en el plano queda al final. Con 83 emprendimientos (39 carpas en dos filas) la feria ocupa unos 175 m de los ~335 m del separador de la 20B, así que caben bastantes más; si se inscriben muchos, revisa en el plano que las carpas no se salgan y, si hace falta, reduce `CARPA` en `src/config.js`.
 
 Al terminar muestra un informe con las filas leídas, las importadas y las duplicadas. Revisa los casos raros, como redes mal escritas o precios con errores, y corrígelos a mano en el JSON.
 
