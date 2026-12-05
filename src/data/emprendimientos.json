@@ -1625,5 +1625,29 @@
       "img/emprendimientos/ombliburguer-1.jpg"
     ],
     "catForm": "ALIMENTOS Y BEBIDAS"
+  },
+  {
+    "id": "zona8sport",
+    "name": "Zona 8 Sport",
+    "cat": "moda",
+    "tagline": "Ropa deportiva de diferentes equipos, accesorios futboleros, vino Canchero y ropa urbana",
+    "desc": "En Zona 8 Sport encuentras ropa deportiva de diferentes equipos, camisetas, accesorios y artículos de fútbol, además de vino Canchero: ¡todo lo que necesitas para vivir tu pasión por el deporte! ⚽ También ropa urbana. Otro WhatsApp: +57 320 390 5089.",
+    "price": "Desde $20.000",
+    "phone": "573164282556",
+    "phoneShow": "+57 316 428 2556",
+    "social": {
+      "instagram": "zona8sport",
+      "facebook": "https://www.facebook.com/share/1GPLaLKZ1M/",
+      "tiktok": "zonaochosport"
+    },
+    "socialNote": "",
+    "color": "#3b7d12",
+    "logo": "img/emprendimientos/zona8sport-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/zona8sport-1.jpg",
+      "img/emprendimientos/zona8sport-2.jpg",
+      "img/emprendimientos/zona8sport-3.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
   }
 ]

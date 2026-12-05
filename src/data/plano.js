@@ -63,5 +63,5 @@ export const PLANO = {
   ],
 
   // Carpa 31: al final del sendero, en medio (la fila se abre en Y)
-  final: ["nuevo:Zona Sport 8", "mimospetahouse"],
+  final: ["zona8sport", "mimospetahouse"],
 };
