@@ -28,7 +28,7 @@ export const PLANO = {
   derecha: [
     ["lauuaccesorioss", "vivantacoleccion"],                                       // 1
     ["boutiquekatherinefajardo", "shopperamericano"],                              // 2
-    ["nuevo:Daysaik", "cracksstore"],                                              // 3
+    ["daysaik", "cracksstore"],                                              // 3
     ["creacionesnana", "carloscontrerasfotografi"],                                // 4
     ["valledelantojo", "nuevo:Nordebi accesorios"],                                // 5
     ["irido3dstudio", "nanisropayaccesorios"],                             // 6

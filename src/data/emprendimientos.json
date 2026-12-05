@@ -1779,5 +1779,27 @@
       "img/emprendimientos/irido3dstudio-5.jpg"
     ],
     "catForm": "REGALOS Y DETALLES"
+  },
+  {
+    "id": "daysaik",
+    "name": "Daysaik",
+    "cat": "moda",
+    "tagline": "Ropa femenina",
+    "desc": "Daysaik: boutique de ropa femenina.",
+    "price": "",
+    "phone": "",
+    "phoneShow": "",
+    "social": {
+      "instagram": "daysaik.boutique"
+    },
+    "socialNote": "",
+    "color": "#5f0020",
+    "logo": "img/emprendimientos/daysaik-logo.jpg",
+    "fotos": [
+      "img/emprendimientos/daysaik-1.jpg",
+      "img/emprendimientos/daysaik-2.jpg",
+      "img/emprendimientos/daysaik-3.jpg"
+    ],
+    "catForm": "MODA Y ACCESORIOS"
   }
 ]
