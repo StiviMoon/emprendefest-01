@@ -62,7 +62,7 @@ export const PLANO = {
     ["nuevo:Maná", "productomitierra", "aranasaswimsuits"],                                           // 25
     ["meencantaaqui", "nuevo:Winfi Store"],                                                           // 26
     ["frozenblue", "juguteriasagalu", "granizados3amigos"],                                           // 27
-    ["quoerochicharrons", "velasvibras", "nuevo:Esencia Rosa"],                                       // 28
+    ["quoerochicharrons", "velasvibras", "esenciarosa"],                                       // 28
     ["auradrink"],                                                                                    // 29
     ["dannyricuras"],                                                                                 // 30
   ],

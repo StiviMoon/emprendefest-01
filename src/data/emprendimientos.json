@@ -1819,5 +1819,25 @@
     "logo": "img/emprendimientos/distribuidoraexpression-logo.jpg",
     "fotos": [],
     "catForm": "BELLEZA Y CUIDADO PERSONAL"
+  },
+  {
+    "id": "esenciarosa",
+    "name": "Esencia Rosa",
+    "cat": "belleza",
+    "tagline": "Maquillaje 100% original, marcas colombianas y americanas",
+    "desc": "Esencia Rosa: maquillaje 100% original, de marcas colombianas y americanas. Vendemos virtualmente por página web y redes sociales.",
+    "price": "",
+    "phone": "573156017281",
+    "phoneShow": "+57 315 601 7281",
+    "social": {
+      "instagram": "esencia_rosa8",
+      "tiktok": "esencia_rosa",
+      "web": "https://esenciarosa.myshopify.com/"
+    },
+    "socialNote": "",
+    "color": "#d6679d",
+    "logo": "img/emprendimientos/esenciarosa-logo.jpg",
+    "fotos": [],
+    "catForm": "BELLEZA Y CUIDADO PERSONAL"
   }
 ]
