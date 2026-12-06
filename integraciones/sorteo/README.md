@@ -8,20 +8,14 @@
 
 ## Calificaciones (estrellas) en la misma hoja
 
-El mismo script guarda también las estrellas de cada emprendimiento, en la pestaña **Calificaciones** del mismo archivo. Hay una fila por emprendimiento con **Votos**, **Total estrellas** y **Promedio**, ordenada de más a menos estrellas: la primera fila es el emprendimiento con más estrellas. La pestaña se crea sola con el primer voto.
+El mismo script guarda los votos de estrellas en el mismo archivo. No hace falta Redis.
 
-La hoja muestra totales, no cada voto suelto: un visitante puede cambiar su voto y no se cuenta dos veces. Los votos se cuentan en el servidor (Redis); si la hoja falla, el voto se guarda igual y la fila se pone al día con el siguiente voto de ese emprendimiento.
+- **Votos**: una fila por celular y emprendimiento (fecha, emprendimiento, estrellas). Si el visitante cambia su voto, se actualiza su fila; no se suma otra.
+- **Calificaciones**: una fila por emprendimiento con **Votos**, **Total estrellas** y **Promedio**, ordenada de más a menos estrellas. La primera fila es el emprendimiento con más estrellas. Se recalcula con cada voto.
+
+Las dos pestañas se crean solas con el primer voto. La app lee los promedios desde la hoja (la CDN de Vercel los guarda 30 s). Si la hoja no responde, el celular conserva el voto y lo reintenta al minuto.
 
 Al actualizar `Registro.gs`:
 
-1. En **Extensiones → Apps Script**, reemplaza el contenido de `Registro.gs` por el de este repositorio.
-2. En **Implementar → Administrar implementaciones**, edita la implementación actual (lápiz), elige **Versión: Nueva versión** e **Implementar**. Así la URL `/exec` no cambia y no hay que tocar Vercel.
-3. Para copiar a la hoja los votos que ya existían antes de este cambio, corre una vez (con el secreto de `SORTEO_SCRIPT_TOKEN`):
-
-   ```sh
-   curl -X POST https://<dominio>/api/calificaciones \
-     -H "Authorization: Bearer <SORTEO_SCRIPT_TOKEN>" \
-     -H "Content-Type: application/json" -d '{"sincronizar":true}'
-   ```
-
-   Responde `{"ok":true,"emprendimientos":N}`. Se puede repetir cuando quieras: deja la hoja igual a lo que muestra la app.
+1. En **Extensiones → Apps Script**, reemplaza el contenido por el de este repositorio y guarda.
+2. En **Implementar → Gestionar implementaciones**, edita la implementación activa (lápiz), elige **Versión: Versión nueva** e **Implementar**. No uses «Nueva implementación»: crea otra URL y Vercel seguiría apuntando a la anterior.

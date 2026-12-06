@@ -1,4 +1,4 @@
-// Acceso a Redis para votos y contadores.
+// Acceso a Redis para contadores de visitas (las estrellas van al Google Sheets: api/calificaciones.js).
 // En Vercel: Upstash for Redis (Marketplace) crea las variables KV_REST_API_URL y KV_REST_API_TOKEN
 // (o UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN). Se habla con su API REST con fetch:
 // no hace falta ninguna librería.
@@ -25,17 +25,6 @@ export async function pipeline(cmds) {
   return out.map(x => { if (x.error) throw new Error(x.error); return x.result; });
 }
 
-/* ---- Scripts atómicos ----
-   Votar: cada dispositivo tiene un voto por negocio; si vuelve a votar, se reemplaza.
-   El resumen guarda suma (:s) y cantidad (:n) por negocio para leer todo con un HGETALL. */
-export const SCRIPT_VOTAR = `
-local old = tonumber(redis.call('HGET', KEYS[1], ARGV[1]) or '0')
-local n = tonumber(ARGV[2])
-redis.call('HSET', KEYS[1], ARGV[1], n)
-redis.call('HINCRBY', KEYS[2], ARGV[3] .. ':s', n - old)
-if old == 0 then redis.call('HINCRBY', KEYS[2], ARGV[3] .. ':n', 1) end
-return { redis.call('HGET', KEYS[2], ARGV[3] .. ':s'), redis.call('HGET', KEYS[2], ARGV[3] .. ':n') }`;
-
 /* ---- Copia en memoria (solo desarrollo) ----
    Cubre únicamente los comandos que usa esta API. */
 const mem = new Map();
@@ -52,15 +41,6 @@ function memoria([cmd, ...a]) {
     case 'PFCOUNT': return set(a[0]).size;
     case 'INCR': { const v = Number(mem.get(a[0]) || 0) + 1; mem.set(a[0], v); return v; }
     case 'EXPIRE': return 1;
-    case 'EVAL': {
-      if (a[0] !== SCRIPT_VOTAR) throw new Error('Script desconocido');
-      const [, , kVotos, kResumen, dispositivo, n, id] = a;
-      const old = Number(hash(kVotos).get(dispositivo) || 0);
-      memoria(['HSET', kVotos, dispositivo, n]);
-      memoria(['HINCRBY', kResumen, `${id}:s`, Number(n) - old]);
-      if (!old) memoria(['HINCRBY', kResumen, `${id}:n`, 1]);
-      return [memoria(['HGET', kResumen, `${id}:s`]), memoria(['HGET', kResumen, `${id}:n`])];
-    }
     default: throw new Error(`Comando no soportado en memoria: ${cmd}`);
   }
 }
